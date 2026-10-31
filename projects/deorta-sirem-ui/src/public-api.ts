@@ -74,6 +74,7 @@ export * from './lib/overlays/overlay/sirem-overlay-position';
 export * from './lib/overlays/overlay/sirem-overlay-layer';
 export * from './lib/overlays/overlay/sirem-overlay-viewport';
 export * from './lib/overlays/overlay/sirem-overlay-trigger';
+export * from './lib/overlays/overlay/sirem-scroll-lock';
 export * from './lib/overlays/overlay/sirem-submenu';
 
 // Agenda (calendario con estados por colores)

@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { acquireScrollLock } from '../overlay/sirem-scroll-lock';
 
 /** Alturas predeterminadas del sheet. */
 export type SiremSheetSize = 'sm' | 'md' | 'lg' | 'full';
@@ -317,14 +318,13 @@ export class SiremSheet {
     });
 
     // Bloquea el scroll de la página mientras el sheet está abierto.
+    let releaseLock: (() => void) | null = null;
     effect(() => {
-      if (typeof document === 'undefined') return;
       if (this.open()) {
-        this.savedOverflow ??= document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-      } else if (this.savedOverflow !== null) {
-        document.body.style.overflow = this.savedOverflow;
-        this.savedOverflow = null;
+        if (!releaseLock) releaseLock = acquireScrollLock();
+      } else if (releaseLock) {
+        releaseLock();
+        releaseLock = null;
       }
     });
 
@@ -342,8 +342,9 @@ export class SiremSheet {
 
     inject(DestroyRef).onDestroy(() => {
       this.cancelClose();
-      if (this.savedOverflow !== null && typeof document !== 'undefined') {
-        document.body.style.overflow = this.savedOverflow;
+      if (releaseLock) {
+        releaseLock();
+        releaseLock = null;
       }
     });
   }

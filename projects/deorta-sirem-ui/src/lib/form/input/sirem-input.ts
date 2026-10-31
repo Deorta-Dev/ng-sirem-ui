@@ -14,6 +14,7 @@ import {
   input,
   model,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { SiremSelectOption } from '../select/sirem-select';
@@ -73,6 +74,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
       siremOverlayTrigger="manual"
       siremOverlayPlacement="bottom-start"
       [siremOverlayMatchTriggerWidth]="true"
+      [siremOverlayLockScroll]="true"
     >
       @if (label()) {
         <span class="sirem-field__label" [id]="labelId()">
@@ -140,6 +142,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
                 [value]="text()"
                 (input)="onFilter($event)"
                 (focus)="ensureOpen()"
+                (click)="ensureOpen()"
                 (keydown)="onKeydown($event)"
                 (blur)="onBlur()"
                 [placeholder]="chips().length ? '' : placeholder()"
@@ -164,6 +167,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
               [value]="text()"
               (input)="onFilter($event)"
               (focus)="ensureOpen()"
+              (click)="ensureOpen()"
               (keydown)="onKeydown($event)"
               (blur)="onBlur()"
               [placeholder]="placeholder()"
@@ -340,9 +344,12 @@ export class SiremInput {
 
   private readonly http = inject(HttpClient, { optional: true });
   private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterInput');
+  private readonly overlayTrigger = viewChild(SiremOverlayTrigger);
 
   readonly open = signal(false);
   readonly text = signal('');
+  /** Indica si el usuario está modificando activamente el texto del campo. */
+  readonly userIsFiltering = signal(false);
   readonly active = signal(0);
   readonly loading = signal(false);
   readonly remoteError = signal('');
@@ -377,6 +384,11 @@ export class SiremInput {
   ]);
 
   readonly suggestions = computed(() => {
+    // Si hay un valor seleccionado y el usuario no está modificando activamente el texto
+    // (solo hizo foco o clic para abrir el menú), muestra todas las opciones disponibles.
+    if (!this.userIsFiltering() && this.value() !== null && !this.multipleEffective()) {
+      return this.allOptions().slice(0, 50);
+    }
     const q = this.text().trim().toLowerCase();
     return this.allOptions().filter((o) => !q || o.label.toLowerCase().includes(q)).slice(0, 50);
   });
@@ -403,12 +415,37 @@ export class SiremInput {
      * inicial, formulario restaurado o etiqueta de una opción remota). No
      * interfiere al escribir: mientras se teclea cambia `text`, no `value`.
      */
+    let prevVal: string | number | null = null;
     effect(() => {
       const value = this.value();
-      if (Array.isArray(value) || value === null || value === undefined || value === '') return;
-      const option = this.allOptions().find((o) => String(o.value) === String(value));
-      const label = option ? option.label : String(value);
-      if (this.text() !== label) this.text.set(label);
+      if (Array.isArray(value) || value === null || value === undefined || value === '') {
+        prevVal = null;
+        return;
+      }
+      if (value !== prevVal) {
+        prevVal = value;
+        const option = this.allOptions().find((o) => String(o.value) === String(value));
+        const label = option ? option.label : String(value);
+        untracked(() => {
+          if (this.text() !== label) this.text.set(label);
+        });
+      }
+    });
+
+    /*
+     * Cuando cambia la lista de sugerencias filtradas y el menú está abierto,
+     * se recalcula la posición para que si el panel está situado arriba se
+     * mantenga siempre pegado al borde superior del campo a medida que se filtra.
+     */
+    effect(() => {
+      this.suggestions();
+      if (this.open()) {
+        untracked(() => {
+          setTimeout(() => {
+            this.overlayTrigger()?.reposition();
+          });
+        });
+      }
     });
   }
 
@@ -486,12 +523,15 @@ export class SiremInput {
   // ---- combobox ----
   ensureOpen(): void {
     if (this.disabled() || this.readonly()) return;
+    this.userIsFiltering.set(false);
     this.loadRemote();
     this.open.set(true);
-    this.active.set(0);
+    const selIdx = this.allOptions().findIndex((o) => this.isSelected(o));
+    this.active.set(selIdx >= 0 ? selIdx : 0);
   }
 
   close(): void {
+    this.userIsFiltering.set(false);
     this.open.set(false);
   }
 
@@ -501,9 +541,13 @@ export class SiremInput {
   }
 
   onFilter(event: Event): void {
+    this.userIsFiltering.set(true);
     this.text.set((event.target as HTMLInputElement).value);
     this.strictError.set('');
-    this.ensureOpen();
+    if (this.disabled() || this.readonly()) return;
+    this.loadRemote();
+    this.open.set(true);
+    this.active.set(0);
   }
 
   onKeydown(event: KeyboardEvent): void {
@@ -579,6 +623,7 @@ export class SiremInput {
   }
 
   private revertStrict(): void {
+    this.userIsFiltering.set(false);
     if (this.multipleEffective()) {
       this.text.set('');
       return;

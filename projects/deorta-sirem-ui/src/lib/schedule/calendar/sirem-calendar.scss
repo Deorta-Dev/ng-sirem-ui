@@ -95,6 +95,9 @@
 .sirem-cal__picker {
   /* La posicion y el ancho los pone el motor de overlays. */
   min-width: 16rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
   border-radius: var(--sirem-radius-lg);
   border: 1px solid var(--sirem-border-strong);
   background: var(--sirem-surface);

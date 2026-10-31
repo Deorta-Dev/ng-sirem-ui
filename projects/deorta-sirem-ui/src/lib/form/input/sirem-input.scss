@@ -140,8 +140,10 @@
 }
 
 .sirem-input__panel {
-  max-height: 14rem;
+  max-height: 20rem;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
   border-radius: var(--sirem-radius-md, 1rem);
   border: 1px solid var(--sirem-border-strong);
   background: var(--sirem-surface);

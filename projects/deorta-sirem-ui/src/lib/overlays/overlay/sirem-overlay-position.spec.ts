@@ -217,4 +217,59 @@ describe('computeOverlayPosition', () => {
       expect(r.x + 200).toBeLessThanOrEqual(VIEWPORT.width - 8);
     });
   });
+
+  describe('con preventOverlap (menús desplegables / input-field)', () => {
+    it('se coloca estrictamente después del borde inferior sin solapar el trigger', () => {
+      const trigger = { top: 400, left: 100, width: 250, height: 40 };
+      const r = computeOverlayPosition(
+        geo(trigger, { width: 250, height: 300 }),
+        opts({ placement: 'bottom-start', preventOverlap: true }),
+      );
+      // y debe ser exactamente el borde inferior del trigger + offset
+      expect(r.y).toBe(trigger.top + trigger.height + 8);
+      // El maxHeight disponible hacia abajo no debe superar el espacio al borde inferior
+      expect(r.maxHeight).toBe(VIEWPORT.height - (trigger.top + trigger.height + 8) - 8);
+      expect(r.y + r.maxHeight).toBeLessThanOrEqual(VIEWPORT.height - 8);
+      expect(r.flipped).toBe(false);
+    });
+
+    it('voltea a arriba cuando no cabe abajo y se coloca antes del borde superior', () => {
+      // Trigger cerca del fondo de la pantalla (top 680, height 40 en viewport 800)
+      const trigger = { top: 680, left: 100, width: 250, height: 40 };
+      const r = computeOverlayPosition(
+        geo(trigger, { width: 250, height: 250 }),
+        opts({ placement: 'bottom-start', preventOverlap: true }),
+      );
+      expect(r.flipped).toBe(true);
+      expect(r.placement).toBe('top-start');
+      // y + height debe ser trigger.top - offset, nunca cruzar el borde superior del trigger
+      expect(r.y + Math.min(250, r.maxHeight)).toBe(trigger.top - 8);
+      expect(r.y).toBeGreaterThanOrEqual(8);
+    });
+
+    it('acota el maxHeight al espacio del lado con más hueco cuando la lista es inmensa', () => {
+      // Lista de 1000px en trigger en el centro:
+      const trigger = { top: 350, left: 100, width: 250, height: 40 };
+      const r = computeOverlayPosition(
+        geo(trigger, { width: 250, height: 1000 }),
+        opts({ placement: 'bottom-start', preventOverlap: true }),
+      );
+      // Espacio abajo: 800 - (350+40+8) - 8 = 394. Espacio arriba: 350 - 8 - 8 = 334.
+      // Más espacio abajo (394 > 334), se queda abajo y su maxHeight es 394
+      expect(r.flipped).toBe(false);
+      expect(r.y).toBe(350 + 40 + 8);
+      expect(r.maxHeight).toBe(394);
+      expect(r.y + r.maxHeight).toBeLessThanOrEqual(VIEWPORT.height - 8);
+    });
+
+    it('respeta maxHeight configurado por el usuario si es menor al espacio disponible', () => {
+      const trigger = { top: 100, left: 100, width: 250, height: 40 };
+      const r = computeOverlayPosition(
+        geo(trigger, { width: 250, height: 800 }),
+        opts({ placement: 'bottom-start', preventOverlap: true, maxHeight: 320 }),
+      );
+      expect(r.maxHeight).toBe(320);
+      expect(r.y).toBe(100 + 40 + 8);
+    });
+  });
 });

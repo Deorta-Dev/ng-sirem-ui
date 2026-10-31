@@ -50,7 +50,9 @@
 
 .sirem-user__panel {
   width: 16rem;
-  overflow: hidden;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
   border-radius: var(--sirem-radius-lg);
   border: 1px solid var(--sirem-border);
   background: var(--sirem-surface);

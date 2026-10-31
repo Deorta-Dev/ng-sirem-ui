@@ -2160,6 +2160,12 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
     Texto de ejemplo del buscador.
 - **`open`** · `boolean` · _por defecto `false`_
     Controla la visibilidad de la paleta, con enlace de dos vías.
+- **`title`** · `string` · _por defecto `''`_
+    Título opcional en la isla superior de título.
+- **`badges`** · `SiremPaletteBadge[]` · _por defecto `[]`_
+    Badges opcionales a mostrar.
+- **`badgePosition`** · `SiremPaletteBadgePosition` · _por defecto `'above-input'`_
+    Posición de los badges ('above-title' | 'above-input' | 'below-input').
 
 #### Salidas
 
@@ -2177,6 +2183,8 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
       - `data?` · `unknown` — Datos arbitrarios asociados al ítem.
 - **`subItemSelected`** · `unknown`
     Se emite cuando se elige específicamente un sub-ítem.
+- **`keyAction`** · `unknown`
+    Se emite cada vez que se presiona o suelta una tecla en el buscador, junto con el query actual.
 
 #### Tipos y esquemas
 
@@ -2192,6 +2200,19 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
         - `subItemsLayout?` · `SiremPaletteSubItemsLayout` — Disposición de los sub-ítems ('horizontal' por defecto o 'vertical'). En horizontal, las flechas ← y → navegan entre los sub-ítems del ítem activo.
         - `selectedSubItem?` · `SiremPaletteSubItem` — Sub-ítem seleccionado activamente al confirmar.
         - `data?` · `unknown` — Datos arbitrarios asociados al ítem.
+- **`SiremPaletteBadge`** · _interfaz_
+    Configuración de badges para la paleta.
+    - **Campos:**
+        - `label` · `string` — Texto del badge.
+        - `icon?` · `string` — Icono opcional.
+        - `variant?` · `'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent'` — Variante o estilo del badge.
+        - `data?` · `unknown` — Datos adicionales.
+- **`SiremPaletteBadgePosition`** · _unión_
+    Disposición de los badges dentro de la paleta.
+    - **Definición:** `'above-title' | 'above-input' | 'below-input'`
+    - `above-title`
+    - `above-input`
+    - `below-input`
 - **`SiremPaletteSubItem`** · _interfaz_
     Sub-ítem o acción secundaria dentro de un resultado de la paleta.
     - **Campos:**
@@ -2903,6 +2924,12 @@ Abre un overlay (menú contextual, lista de opciones, ficha de detalle, sub-elem
     Cierra con la tecla Escape.
 - **`siremOverlayRepositionOnScroll`** · `boolean` · _por defecto `true`_
     Reposiciona al hacer scroll o redimensionar; con `false`, se cierra.
+- **`siremOverlayLockScroll`** · `boolean` · _por defecto `false`_
+    Bloquea el desplazamiento global de la página mientras el panel esté abierto.
+- **`siremOverlayMaxHeight`** · `number | null, unknown`
+    Altura máxima preferida del panel en px (se acotará si no cabe).
+- **`siremOverlayPreventOverlap`** · `boolean` · _por defecto `true`_
+    Impide que el overlay invada o se monte encima de la caja del disparador.
 - **`open`** · `boolean` · _por defecto `false`_
     Estado de apertura, controlable con dos vías.
 

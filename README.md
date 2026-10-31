@@ -2160,6 +2160,12 @@ Global command palette style searcher (`sirem-search-palette`). Opens with `Ctrl
     Placeholder text of the search box.
 - **`open`** · `boolean` · _default `false`_
     Controls the visibility of the palette, with two-way binding.
+- **`title`** · `string` · _default `''`_
+    Optional title in the top title island.
+- **`badges`** · `SiremPaletteBadge[]` · _default `[]`_
+    Optional badges to display.
+- **`badgePosition`** · `SiremPaletteBadgePosition` · _default `'above-input'`_
+    Badge position ('above-title' | 'above-input' | 'below-input').
 
 #### Outputs
 
@@ -2177,6 +2183,8 @@ Global command palette style searcher (`sirem-search-palette`). Opens with `Ctrl
       - `data?` · `unknown` — Arbitrary data associated with the item.
 - **`subItemSelected`** · `unknown`
     Emitted when a sub-item is specifically selected.
+- **`keyAction`** · `unknown`
+    Emitted each time a key is pressed or released in the search input, along with the current query.
 
 #### Types & schemas
 
@@ -2192,6 +2200,19 @@ Global command palette style searcher (`sirem-search-palette`). Opens with `Ctrl
         - `subItemsLayout?` · `SiremPaletteSubItemsLayout` — Layout of sub-items ('horizontal' by default or 'vertical'). In horizontal mode, the ← and → arrows navigate between sub-items of the active item.
         - `selectedSubItem?` · `SiremPaletteSubItem` — Actively selected sub-item upon confirmation.
         - `data?` · `unknown` — Arbitrary data associated with the item.
+- **`SiremPaletteBadge`** · _interface_
+    Badge configuration for the palette.
+    - **Fields:**
+        - `label` · `string` — Badge text.
+        - `icon?` · `string` — Optional icon.
+        - `variant?` · `'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent'` — Badge variant or style.
+        - `data?` · `unknown` — Additional data.
+- **`SiremPaletteBadgePosition`** · _union_
+    Badge layout within the palette.
+    - **Definition:** `'above-title' | 'above-input' | 'below-input'`
+    - `above-title`
+    - `above-input`
+    - `below-input`
 - **`SiremPaletteSubItem`** · _interface_
     Sub-item or secondary action within a palette result.
     - **Fields:**
@@ -2903,6 +2924,12 @@ Opens an overlay (context menu, option list, detail card, sidebar/navbar sub-ite
     Closes with the Escape key.
 - **`siremOverlayRepositionOnScroll`** · `boolean` · _default `true`_
     Repositions on scroll or resize; with `false`, it closes.
+- **`siremOverlayLockScroll`** · `boolean` · _default `false`_
+    Locks global page scrolling while the panel is open.
+- **`siremOverlayMaxHeight`** · `number | null, unknown`
+    Preferred maximum panel height in px (bounded if it does not fit).
+- **`siremOverlayPreventOverlap`** · `boolean` · _default `true`_
+    Prevents the overlay from invading or mounting on top of the trigger box.
 - **`open`** · `boolean` · _default `false`_
     Opening state, controllable with two-way binding.
 

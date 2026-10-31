@@ -16,6 +16,7 @@ import {
   signal,
 } from '@angular/core';
 import { siremOverlayLayer } from './sirem-overlay-layer';
+import { acquireScrollLock } from './sirem-scroll-lock';
 import {
   computeOverlayPosition,
   type SiremOverlayPlacement,
@@ -117,6 +118,7 @@ export type SiremOverlayTriggerType =
  */
 @Directive({
   selector: '[siremOverlay]',
+  exportAs: 'siremOverlay',
   host: {
     '[attr.aria-expanded]': 'open()',
     '[attr.aria-haspopup]':
@@ -159,6 +161,14 @@ export class SiremOverlayTrigger {
   readonly siremOverlayCloseOnEscape = input(true, { transform: booleanAttribute });
   /** Reposiciona al hacer scroll o redimensionar; con `false`, se cierra. */
   readonly siremOverlayRepositionOnScroll = input(true, { transform: booleanAttribute });
+  /** Bloquea el desplazamiento global de la página mientras el panel esté abierto. */
+  readonly siremOverlayLockScroll = input(false, { transform: booleanAttribute });
+  /** Altura máxima preferida del panel en px (se acotará si no cabe). */
+  readonly siremOverlayMaxHeight = input<number | null, unknown>(null, {
+    transform: (v) => (v == null || v === '' ? null : Number(v)),
+  });
+  /** Impide que el overlay invada o se monte encima de la caja del disparador. */
+  readonly siremOverlayPreventOverlap = input(true, { transform: booleanAttribute });
 
   /** Estado de apertura, controlable con dos vías. */
   readonly open = model(false);
@@ -177,6 +187,10 @@ export class SiremOverlayTrigger {
 
   private viewRef: ViewRef | null = null;
   private panelEl: HTMLElement | null = null;
+  private panelResizeObserver: ResizeObserver | null = null;
+  private lastObservedH = 0;
+  private lastObservedW = 0;
+  private releaseScrollLock: (() => void) | null = null;
   private detachTimer: ReturnType<typeof setTimeout> | null = null;
   private detachHandler: (() => void) | null = null;
   private pressTimer: ReturnType<typeof setTimeout> | null = null;
@@ -371,6 +385,27 @@ export class SiremOverlayTrigger {
     node.classList.add(PANEL_CLASS);
     siremOverlayLayer().appendChild(node);
 
+    if (this.siremOverlayLockScroll() && !this.releaseScrollLock) {
+      this.releaseScrollLock = acquireScrollLock();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.lastObservedW = node.offsetWidth;
+      this.lastObservedH = node.offsetHeight;
+      this.panelResizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const h = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
+        const w = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
+        if (Math.abs(h - this.lastObservedH) > 1 || Math.abs(w - this.lastObservedW) > 1) {
+          this.lastObservedH = h;
+          this.lastObservedW = w;
+          this.reposition();
+        }
+      });
+      this.panelResizeObserver.observe(node);
+    }
+
     this.reposition();
     this.listen();
 
@@ -395,6 +430,14 @@ export class SiremOverlayTrigger {
     this.clearHover();
     this.clearClick();
     this.unlisten();
+    if (this.panelResizeObserver) {
+      this.panelResizeObserver.disconnect();
+      this.panelResizeObserver = null;
+    }
+    if (this.releaseScrollLock) {
+      this.releaseScrollLock();
+      this.releaseScrollLock = null;
+    }
     if (!node) return;
 
     node.classList.remove(`${PANEL_CLASS}--visible`);
@@ -424,12 +467,39 @@ export class SiremOverlayTrigger {
     }
     this.closing = false;
     node.classList.add(`${PANEL_CLASS}--visible`);
+    if (this.siremOverlayLockScroll() && !this.releaseScrollLock) {
+      this.releaseScrollLock = acquireScrollLock();
+    }
+    if (typeof ResizeObserver !== 'undefined' && !this.panelResizeObserver) {
+      this.lastObservedW = node.offsetWidth;
+      this.lastObservedH = node.offsetHeight;
+      this.panelResizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const h = entry.borderBoxSize?.[0]?.blockSize ?? node.offsetHeight;
+        const w = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
+        if (Math.abs(h - this.lastObservedH) > 1 || Math.abs(w - this.lastObservedW) > 1) {
+          this.lastObservedH = h;
+          this.lastObservedW = w;
+          this.reposition();
+        }
+      });
+      this.panelResizeObserver.observe(node);
+    }
     this.listen();
     this.opened.emit();
   }
 
   /** Quita el panel del DOM de inmediato (sin transición). */
   destroyView(): void {
+    if (this.panelResizeObserver) {
+      this.panelResizeObserver.disconnect();
+      this.panelResizeObserver = null;
+    }
+    if (this.releaseScrollLock) {
+      this.releaseScrollLock();
+      this.releaseScrollLock = null;
+    }
     if (this.detachTimer) {
       clearTimeout(this.detachTimer);
       this.detachTimer = null;
@@ -484,6 +554,9 @@ export class SiremOverlayTrigger {
             width: hostRect.width,
             height: hostRect.height,
           };
+    // Restablece maxHeight para medir el tamaño natural del contenido
+    panel.style.maxHeight = '';
+
     const result = computeOverlayPosition(
       {
         trigger: anchor,
@@ -498,6 +571,8 @@ export class SiremOverlayTrigger {
         shift: this.siremOverlayShift(),
         matchTriggerWidth: this.siremOverlayMatchTriggerWidth(),
         direction: document.dir === 'rtl' ? 'rtl' : 'ltr',
+        preventOverlap: this.siremOverlayPreventOverlap(),
+        maxHeight: this.siremOverlayMaxHeight(),
       },
     );
 
@@ -510,43 +585,87 @@ export class SiremOverlayTrigger {
     panel.style.setProperty('--sirem-overlay-origin', enterOrigin(result.placement));
     panel.style.transform = `translate3d(${result.x}px, ${result.y}px, 0)`;
 
-    this.clampIntoViewport(panel, pad, result.x, result.y);
+    this.clampIntoViewport(panel, pad, result, anchor);
   }
 
   /**
    * Red de seguridad: con el panel ya pintado y acotado, se vuelve a medir y
-   * se corrige la posición contra el viewport real. Una sola medición no
-   * basta: el alto natural puede cambiar cuando se aplica `max-height`, y la
-   * diferencia es justo lo que dejaba el panel cortado por abajo.
+   * se corrige la posición contra el viewport real sin colocarse jamás encima
+   * del disparador.
    */
-  private clampIntoViewport(panel: HTMLElement, pad: number, x: number, y: number): void {
+  private clampIntoViewport(
+    panel: HTMLElement,
+    pad: number,
+    result: SiremOverlayPositionResult,
+    anchor: { top: number; left: number; width: number; height: number },
+  ): void {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
     let w = panel.offsetWidth;
     let h = panel.offsetHeight;
 
-    if (h > vh - pad * 2) {
-      panel.style.maxHeight = `${vh - pad * 2}px`;
-      h = panel.offsetHeight;
-    }
-    if (w > vw - pad * 2) {
-      panel.style.maxWidth = `${vw - pad * 2}px`;
-      w = panel.offsetWidth;
-    }
+    let x = result.x;
+    let y = result.y;
 
-    // `x` e `y` son los que acaba de calcular `computeOverlayPosition`: se
-    // usan directamente y no se releen del `transform`, porque el navegador
-    // lo normaliza a `matrix`/`matrix3d` y al releer se perdía la posición.
-
-    const maxX = Math.max(pad, vw - w - pad);
-    const maxY = Math.max(pad, vh - h - pad);
-    const cx = Math.min(Math.max(pad, x), maxX);
-    const cy = Math.min(Math.max(pad, y), maxY);
-
-    if (cx !== x || cy !== y) {
+    if (!this.siremOverlayPreventOverlap()) {
+      if (h > vh - pad * 2) {
+        panel.style.maxHeight = `${vh - pad * 2}px`;
+        h = panel.offsetHeight;
+      }
+      if (w > vw - pad * 2) {
+        panel.style.maxWidth = `${vw - pad * 2}px`;
+        w = panel.offsetWidth;
+      }
+      const maxX = Math.max(pad, vw - w - pad);
+      const maxY = Math.max(pad, vh - h - pad);
+      const cx = Math.min(Math.max(pad, x), maxX);
+      const cy = Math.min(Math.max(pad, y), maxY);
       panel.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      return;
     }
+
+    const offset = this.siremOverlayOffset();
+    const isLateral = result.placement.startsWith('left') || result.placement.startsWith('right');
+
+    if (isLateral) {
+      const maxY = Math.max(pad, vh - h - pad);
+      y = Math.min(Math.max(pad, y), maxY);
+
+      if (result.placement.startsWith('right') && x + w > vw - pad) {
+        panel.style.maxWidth = `${Math.max(0, vw - x - pad)}px`;
+      } else if (result.placement.startsWith('left') && x < pad) {
+        panel.style.maxWidth = `${Math.max(0, anchor.left - offset - pad)}px`;
+        x = pad;
+      }
+    } else {
+      const maxX = Math.max(pad, vw - w - pad);
+      x = Math.min(Math.max(pad, x), maxX);
+
+      // NUNCA desplazar el panel encima del componente disparador
+      if (result.placement.startsWith('bottom')) {
+        y = anchor.top + anchor.height + offset;
+        const maxAvailableBottom = Math.max(0, vh - y - pad);
+        if (panel.offsetHeight > maxAvailableBottom) {
+          panel.style.maxHeight = `${maxAvailableBottom}px`;
+        }
+      } else if (result.placement.startsWith('top')) {
+        const maxAvailableTop = Math.max(0, anchor.top - offset - pad);
+        if (panel.offsetHeight > maxAvailableTop) {
+          panel.style.maxHeight = `${maxAvailableTop}px`;
+        }
+        // Con el maxHeight ya efectivo en el DOM, recalculamos 'y' para que el borde inferior
+        // del panel quede SIEMPRE situado estrictamente en anchor.top - offset (nunca encima del input).
+        const actualH = Math.min(panel.offsetHeight, maxAvailableTop);
+        y = anchor.top - offset - actualH;
+        if (y < pad) {
+          y = pad;
+        }
+      }
+    }
+
+    this.position.set({ ...result, x, y });
+    panel.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 
   // --------------------------------------------------------- global listeners

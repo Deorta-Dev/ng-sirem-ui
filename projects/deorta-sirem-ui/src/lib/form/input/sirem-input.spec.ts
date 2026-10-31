@@ -100,4 +100,62 @@ describe('SiremInput', () => {
     expect(chev.classList.contains('sirem-input__chev--free')).toBe(false);
     expect(chev.querySelector('i')?.className).toContain('fi-rr-angle-small-down');
   });
+
+  it('activa el bloqueo de scroll sin alterar la posición del usuario al abrir el menú', () => {
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('options', [
+      { value: '1', label: 'Opción 1' },
+      { value: '2', label: 'Opción 2' },
+    ]);
+    fixture.detectChanges();
+
+    const c = fixture.componentInstance;
+    c.ensureOpen();
+    fixture.detectChanges();
+
+    expect(c.open()).toBe(true);
+    // El scroll lock inyecta la regla para ocultar el scrollbar global
+    expect(document.querySelector('[data-sirem-scroll-lock]')).not.toBeNull();
+
+    c.open.set(false);
+    fixture.detectChanges();
+    expect(document.querySelector('[data-sirem-scroll-lock]')).toBeNull();
+  });
+
+  it('muestra todas las opciones al hacer foco tras haber seleccionado una, y filtra solo si el usuario escribe', () => {
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('options', [
+      { value: 'CO', label: 'Colombia' },
+      { value: 'BR', label: 'Brasil' },
+      { value: 'AR', label: 'Argentina' },
+    ]);
+    fixture.componentRef.setInput('strictOptions', true);
+    fixture.detectChanges();
+
+    const c = fixture.componentInstance;
+    // 1. El usuario selecciona Colombia
+    c.choose({ value: 'CO', label: 'Colombia' });
+    expect(c.value()).toBe('CO');
+    expect(c.text()).toBe('Colombia');
+    expect(c.open()).toBe(false);
+
+    // 2. Vuelve a hacer foco en el campo
+    c.ensureOpen();
+    fixture.detectChanges();
+    expect(c.open()).toBe(true);
+    // Debe mostrar todas las 3 opciones disponibles, no solo "Colombia"
+    expect(c.suggestions().length).toBe(3);
+    // La opción seleccionada debe tener active index correspondiente
+    expect(c.suggestions()[c.active()].value).toBe('CO');
+
+    // 3. Empieza a escribir para cambiar el texto ("br")
+    const inputEl = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    inputEl.value = 'br';
+    inputEl.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    // Ahora sí se ajusta según lo que escribe
+    expect(c.suggestions().length).toBe(1);
+    expect(c.suggestions()[0].value).toBe('BR');
+  });
 });

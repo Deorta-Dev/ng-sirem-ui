@@ -52,6 +52,16 @@ export interface SiremOverlayPositionOptions {
   matchTriggerWidth: boolean;
   /** Dirección de escritura, para resolver `inline-start` / `inline-end`. */
   direction: 'ltr' | 'rtl';
+  /**
+   * Impide que el overlay se coloque encima del disparador.
+   * Acota `maxHeight` / `maxWidth` al espacio disponible en ese lado
+   * para que el contenido haga scroll en lugar de invadir el control.
+   */
+  preventOverlap?: boolean;
+  /** Altura máxima explícita del panel (opcional). */
+  maxHeight?: number | null;
+  /** Ancho máximo explícito del panel (opcional). */
+  maxWidth?: number | null;
 }
 
 /** Resultado del cálculo. */
@@ -129,21 +139,29 @@ function clamp(value: number, min: number, max: number): number {
  * Calcula la posición del panel.
  *
  * Prioridad de ajustes, en orden:
- * 1. Se coloca en el lado pedido.
- * 2. Si no cabe y `flip` está activo, se prueban los lados adyacentes en el
- *    orden de espacio disponible, y se elige el que más espacio ofrece.
- * 3. Se desplaza en el eje cruzado (`shift`) para no invadir el borde opuesto.
- * 4. Si el panel es más grande que el hueco disponible, se ancla contra el
- *    borde de inicio y se le acota el tamaño (`maxWidth` / `maxHeight`) para
- *    que el contenido desplace en lugar de desbordar.
+ * 1. Se coloca en el lado pedido con el offset correspondiente.
+ * 2. Si no cabe y `flip` está activo, se evalúa el lado opuesto o el que más
+ *    espacio ofrezca en ese eje.
+ * 3. Se desplaza en el eje cruzado (`shift`) para mantenerse dentro del viewport.
+ * 4. Acota `maxHeight` / `maxWidth` al espacio disponible en el lado elegido, de modo
+ *    que el menú **NUNCA se superponga sobre el disparador** (ni arriba ni abajo),
+ *    permitiendo que el contenido interior haga scroll.
  */
 export function computeOverlayPosition(
   geometry: SiremOverlayGeometry,
   options: SiremOverlayPositionOptions,
 ): SiremOverlayPositionResult {
   const { trigger, overlay, viewport } = geometry;
-  const { placement, offset, viewportPadding: pad, flip, shift, matchTriggerWidth, direction } =
-    options;
+  const {
+    placement,
+    offset,
+    viewportPadding: pad,
+    flip,
+    shift,
+    matchTriggerWidth,
+    direction,
+    preventOverlap = false,
+  } = options;
 
   const width = matchTriggerWidth ? trigger.width : overlay.width;
 
@@ -151,64 +169,129 @@ export function computeOverlayPosition(
   let resolved = resolveSide(side, direction);
   const requestedResolved = resolved;
 
+  const triggerBottom = trigger.top + trigger.height;
+  const triggerRight = trigger.left + trigger.width;
+
   // Espacio libre del trigger a cada borde del viewport.
   const space: Record<ResolvedSide, number> = {
     top: trigger.top - pad,
-    bottom: viewport.height - (trigger.top + trigger.height) - pad,
+    bottom: viewport.height - triggerBottom - pad,
     left: trigger.left - pad,
-    right: viewport.width - (trigger.left + trigger.width) - pad,
+    right: viewport.width - triggerRight - pad,
   };
 
-  const fits = (s: ResolvedSide) => space[s] >= (isVertical(s) ? width : overlay.height) + offset;
+  const spaceAvailable: Record<ResolvedSide, number> = {
+    top: Math.max(0, trigger.top - offset - pad),
+    bottom: Math.max(0, viewport.height - (triggerBottom + offset) - pad),
+    left: Math.max(0, trigger.left - offset - pad),
+    right: Math.max(0, viewport.width - (triggerRight + offset) - pad),
+  };
+
+  const fits = (s: ResolvedSide) =>
+    preventOverlap
+      ? isVertical(s)
+        ? width <= spaceAvailable[s]
+        : overlay.height <= spaceAvailable[s]
+      : space[s] >= (isVertical(s) ? width : overlay.height) + offset;
 
   let flipped = false;
   if (flip && !fits(resolved)) {
-    // Se prueban los otros tres lados y se elige el de más espacio.
-    const candidates = (Object.keys(space) as ResolvedSide[])
-      .filter((s) => s !== requestedResolved)
-      .sort((a, b) => space[b] - space[a]);
-
-    for (const candidate of candidates) {
-      if (fits(candidate)) {
-        resolved = candidate;
+    if (preventOverlap) {
+      const opposite = OPPOSITE[resolved];
+      if (fits(opposite)) {
+        resolved = opposite;
         flipped = true;
-        break;
+      } else if (spaceAvailable[opposite] > spaceAvailable[resolved]) {
+        resolved = opposite;
+        flipped = true;
       }
-    }
-    if (!flipped) {
-      // Ninguno cabe: se queda en el de más espacio para minimizar el recorte.
-      const best = (Object.keys(space) as ResolvedSide[]).sort((a, b) => space[b] - space[a])[0];
-      if (best !== requestedResolved && space[best] > space[requestedResolved]) {
-        resolved = best;
-        flipped = true;
+    } else {
+      // Se prueban los otros tres lados y se elige el de más espacio.
+      const candidates = (Object.keys(space) as ResolvedSide[])
+        .filter((s) => s !== requestedResolved)
+        .sort((a, b) => space[b] - space[a]);
+
+      for (const candidate of candidates) {
+        if (fits(candidate)) {
+          resolved = candidate;
+          flipped = true;
+          break;
+        }
+      }
+      if (!flipped) {
+        // Ninguno cabe: se queda en el de más espacio para minimizar el recorte.
+        const best = (Object.keys(space) as ResolvedSide[]).sort((a, b) => space[b] - space[a])[0];
+        if (best !== requestedResolved && space[best] > space[requestedResolved]) {
+          resolved = best;
+          flipped = true;
+        }
       }
     }
   }
 
-  // Eje principal: coordenada perpendicular al lado.
+  const availableWidth = Math.max(0, viewport.width - pad * 2);
+  const availableHeight = Math.max(0, viewport.height - pad * 2);
+
   let x: number;
   let y: number;
+  let maxWidth: number;
+  let maxHeight: number;
+
   if (isVertical(resolved)) {
-    x =
-      resolved === 'right'
-        ? trigger.left + trigger.width + offset
-        : trigger.left - width - offset;
+    if (preventOverlap) {
+      let maxW = spaceAvailable[resolved];
+      if (options.maxWidth && options.maxWidth > 0) {
+        maxW = Math.min(maxW, options.maxWidth);
+      }
+      maxWidth = maxW;
+      const effectiveW = Math.min(width, maxWidth);
+      x = resolved === 'right' ? triggerRight + offset : trigger.left - offset - effectiveW;
+      maxHeight = availableHeight;
+    } else {
+      x = resolved === 'right' ? triggerRight + offset : trigger.left - width - offset;
+      maxWidth = Math.min(
+        availableWidth,
+        matchTriggerWidth ? Math.max(width, availableWidth) : availableWidth,
+      );
+      maxHeight = availableHeight;
+    }
+
     y =
       align === 'start'
         ? trigger.top
         : align === 'end'
-          ? trigger.top + trigger.height - overlay.height
+          ? triggerBottom - overlay.height
           : trigger.top + (trigger.height - overlay.height) / 2;
   } else {
-    y =
-      resolved === 'bottom'
-        ? trigger.top + trigger.height + offset
-        : trigger.top - overlay.height - offset;
+    if (preventOverlap) {
+      let maxH = spaceAvailable[resolved];
+      if (options.maxHeight && options.maxHeight > 0) {
+        maxH = Math.min(maxH, options.maxHeight);
+      }
+      maxHeight = maxH;
+      const effectiveH = Math.min(overlay.height, maxHeight);
+      y = resolved === 'bottom' ? triggerBottom + offset : trigger.top - offset - effectiveH;
+      maxWidth = Math.min(
+        availableWidth,
+        matchTriggerWidth ? Math.max(width, availableWidth) : availableWidth,
+      );
+    } else {
+      y =
+        resolved === 'bottom'
+          ? triggerBottom + offset
+          : trigger.top - overlay.height - offset;
+      maxWidth = Math.min(
+        availableWidth,
+        matchTriggerWidth ? Math.max(width, availableWidth) : availableWidth,
+      );
+      maxHeight = availableHeight;
+    }
+
     x =
       align === 'start'
         ? trigger.left
         : align === 'end'
-          ? trigger.left + trigger.width - width
+          ? triggerRight - width
           : trigger.left + (trigger.width - width) / 2;
   }
 
@@ -223,26 +306,43 @@ export function computeOverlayPosition(
       x = clamp(x, pad, viewport.width - width - pad);
     }
   }
+
+  if (!preventOverlap) {
+    if (x < pad) x = pad;
+    if (y < pad) y = pad;
+    if (x + width > viewport.width - pad) x = Math.max(pad, viewport.width - pad - width);
+    if (y + overlay.height > viewport.height - pad) {
+      y = Math.max(pad, viewport.height - pad - overlay.height);
+    }
+  } else {
+    if (isVertical(resolved)) {
+      if (y < pad) y = pad;
+      if (y + overlay.height > viewport.height - pad) {
+        y = Math.max(pad, viewport.height - pad - overlay.height);
+      }
+    } else {
+      if (x < pad) x = pad;
+      if (x + width > viewport.width - pad) {
+        x = Math.max(pad, viewport.width - pad - width);
+      }
+    }
+  }
+
   const shifted = x !== originalX || y !== originalY;
 
-  // Tope disponible: un panel mayor que el hueco se ancla y se hace scroll.
-  const availableWidth = Math.max(0, viewport.width - pad * 2);
-  const availableHeight = Math.max(0, viewport.height - pad * 2);
-
-  if (x < pad) x = pad;
-  if (y < pad) y = pad;
-  if (x + width > viewport.width - pad) x = Math.max(pad, viewport.width - pad - width);
-  if (y + overlay.height > viewport.height - pad) {
-    y = Math.max(pad, viewport.height - pad - overlay.height);
-  }
+  const finalPlacement = flipped
+    ? align === 'center'
+      ? (resolved as SiremOverlayPlacement)
+      : (`${resolved}-${align}` as SiremOverlayPlacement)
+    : placement;
 
   return {
     x,
     y,
-    placement: flipped ? (resolved as SiremOverlayPlacement) : placement,
+    placement: finalPlacement,
     flipped,
     shifted,
-    maxWidth: Math.min(availableWidth, matchTriggerWidth ? Math.max(width, availableWidth) : availableWidth),
-    maxHeight: availableHeight,
+    maxWidth,
+    maxHeight,
   };
 }

@@ -424,4 +424,71 @@ describe('SiremOverlayTrigger · posicion', () => {
 
     expect(panel.style.transform).toBe(first);
   });
+
+  it('should place the panel strictly above the trigger when placement is top without overlapping', () => {
+    @Component({
+      standalone: true,
+      imports: [SiremOverlayTrigger],
+      template: `
+        <button type="button" [siremOverlay]="panel" siremOverlayPlacement="top-start">
+          Abrir
+        </button>
+        <ng-template #panel><div class="panel-fijo" style="height: 100px;">PANEL</div></ng-template>
+      `,
+    })
+    class TopPositionHost {}
+
+    const fixture = TestBed.createComponent(TopPositionHost);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+
+    const panel = document.querySelector('.sirem-overlay-panel') as HTMLElement;
+    Object.defineProperty(panel, 'offsetHeight', { value: 100, configurable: true });
+    const dir = fixture.debugElement.query(By.directive(SiremOverlayTrigger)).injector.get(SiremOverlayTrigger);
+    dir.reposition();
+
+    const m = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(panel.style.transform);
+    expect(m).toBeTruthy();
+    const y = Number(m![2]);
+    // y + height del panel debe ser exactamente rect.top - 8 (300 - 8 = 292)
+    expect(y + panel.offsetHeight).toBe(rect.top - 8);
+  });
+
+  it('recalculates y when height changes on top placement so it stays glued near the trigger', () => {
+    @Component({
+      standalone: true,
+      imports: [SiremOverlayTrigger],
+      template: `
+        <button type="button" [siremOverlay]="panel" siremOverlayPlacement="top-start">
+          Abrir
+        </button>
+        <ng-template #panel><div class="panel-fijo">PANEL</div></ng-template>
+      `,
+    })
+    class DynamicHeightTopHost {}
+
+    const fixture = TestBed.createComponent(DynamicHeightTopHost);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+
+    const panel = document.querySelector('.sirem-overlay-panel') as HTMLElement;
+    const dir = fixture.debugElement.query(By.directive(SiremOverlayTrigger)).injector.get(SiremOverlayTrigger);
+
+    // 1. Inicialmente mide 200px
+    Object.defineProperty(panel, 'offsetHeight', { value: 200, configurable: true });
+    dir.reposition();
+    let m = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(panel.style.transform);
+    expect(Number(m![2]) + 200).toBe(rect.top - 8);
+
+    // 2. Tras filtrar opciones, el contenido se reduce a 40px
+    Object.defineProperty(panel, 'offsetHeight', { value: 40, configurable: true });
+    dir.reposition();
+    m = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(panel.style.transform);
+    expect(Number(m![2])).toBe(rect.top - 8 - 40);
+    expect(Number(m![2]) + 40).toBe(rect.top - 8);
+  });
 });

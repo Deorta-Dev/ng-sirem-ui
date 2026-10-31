@@ -52,6 +52,7 @@ export interface SiremUserMenuGroup {
         (openChange)="open.set($event)"
         siremOverlayTrigger="click"
         siremOverlayPlacement="bottom-end"
+        [siremOverlayLockScroll]="true"
         aria-haspopup="menu"
         aria-label="Menú de usuario"
         class="sirem-user__trigger"

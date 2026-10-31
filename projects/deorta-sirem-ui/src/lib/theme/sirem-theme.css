@@ -228,6 +228,35 @@
 }
 
 /*
+ * Barras de desplazamiento estilizadas (scrollbars finas).
+ * Aplica a cualquier elemento o contenedor desplazable de la aplicación y librería.
+ */
+*,
+*::before,
+*::after {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/*
  * Animaciones compartidas.
  *
  * Viven aquí (global) junto a los tokens porque los paneles flotantes

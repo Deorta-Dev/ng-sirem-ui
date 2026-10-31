@@ -76,6 +76,7 @@ const MONTHS_SHORT = [
           (openChange)="pickerOpen.set($event)"
           siremOverlayTrigger="click"
           siremOverlayPlacement="bottom-start"
+          [siremOverlayLockScroll]="true"
           aria-haspopup="dialog"
           aria-label="Elegir mes y año"
           class="sirem-cal__title"
