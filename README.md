@@ -996,7 +996,7 @@ Checkbox with label and optional description.
 
 Selector: `sirem-code-editor` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/code-editor)
 
-Code editor with CodeMirror 6. Follows the theme with `dark` (same as `sirem-chart`): light by default, One Dark in dark. Usage:
+Advanced code editor with CodeMirror 6. Main features: - Reactive two-way editing without focus loss or destructive rebuilds…
 
 #### Inputs
 
@@ -1019,7 +1019,90 @@ Code editor with CodeMirror 6. Follows the theme with `dark` (same as `sirem-cha
 - **`readonly`** · `boolean` · _default `false`_
     Read only: it can be selected and copied, but not edited.
 - **`height`** · `number` · _default `240`_
-    Height of the editor in px.
+    Editor height in px (in standard mode).
+- **`showBar`** · `boolean` · _default `true`_
+    Shows or hides the top bar (`sirem-codeed__bar`).
+- **`rounded`** · `boolean` · _default `true`_
+    Applies rounded corners to the editor and its bars (default: true).
+- **`bordered`** · `boolean` · _default `true`_
+    Applies outer borders to the editor container and bars (default: true).
+- **`showLanguage`** · `boolean` · _default `true`_
+    Shows the label with the language name on the bar.
+- **`actions`** · `SiremCodeEditorAction[]` · _default `[]`_
+    Additional buttons and actions for the top bar.
+- **`enableSuggestions`** · `boolean` · _default `true`_
+    Enables the autocomplete overlay and smart suggestions.
+- **`variables`** · `SiremCodeVariable[] | Record<string, unknown>` · _default `[]`_
+    Variables and properties for autocompletion and suggestions. Accepts an array of `SiremCodeVariable` or a plain JS/JSON object.
+- **`suggestionsHoverDelayMs`** · `number` · _default `2000`_
+    Hover delay in milliseconds to show the explanatory overlay when hovering over a suggestion (default: 2000 ms).
+- **`fullMode`** · `boolean` · _default `false`_
+    Enables the Full / IDE Workbench mode with sidebars and status bar.
+- **`hasSidebarStart`** · `boolean` · _default `true`_
+    Indicates whether the left sidebar is enabled in Full mode.
+- **`sidebarStartCollapsible`** · `boolean` · _default `true`_
+    Whether the left sidebar can be collapsed.
+- **`sidebarStartCollapsed`** · `boolean` · _default `false`_
+    Collapse state of the left sidebar.
+- **`sidebarStartWidth`** · `number` · _default `260`_
+    Width in pixels of the left sidebar.
+- **`sidebarStartTitle`** · `string` · _default `'Variables / Esquemas'`_
+    Title of the left sidebar.
+- **`hasSidebarEnd`** · `boolean` · _default `true`_
+    Indicates whether the right sidebar is enabled in Full mode.
+- **`sidebarEndCollapsible`** · `boolean` · _default `true`_
+    Whether the right sidebar can be collapsed.
+- **`sidebarEndCollapsed`** · `boolean` · _default `false`_
+    Collapse state of the right sidebar.
+- **`sidebarEndWidth`** · `number` · _default `280`_
+    Width in pixels of the right sidebar.
+- **`sidebarEndTitle`** · `string` · _default `'Propiedades / Detalle'`_
+    Title of the right sidebar.
+- **`hasPanelBottom`** · `boolean` · _default `true`_
+    Indicates whether the bottom panel is enabled in Full mode.
+- **`panelBottomCollapsible`** · `boolean` · _default `true`_
+    Whether the bottom panel can be collapsed.
+- **`panelBottomCollapsed`** · `boolean` · _default `true`_
+    Collapse state of the bottom panel.
+- **`panelBottomHeight`** · `number` · _default `160`_
+    Height in pixels of the bottom panel.
+- **`panelBottomTitle`** · `string` · _default `'Consola / Salida'`_
+    Title of the bottom panel.
+- **`showStatusBar`** · `boolean` · _default `true`_
+    Shows the bottom status bar in Full mode.
+- **`floatingRightActions`** · `SiremCodeEditorAction[]` · _default `[]`_
+    Floating actions on the right side of the editor.
+- **`floatingBottomActions`** · `SiremCodeEditorAction[]` · _default `[]`_
+    Floating actions on the bottom side of the editor.
+- **`floatingTopActions`** · `SiremCodeEditorAction[]` · _default `[]`_
+    Floating actions on the top side of the editor.
+- **`showFloatingRight`** · `boolean` · _default `false`_
+    Enables the right floating panel (or activates if it contains actions).
+- **`showFloatingBottom`** · `boolean` · _default `false`_
+    Enables the bottom floating panel (or activates if it contains actions).
+- **`showFloatingTop`** · `boolean` · _default `false`_
+    Enables the top floating panel (or activates if it contains actions).
+- **`floatingRightOffset`** · `number | null`
+    Custom offset or padding for the right floating panel in px.
+- **`floatingBottomOffset`** · `number | null`
+    Custom offset or padding for the bottom floating panel in px.
+- **`floatingTopOffset`** · `number | null`
+    Custom offset or padding for the top floating panel in px.
+- **`contextMenuItems`** · `SiremCodeEditorContextAction[]` · _default `[]`_
+    Custom items for the right-click context menu.
+
+#### Outputs
+
+- **`actionClick`** · `SiremCodeEditorAction`
+    Emits when clicking a configured action on the bar.
+    - **Returns:**
+      - `id` · `string` — Unique action identifier.
+      - `label?` · `string` — Visible text on the button.
+      - `icon?` · `string` — Flaticon UIcons icon name or class (e.g. `fi-rr-copy`, `fi-rr-trash`).
+      - `title?` · `string` — Descriptive text for the native `title` attribute.
+      - `ariaLabel?` · `string` — Accessible label for screen readers (`aria-label`).
+      - `disabled?` · `boolean` — Disables the action.
+      - `handler?` · `(editor: SiremCodeEditor) => void;` — Handler executed when clicking the button. Receives the editor instance.
 
 #### Types & schemas
 
@@ -1031,6 +1114,44 @@ Code editor with CodeMirror 6. Follows the theme with `dark` (same as `sirem-cha
     - `javascript` — JavaScript.
     - `json` — JSON, with collapsible keys.
     - `css` — Style sheets.
+- **`SiremCodeEditorAction`** · _interface_
+    Configurable action or button on the editor top bar.
+    - **Fields:**
+        - `id` · `string` — Unique action identifier.
+        - `label?` · `string` — Visible text on the button.
+        - `icon?` · `string` — Flaticon UIcons icon name or class (e.g. `fi-rr-copy`, `fi-rr-trash`).
+        - `title?` · `string` — Descriptive text for the native `title` attribute.
+        - `ariaLabel?` · `string` — Accessible label for screen readers (`aria-label`).
+        - `disabled?` · `boolean` — Disables the action.
+        - `handler?` · `(editor: SiremCodeEditor) => void;` — Handler executed when clicking the button. Receives the editor instance.
+- **`SiremCodeVariable`** · _interface_
+    Variable available for editor autocompletion and suggestions.
+    - **Fields:**
+        - `name` · `string` — Variable name (e.g. `paciente`, `usuario`, `pedido`).
+        - `type?` · `string` — Readable type (e.g. `Paciente`, `string`, `number`, `object`).
+        - `detail?` · `string` — Detail or short signature shown to the right in the suggestion.
+        - `description?` · `string` — Description or documentation explained in the help overlay.
+        - `example?` · `string` — Code example or typical value.
+        - `properties?` · `SiremCodeVariableProperty[]` — Child properties of the variable.
+- **`SiremCodeEditorContextAction`** · _interface_
+    Action for the code editor context menu.
+    - **Fields:**
+        - `id` · `string` — Unique identifier of the item.
+        - `label` · `string` — Visible label in the menu.
+        - `icon?` · `string` — Optional Flaticon UIcons icon (e.g. `fi-rr-copy`).
+        - `shortcut?` · `string` — Visual keyboard shortcut (e.g. `Ctrl+C`).
+        - `separator?` · `boolean` — Shows a divider line above this item.
+        - `disabled?` · `boolean` — Disables the option.
+        - `handler?` · `(editor: SiremCodeEditor) => void;` — Handler executed when clicking the option.
+- **`SiremCodeVariableProperty`** · _interface_
+    Property of a variable for multilevel autocompletion.
+    - **Fields:**
+        - `name` · `string` — Property name (e.g. `nombre`, `edad`, `direccion`).
+        - `type?` · `string` — Readable type (e.g. `string`, `number`, `boolean`, `object`, `function`).
+        - `detail?` · `string` — Detail or short signature shown to the right in the suggestion.
+        - `description?` · `string` — Description or documentation explained in the help overlay.
+        - `example?` · `string` — Code example or typical value.
+        - `properties?` · `SiremCodeVariableProperty[]` — Nested properties when the value is an object.
 
 ### `SiremCollapsible`
 

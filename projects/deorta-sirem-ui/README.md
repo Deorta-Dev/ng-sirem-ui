@@ -122,7 +122,7 @@ export class PacientesPage {
 | [`SiremCardList`](https://deorta-dev.github.io/ng-sirem-ui/demo/card-list) | `sirem-card-list` | Lista de tarjetas: alternativa visual a la tabla para registros con varios datos (pacientes, facturas, equipos…)… |
 | [`SiremChart`](https://deorta-dev.github.io/ng-sirem-ui/demo/chart) | `sirem-chart` | Gráfica estadística con Apache ECharts (barras simples, series múltiples, dona…). Recibe la opción ECharts tal cual, por lo que sirve para casos simples y compuestos sin cambiar… |
 | [`SiremCheckbox`](https://deorta-dev.github.io/ng-sirem-ui/demo/checkbox) | `sirem-checkbox-field` | Casilla de verificación con etiqueta y descripción opcional |
-| [`SiremCodeEditor`](https://deorta-dev.github.io/ng-sirem-ui/demo/code-editor) | `sirem-code-editor` | Editor de código con CodeMirror 6. Sigue el tema con `dark` (igual que `sirem-chart`): claro por defecto, One Dark en oscuro… |
+| [`SiremCodeEditor`](https://deorta-dev.github.io/ng-sirem-ui/demo/code-editor) | `sirem-code-editor` | Editor de código avanzado con CodeMirror 6. Características principales… |
 | [`SiremCollapsible`](https://deorta-dev.github.io/ng-sirem-ui/demo/collapsible) | `sirem-collapsible` | Sección plegable con cabecera pulsable y contenido proyectado… |
 | [`SiremCollapsibleGroup`](https://deorta-dev.github.io/ng-sirem-ui/demo/collapsible) | `sirem-collapsible-group` | Agrupador de secciones `sirem-collapsible`… |
 | [`SiremConfirmDialog`](https://deorta-dev.github.io/ng-sirem-ui/demo/confirm-dialog) | `sirem-confirm-dialog` | Diálogo de confirmación sí/no (equivale a `BoolModalFormDynamicComponent`): eliminar paciente, anular factura, confirmar envío masivo…… |

@@ -996,7 +996,7 @@ Casilla de verificación con etiqueta y descripción opcional.
 
 Selector: `sirem-code-editor` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/code-editor)
 
-Editor de código con CodeMirror 6. Sigue el tema con `dark` (igual que `sirem-chart`): claro por defecto, One Dark en oscuro. Uso:
+Editor de código avanzado con CodeMirror 6. Características principales: - Edición reactiva en doble vía sin pérdida de foco ni reconstrucciones destructivas…
 
 #### Entradas
 
@@ -1019,7 +1019,90 @@ Editor de código con CodeMirror 6. Sigue el tema con `dark` (igual que `sirem-c
 - **`readonly`** · `boolean` · _por defecto `false`_
     Solo lectura: se puede seleccionar y copiar, pero no editar.
 - **`height`** · `number` · _por defecto `240`_
-    Alto del editor en px.
+    Alto del editor en px (en modo estándar).
+- **`showBar`** · `boolean` · _por defecto `true`_
+    Muestra u oculta la barra superior (`sirem-codeed__bar`).
+- **`rounded`** · `boolean` · _por defecto `true`_
+    Aplica esquinas redondeadas al editor y sus barras (defecto: true).
+- **`bordered`** · `boolean` · _por defecto `true`_
+    Aplica bordes exteriores al contenedor y barras del editor (defecto: true).
+- **`showLanguage`** · `boolean` · _por defecto `true`_
+    Muestra la etiqueta con el nombre del lenguaje en la barra.
+- **`actions`** · `SiremCodeEditorAction[]` · _por defecto `[]`_
+    Botones y acciones adicionales para la barra superior.
+- **`enableSuggestions`** · `boolean` · _por defecto `true`_
+    Habilita el overlay de autocompletado y sugerencias inteligentes.
+- **`variables`** · `SiremCodeVariable[] | Record<string, unknown>` · _por defecto `[]`_
+    Variables y propiedades para el autocompletado y sugerencias. Admite un array de `SiremCodeVariable` o un objeto JS/JSON plano.
+- **`suggestionsHoverDelayMs`** · `number` · _por defecto `2000`_
+    Tiempo de espera en milisegundos para mostrar el overlay explicativo al posar el cursor sobre una sugerencia (defecto: 2000 ms).
+- **`fullMode`** · `boolean` · _por defecto `false`_
+    Activa el modo Full / Workbench estilo IDE con sidebars y barra de estado.
+- **`hasSidebarStart`** · `boolean` · _por defecto `true`_
+    Indica si se habilita el panel lateral izquierdo en modo Full.
+- **`sidebarStartCollapsible`** · `boolean` · _por defecto `true`_
+    Si el panel lateral izquierdo puede colapsarse.
+- **`sidebarStartCollapsed`** · `boolean` · _por defecto `false`_
+    Estado de colapso del panel lateral izquierdo.
+- **`sidebarStartWidth`** · `number` · _por defecto `260`_
+    Ancho en píxeles del panel lateral izquierdo.
+- **`sidebarStartTitle`** · `string` · _por defecto `'Variables / Esquemas'`_
+    Título del panel lateral izquierdo.
+- **`hasSidebarEnd`** · `boolean` · _por defecto `true`_
+    Indica si se habilita el panel lateral derecho en modo Full.
+- **`sidebarEndCollapsible`** · `boolean` · _por defecto `true`_
+    Si el panel lateral derecho puede colapsarse.
+- **`sidebarEndCollapsed`** · `boolean` · _por defecto `false`_
+    Estado de colapso del panel lateral derecho.
+- **`sidebarEndWidth`** · `number` · _por defecto `280`_
+    Ancho en píxeles del panel lateral derecho.
+- **`sidebarEndTitle`** · `string` · _por defecto `'Propiedades / Detalle'`_
+    Título del panel lateral derecho.
+- **`hasPanelBottom`** · `boolean` · _por defecto `true`_
+    Indica si se habilita el panel inferior en modo Full.
+- **`panelBottomCollapsible`** · `boolean` · _por defecto `true`_
+    Si el panel inferior puede colapsarse.
+- **`panelBottomCollapsed`** · `boolean` · _por defecto `true`_
+    Estado de colapso del panel inferior.
+- **`panelBottomHeight`** · `number` · _por defecto `160`_
+    Alto en píxeles del panel inferior.
+- **`panelBottomTitle`** · `string` · _por defecto `'Consola / Salida'`_
+    Título del panel inferior.
+- **`showStatusBar`** · `boolean` · _por defecto `true`_
+    Muestra la barra de estado inferior en modo Full.
+- **`floatingRightActions`** · `SiremCodeEditorAction[]` · _por defecto `[]`_
+    Acciones flotantes en la parte derecha del editor.
+- **`floatingBottomActions`** · `SiremCodeEditorAction[]` · _por defecto `[]`_
+    Acciones flotantes en la parte inferior del editor.
+- **`floatingTopActions`** · `SiremCodeEditorAction[]` · _por defecto `[]`_
+    Acciones flotantes en la parte superior del editor.
+- **`showFloatingRight`** · `boolean` · _por defecto `false`_
+    Habilita el panel flotante derecho (o se activa si hay acciones en él).
+- **`showFloatingBottom`** · `boolean` · _por defecto `false`_
+    Habilita el panel flotante inferior (o se activa si hay acciones en él).
+- **`showFloatingTop`** · `boolean` · _por defecto `false`_
+    Habilita el panel flotante superior (o se activa si hay acciones en él).
+- **`floatingRightOffset`** · `number | null`
+    Desplazamiento o padding personalizado para el panel flotante derecho en px.
+- **`floatingBottomOffset`** · `number | null`
+    Desplazamiento o padding personalizado para el panel flotante inferior en px.
+- **`floatingTopOffset`** · `number | null`
+    Desplazamiento o padding personalizado para el panel flotante superior en px.
+- **`contextMenuItems`** · `SiremCodeEditorContextAction[]` · _por defecto `[]`_
+    Ítems personalizados para el menú contextual de clic derecho.
+
+#### Salidas
+
+- **`actionClick`** · `SiremCodeEditorAction`
+    Emite al presionar una acción configurada en la barra.
+    - **Devuelve:**
+      - `id` · `string` — Identificador único de la acción.
+      - `label?` · `string` — Texto visible en el botón.
+      - `icon?` · `string` — Nombre o clase de icono Flaticon UIcons (ej. `fi-rr-copy`, `fi-rr-trash`).
+      - `title?` · `string` — Texto descriptivo para el atributo `title` nativo.
+      - `ariaLabel?` · `string` — Etiqueta accesible para lectores de pantalla (`aria-label`).
+      - `disabled?` · `boolean` — Deshabilita la acción.
+      - `handler?` · `(editor: SiremCodeEditor) => void;` — Manejador ejecutado al pulsar el botón. Recibe la instancia del editor.
 
 #### Tipos y esquemas
 
@@ -1031,6 +1114,44 @@ Editor de código con CodeMirror 6. Sigue el tema con `dark` (igual que `sirem-c
     - `javascript` — JavaScript.
     - `json` — JSON, con plegado de claves.
     - `css` — Hojas de estilo.
+- **`SiremCodeEditorAction`** · _interfaz_
+    Acción o botón configurable en la barra superior del editor.
+    - **Campos:**
+        - `id` · `string` — Identificador único de la acción.
+        - `label?` · `string` — Texto visible en el botón.
+        - `icon?` · `string` — Nombre o clase de icono Flaticon UIcons (ej. `fi-rr-copy`, `fi-rr-trash`).
+        - `title?` · `string` — Texto descriptivo para el atributo `title` nativo.
+        - `ariaLabel?` · `string` — Etiqueta accesible para lectores de pantalla (`aria-label`).
+        - `disabled?` · `boolean` — Deshabilita la acción.
+        - `handler?` · `(editor: SiremCodeEditor) => void;` — Manejador ejecutado al pulsar el botón. Recibe la instancia del editor.
+- **`SiremCodeVariable`** · _interfaz_
+    Variable disponible para el autocompletado y sugerencias del editor.
+    - **Campos:**
+        - `name` · `string` — Nombre de la variable (ej. `paciente`, `usuario`, `pedido`).
+        - `type?` · `string` — Tipo legible (ej. `Paciente`, `string`, `number`, `object`).
+        - `detail?` · `string` — Detalle o firma corta mostrada a la derecha en la sugerencia.
+        - `description?` · `string` — Descripción o documentación explicada en el overlay de ayuda.
+        - `example?` · `string` — Ejemplo de código o valor típico.
+        - `properties?` · `SiremCodeVariableProperty[]` — Propiedades hijas de la variable.
+- **`SiremCodeEditorContextAction`** · _interfaz_
+    Acción para el menú contextual del editor de código.
+    - **Campos:**
+        - `id` · `string` — Identificador único del ítem.
+        - `label` · `string` — Etiqueta visible en el menú.
+        - `icon?` · `string` — Icono Flaticon UIcons opcional (ej. `fi-rr-copy`).
+        - `shortcut?` · `string` — Atajo de teclado visual (ej. `Ctrl+C`).
+        - `separator?` · `boolean` — Muestra una línea divisoria sobre este ítem.
+        - `disabled?` · `boolean` — Deshabilita la opción.
+        - `handler?` · `(editor: SiremCodeEditor) => void;` — Manejador ejecutado al pulsar la opción.
+- **`SiremCodeVariableProperty`** · _interfaz_
+    Propiedad de una variable para autocompletado multinivel.
+    - **Campos:**
+        - `name` · `string` — Nombre de la propiedad (ej. `nombre`, `edad`, `direccion`).
+        - `type?` · `string` — Tipo legible (ej. `string`, `number`, `boolean`, `object`, `function`).
+        - `detail?` · `string` — Detalle o firma corta mostrada a la derecha en la sugerencia.
+        - `description?` · `string` — Descripción o documentación explicada en el overlay de ayuda.
+        - `example?` · `string` — Ejemplo de código o valor típico.
+        - `properties?` · `SiremCodeVariableProperty[]` — Propiedades anidadas cuando el valor es un objeto.
 
 ### `SiremCollapsible`
 
