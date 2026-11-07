@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { SiremButton } from '../../button/sirem-button';
 import { SiremBadge, SiremBadgeTone } from '../../data-display/badge/sirem-badge';
 import { SiremMoneyPipe } from '../../pipes/money/sirem-money.pipe';
@@ -6,6 +6,7 @@ import { SiremDate } from '../date/sirem-date';
 import { SiremInput } from '../input/sirem-input';
 import { SiremSelectOption } from '../select/sirem-select';
 import { SiremTextarea } from '../textarea/sirem-textarea';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Estado fiscal del documento. */
 export type SiremInvoiceStatus = 'draft' | 'issued' | 'void';
@@ -434,14 +435,33 @@ const STATUS_TONES: Record<SiremInvoiceStatus, SiremBadgeTone> = {
               @if (errorList().length > 1) { (+{{ errorList().length - 1 }} más) }
             </p>
           }
-          <sirem-button variant="secondary" (pressed)="cancel()">Cancelar</sirem-button>
-          <sirem-button [loading]="loading()" (pressed)="save()">Guardar factura</sirem-button>
+          <sirem-button variant="secondary" (pressed)="cancel()">{{ resolvedCancelLabel() }}</sirem-button>
+          <sirem-button [loading]="loading()" (pressed)="save()">{{ resolvedSaveLabel() }}</sirem-button>
         </div>
       </footer>
     </form>
   `,
 })
 export class SiremInvoiceEditor {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
+  /** Texto del botón Guardar. Si se omite, usa la traducción de `invoice.save`. */
+  readonly saveLabel = input<string>();
+  /** Texto del botón Cancelar. Si se omite, usa la traducción de `invoice.cancel`. */
+  readonly cancelLabel = input<string>();
+
+  protected readonly resolvedSaveLabel = computed(() => {
+    const custom = this.saveLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('invoice.save') : 'Guardar factura';
+  });
+
+  protected readonly resolvedCancelLabel = computed(() => {
+    const custom = this.cancelLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('invoice.cancel') : 'Cancelar';
+  });
+
   /** Estado editable de la factura (doble vía con `[(draft)]`). */
   readonly draft = model<SiremInvoiceDraft>(siremEmptyInvoice());
   /** Clientes disponibles en el select de cabecera. */

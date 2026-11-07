@@ -9,6 +9,23 @@ export const SECTIONS: { id: DemoSection; title: string; hint: string }[] = [
   { id: 'paginas', title: 'Páginas', hint: 'Ejemplos compuestos solo con SIREM, incluidos los módulos ERP.' },
 ];
 
+export const SECTIONS_I18N: Record<string, { id: DemoSection; title: string; hint: string }[]> = {
+  es: [
+    { id: 'componentes', title: 'Componentes', hint: 'UI reutilizable con variantes en vivo y vista de código.' },
+    { id: 'directivas', title: 'Directivas', hint: 'Comportamiento enriquecido sobre elementos nativos.' },
+    { id: 'pipes', title: 'Pipes', hint: 'Formato de moneda, teléfono, edad e i18n reactivo.' },
+    { id: 'interceptores', title: 'Interceptores', hint: 'Auth Bearer y base URL para HttpClient.' },
+    { id: 'paginas', title: 'Páginas y ERP', hint: 'Ejemplos compuestos solo con SIREM, incluidos módulos ERP.' },
+  ],
+  en: [
+    { id: 'componentes', title: 'Components', hint: 'Reusable UI with live variants and code preview.' },
+    { id: 'directivas', title: 'Directives', hint: 'Behavioral enhancements for native elements.' },
+    { id: 'pipes', title: 'Pipes', hint: 'Currency, phone, age and reactive i18n formatting.' },
+    { id: 'interceptores', title: 'Interceptors', hint: 'Bearer Auth and Base URL for HttpClient.' },
+    { id: 'paginas', title: 'Pages & ERP', hint: 'Complete compositions built solely with SIREM, including ERP modules.' },
+  ],
+};
+
 /** Entrada del catálogo demo. `section` por defecto es `componentes`. */
 export interface CatalogEntry {
   slug: string;
@@ -452,6 +469,14 @@ export const CATALOG: CatalogEntry[] = [
     description: 'Edad desde fecha ISO.',
     section: 'pipes',
   },
+  {
+    slug: 'translate',
+    name: 'Translate',
+    selector: 'siremTranslate',
+    category: 'i18n',
+    description: 'Traduce claves de internacionalización de forma reactiva con interpolación.',
+    section: 'pipes',
+  },
   // Interceptores
   {
     slug: 'interceptors',
@@ -500,6 +525,14 @@ export const CATALOG: CatalogEntry[] = [
     selector: 'page-bento',
     category: 'Ejemplos',
     description: 'Dashboard Bento: rail con tooltips, chips de fecha, sparklines y charts.',
+    section: 'paginas',
+  },
+  {
+    slug: 'guia-instalacion',
+    name: 'Guía de Instalación y Configuración',
+    selector: 'app-guia-instalacion-demo-page',
+    category: 'Configuración',
+    description: 'Guía paso a paso: instalación, Tailwind v4, tokens, modo oscuro e i18n con detección de idioma.',
     section: 'paginas',
   },
   // ---------------------------------------------------------------

@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 import { SiremButton } from '../../button/sirem-button';
 import { SiremCheckbox } from '../checkbox/sirem-checkbox';
 import { SiremDate } from '../date/sirem-date';
@@ -149,10 +150,10 @@ const COL_TOKEN = /^(sm|md|lg)-([1-9]|1[0-2])$|^([1-9]|1[0-2])$/;
       @if (showActions()) {
         <div class="sirem-form-actions">
           <sirem-button variant="secondary" (pressed)="cancelled.emit()">
-            {{ cancelLabel() }}
+            {{ resolvedCancelLabel() }}
           </sirem-button>
           <sirem-button variant="primary" [disabled]="!valid()" (pressed)="submit()">
-            {{ submitLabel() }}
+            {{ resolvedSubmitLabel() }}
           </sirem-button>
         </div>
       }
@@ -321,10 +322,10 @@ export class SiremDynamicForm {
   readonly autosave = input(false);
   /** Muestra el pie con los botones de enviar y cancelar. */
   readonly showActions = input(true);
-  /** Texto del botón de envío. */
-  readonly submitLabel = input('Guardar');
-  /** Texto del botón de cancelación. */
-  readonly cancelLabel = input('Cancelar');
+  /** Texto del botón de envío. Si se omite, usa la traducción de `form.submit`. */
+  readonly submitLabel = input<string>();
+  /** Texto del botón de cancelación. Si se omite, usa la traducción de `form.cancel`. */
+  readonly cancelLabel = input<string>();
 
   /** Emite los valores al pulsar enviar (solo si el formulario es válido). */
   readonly submitted = output<Record<string, unknown>>();
@@ -332,6 +333,20 @@ export class SiremDynamicForm {
   readonly cancelled = output<void>();
   /** Emite los valores en cada cambio (con antirrebote si `autosave`). */
   readonly valueChanged = output<Record<string, unknown>>();
+
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
+  protected readonly resolvedSubmitLabel = computed(() => {
+    const custom = this.submitLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('form.submit') : 'Guardar';
+  });
+
+  protected readonly resolvedCancelLabel = computed(() => {
+    const custom = this.cancelLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('form.cancel') : 'Cancelar';
+  });
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly sanitizer = inject(DomSanitizer);

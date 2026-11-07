@@ -1,0 +1,43 @@
+name: 🚀 Petición o Patrocinio de Característica
+description: Propón un nuevo componente o característica para SIREM UI (con opción de priorizarlo vía Ko-fi)
+title: "[Feature]: "
+labels: ["enhancement", "feature-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por proponer mejoras para **SIREM UI**!
+        
+        Si esta característica es prioritaria para tu empresa o proyecto, puedes acelerar su diseño e inclusión en el próximo release patrocinándola en [Ko-fi](https://ko-fi.com/deortadev).
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción de la característica o componente
+      description: ¿Qué componente o funcionalidad necesitas y qué problema resuelve?
+      placeholder: "Ej: Un selector de rango de fechas (DateRangePicker) con presets como 'Últimos 7 días'..."
+    validations:
+      required: true
+  - type: textarea
+    id: use-cases
+    attributes:
+      label: Caso de uso
+      description: ¿En qué contexto o pantalla de tu aplicación se usaría?
+      placeholder: "En el panel de reportes de ventas para filtrar transacciones por rango..."
+    validations:
+      required: true
+  - type: textarea
+    id: api-proposal
+    attributes:
+      label: Propuesta de API o diseño (opcional)
+      description: Inputs, outputs o enlaces de referencia visual si tienes alguno en mente.
+      placeholder: "Inputs: [range], [presets]. Outputs: (rangeChange)..."
+    validations:
+      required: false
+  - type: input
+    id: sponsorship
+    attributes:
+      label: ¿Patrocinas o impulsas esta petición? (Opcional)
+      description: Si has realizado una donación o patrocinio en Ko-fi para priorizar este componente, indica aquí tu usuario o mensaje.
+      placeholder: "Patrocinado en Ko-fi por @mi_usuario / Enlace de contribución"
+    validations:
+      required: false

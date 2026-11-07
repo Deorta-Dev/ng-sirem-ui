@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Opción elegible (permiso, rol, característica…). */
 export interface SiremMultiSelectOption {
@@ -40,16 +41,16 @@ export interface SiremMultiSelectOption {
           type="search"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
-          [placeholder]="searchPlaceholder()"
+          [placeholder]="resolvedSearchPlaceholder()"
           [disabled]="disabled()"
-          [attr.aria-label]="searchPlaceholder()"
+          [attr.aria-label]="resolvedSearchPlaceholder()"
           class="sirem-multi__search-input"
         />
         @if (query()) {
           <button
             type="button"
             (click)="query.set('')"
-            aria-label="Limpiar búsqueda"
+            [attr.aria-label]="resolvedClearLabel()"
             class="sirem-multi__clear"
           >
             ✕
@@ -101,7 +102,7 @@ export interface SiremMultiSelectOption {
             </label>
           }
         } @empty {
-          <p class="sirem-multi__empty">{{ emptyText() }}</p>
+          <p class="sirem-multi__empty">{{ resolvedEmptyText() }}</p>
         }
       </div>
 
@@ -114,6 +115,8 @@ export interface SiremMultiSelectOption {
   `,
 })
 export class SiremMultiSelect {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
   /** Opciones seleccionables (valor, texto e icono opcional). */
   readonly options = input.required<SiremMultiSelectOption[]>();
   /** Valores seleccionados (doble vía). */
@@ -121,9 +124,9 @@ export class SiremMultiSelect {
   /** Etiqueta visible sobre el control. */
   readonly label = input('');
   /** Texto de ejemplo del buscador interno. */
-  readonly searchPlaceholder = input('Buscar opciones…');
+  readonly searchPlaceholder = input<string>();
   /** Mensaje cuando ninguna opción coincide con el filtro. */
-  readonly emptyText = input('Sin coincidencias.');
+  readonly emptyText = input<string>();
   /** Nota de ayuda bajo el campo; la sustituye `error` cuando lo hay. */
   readonly hint = input('');
   /** Mensaje de error. Con texto, el campo se marca en rojo y se anuncia. */
@@ -136,6 +139,22 @@ export class SiremMultiSelect {
   readonly maxHeight = input(280);
   /** Título para el grupo sin grupo. */
   readonly ungroupedTitle = input('');
+
+  protected readonly resolvedSearchPlaceholder = computed(() => {
+    const custom = this.searchPlaceholder();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('common.selectOptions') : 'Buscar opciones…';
+  });
+
+  protected readonly resolvedEmptyText = computed(() => {
+    const custom = this.emptyText();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('common.noResults') : 'Sin coincidencias.';
+  });
+
+  protected readonly resolvedClearLabel = computed(() => {
+    return this.i18n ? this.i18n.t('common.clear') : 'Limpiar búsqueda';
+  });
 
   readonly query = signal('');
 

@@ -100,3 +100,10 @@ export * from './lib/pipes/age/sirem-age.pipe';
 // Interceptores HTTP
 export * from './lib/interceptors/auth/sirem-auth.interceptor';
 export * from './lib/interceptors/base-url/sirem-base-url.interceptor';
+
+// Internacionalización (i18n)
+export * from './lib/i18n/sirem-i18n.types';
+export * from './lib/i18n/sirem-i18n.dictionaries';
+export * from './lib/i18n/sirem-i18n.service';
+export * from './lib/i18n/sirem-translate.pipe';
+export * from './lib/i18n/sirem-lang-toggle';

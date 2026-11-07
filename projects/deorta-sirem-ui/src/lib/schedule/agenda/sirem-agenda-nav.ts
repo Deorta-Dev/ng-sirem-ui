@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { SiremDateChip } from '../../data-display/date-chip/sirem-date-chip';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 import type {
   SiremAgendaDateRange,
   SiremAgendaEvent,
@@ -81,18 +82,18 @@ function capitalize(value: string): string {
             type="button"
             class="sirem-agenda-nav__btn"
             (click)="prev()"
-            aria-label="Anterior"
+            [attr.aria-label]="labelPrev()"
           >
             <i class="fi fi-rr-angle-small-left" aria-hidden="true"></i>
           </button>
           <button type="button" class="sirem-agenda-nav__today" (click)="goToday()">
-            Hoy
+            {{ labelToday() }}
           </button>
           <button
             type="button"
             class="sirem-agenda-nav__btn"
             (click)="next()"
-            aria-label="Siguiente"
+            [attr.aria-label]="labelNext()"
           >
             <i class="fi fi-rr-angle-small-right" aria-hidden="true"></i>
           </button>
@@ -132,6 +133,12 @@ function capitalize(value: string): string {
   `,
 })
 export class SiremAgendaNav {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
+  protected readonly labelPrev = computed(() => this.i18n ? this.i18n.t('agenda.prev') : 'Anterior');
+  protected readonly labelToday = computed(() => this.i18n ? this.i18n.t('agenda.today') : 'Hoy');
+  protected readonly labelNext = computed(() => this.i18n ? this.i18n.t('agenda.next') : 'Siguiente');
+
   /** Día seleccionado en doble vía. */
   readonly date = model<Date>(new Date());
   /** Vista activa asociada (día, semana, mes, lista). */

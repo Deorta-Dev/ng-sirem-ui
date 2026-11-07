@@ -687,8 +687,7 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'emptyText',
         kind: 'Input',
         type: 'string',
-        default: '\'Sin registros.\'',
-        description: 'Texto que se muestra cuando `rows` está vacío.',
+        description: 'Texto que se muestra cuando `rows` está vacío. Si se omite, usa la traducción de `common.noResults`.',
       },
       {
         name: 'currencyCode',
@@ -794,8 +793,7 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'title',
         kind: 'Input',
         type: 'string',
-        default: '\'Sin resultados\'',
-        description: 'Titular del estado vacío.',
+        description: 'Titular del estado vacío. Si se omite, usa la traducción de `common.noResults`.',
       },
       {
         name: 'description',
@@ -2539,15 +2537,13 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'submitLabel',
         kind: 'Input',
         type: 'string',
-        default: '\'Guardar\'',
-        description: 'Texto del botón de envío.',
+        description: 'Texto del botón de envío. Si se omite, usa la traducción de `form.submit`.',
       },
       {
         name: 'cancelLabel',
         kind: 'Input',
         type: 'string',
-        default: '\'Cancelar\'',
-        description: 'Texto del botón de cancelación.',
+        description: 'Texto del botón de cancelación. Si se omite, usa la traducción de `form.cancel`.',
       },
       {
         name: 'submitted',
@@ -3020,6 +3016,18 @@ export const API_SECTIONS: GlossarySection[] = [
     ],
     entries: [
       {
+        name: 'saveLabel',
+        kind: 'Input',
+        type: 'string',
+        description: 'Texto del botón Guardar. Si se omite, usa la traducción de `invoice.save`.',
+      },
+      {
+        name: 'cancelLabel',
+        kind: 'Input',
+        type: 'string',
+        description: 'Texto del botón Cancelar. Si se omite, usa la traducción de `invoice.cancel`.',
+      },
+      {
         name: 'draft',
         kind: 'Input',
         type: 'SiremInvoiceDraft',
@@ -3196,14 +3204,12 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'searchPlaceholder',
         kind: 'Input',
         type: 'string',
-        default: '\'Buscar opciones…\'',
         description: 'Texto de ejemplo del buscador interno.',
       },
       {
         name: 'emptyText',
         kind: 'Input',
         type: 'string',
-        default: '\'Sin coincidencias.\'',
         description: 'Mensaje cuando ninguna opción coincide con el filtro.',
       },
       {
@@ -3408,8 +3414,7 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'placeholder',
         kind: 'Input',
         type: 'string',
-        default: '\'Buscar…\'',
-        description: 'Texto de ejemplo dentro del campo.',
+        description: 'Texto de ejemplo dentro del campo. Si se omite, usa la traducción de `common.search`.',
       },
       {
         name: 'disabled',
@@ -3474,8 +3479,7 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'placeholder',
         kind: 'Input',
         type: 'string',
-        default: '\'Seleccionar…\'',
-        description: 'Texto que se muestra mientras no hay selección.',
+        description: 'Texto que se muestra mientras no hay selección. Si se omite, usa la traducción de `common.select`.',
       },
       {
         name: 'hint',
@@ -3603,6 +3607,48 @@ export const API_SECTIONS: GlossarySection[] = [
         type: 'boolean',
         default: 'false',
         description: 'Deshabilita el control: no se puede enfocar ni editar.',
+      },
+    ],
+  },
+  {
+    name: 'SiremLangToggle',
+    selector: 'sirem-lang-toggle',
+    slug: 'lang-toggle',
+    summary: 'Selector compacto de idioma para cabeceras y barras de herramientas. Conmuta entre los idiomas disponibles (por defecto \'es\' y \'en\') o despliega las opciones según la configuración del servicio. Uso:',
+    entries: [
+      {
+        name: 'compact',
+        kind: 'Input',
+        type: 'boolean',
+        default: 'false',
+        description: 'Sin documentacion.',
+      },
+    ],
+  },
+  {
+    name: 'SiremTranslatePipe',
+    selector: 'pipe siremTranslate',
+    slug: 'translate',
+    summary: 'Pipe reactivo para traducir claves de internacionalización de SIREM UI. Uso:',
+    entries: [
+      {
+        name: 'key',
+        kind: 'Method',
+        type: 'SiremI18nKey | string',
+        description: 'Parametro de `transform`.',
+        required: true,
+      },
+      {
+        name: 'params?',
+        kind: 'Method',
+        type: 'Record<string, string | number>',
+        description: 'Parametro de `transform`.',
+      },
+      {
+        name: 'fallback?',
+        kind: 'Method',
+        type: 'string',
+        description: 'Parametro de `transform`.',
       },
     ],
   },
@@ -4945,8 +4991,7 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'placeholder',
         kind: 'Input',
         type: 'string',
-        default: '\'Buscar pacientes, facturas, placas…\'',
-        description: 'Texto de ejemplo del buscador.',
+        description: 'Texto de ejemplo del buscador. Si se omite, usa la traducción de `searchPalette.placeholder`.',
       },
       {
         name: 'open',
@@ -5337,15 +5382,13 @@ export const API_SECTIONS: GlossarySection[] = [
         name: 'confirmLabel',
         kind: 'Input',
         type: 'string',
-        default: '\'Confirmar\'',
-        description: 'Texto del botón de confirmación.',
+        description: 'Texto del botón de confirmación. Si se omite, usa la traducción de `common.confirm`.',
       },
       {
         name: 'cancelLabel',
         kind: 'Input',
         type: 'string',
-        default: '\'Cancelar\'',
-        description: 'Texto del botón de cancelación.',
+        description: 'Texto del botón de cancelación. Si se omite, usa la traducción de `common.cancel`.',
       },
       {
         name: 'variant',
@@ -5404,6 +5447,12 @@ export const API_SECTIONS: GlossarySection[] = [
           { value: 'left', description: 'Entra desde el borde izquierdo.' },
           { value: 'right', description: 'Entra desde el borde derecho. Es el valor por defecto.' },
         ],
+      },
+      {
+        name: 'closeLabel',
+        kind: 'Input',
+        type: 'string',
+        description: 'Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closePanel`.',
       },
       {
         name: 'closed',
@@ -5546,6 +5595,12 @@ export const API_SECTIONS: GlossarySection[] = [
           { value: 'lg', description: '48 rem. Contenido amplio o tablas.' },
           { value: 'xl', description: '64 rem. Vistas muy densas.' },
         ],
+      },
+      {
+        name: 'closeLabel',
+        kind: 'Input',
+        type: 'string',
+        description: 'Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closeDialog`.',
       },
       {
         name: 'persistent',

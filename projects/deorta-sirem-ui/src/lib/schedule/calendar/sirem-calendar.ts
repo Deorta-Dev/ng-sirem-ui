@@ -1,5 +1,6 @@
-import { Component, computed, effect, input, model, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { SiremOverlayTrigger } from '../../overlays/overlay/sirem-overlay-trigger';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Evento de agenda. `color` acepta cualquier color CSS (p. ej. `#26272b`). */
 export interface SiremCalendarEvent {
@@ -86,7 +87,7 @@ const MONTHS_SHORT = [
         <button
           type="button"
           (click)="go(-1)"
-          aria-label="Mes anterior"
+          [attr.aria-label]="labelPrevMonth()"
           class="sirem-cal__nav"
         >
           ‹
@@ -94,7 +95,7 @@ const MONTHS_SHORT = [
         <button
           type="button"
           (click)="go(1)"
-          aria-label="Mes siguiente"
+          [attr.aria-label]="labelNextMonth()"
           class="sirem-cal__nav"
         >
           ›
@@ -204,7 +205,7 @@ const MONTHS_SHORT = [
           <button
             type="button"
             (click)="goYear(-1)"
-            aria-label="Año anterior"
+            [attr.aria-label]="labelPrevYear()"
             class="sirem-cal__year-btn"
           >
             ‹
@@ -213,7 +214,7 @@ const MONTHS_SHORT = [
           <button
             type="button"
             (click)="goYear(1)"
-            aria-label="Año siguiente"
+            [attr.aria-label]="labelNextYear()"
             class="sirem-cal__year-btn"
           >
             ›
@@ -237,6 +238,13 @@ const MONTHS_SHORT = [
   `,
 })
 export class SiremCalendar {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
+  protected readonly labelPrevMonth = computed(() => this.i18n ? this.i18n.t('calendar.prevMonth') : 'Mes anterior');
+  protected readonly labelNextMonth = computed(() => this.i18n ? this.i18n.t('calendar.nextMonth') : 'Mes siguiente');
+  protected readonly labelPrevYear = computed(() => this.i18n ? this.i18n.t('calendar.prevYear') : 'Año anterior');
+  protected readonly labelNextYear = computed(() => this.i18n ? this.i18n.t('calendar.nextYear') : 'Año siguiente');
+
   /** Eventos a pintar (fecha ISO, etiqueta y color). */
   readonly events = input<SiremCalendarEvent[]>([]);
   /** Leyenda estado → color (p. ej. Confirmada, Pendiente, Cancelada). */

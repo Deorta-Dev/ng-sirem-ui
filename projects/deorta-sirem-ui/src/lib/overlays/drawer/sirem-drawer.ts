@@ -1,4 +1,5 @@
-import { Component, HostListener, input, model, output } from '@angular/core';
+import { Component, HostListener, computed, inject, input, model, output } from '@angular/core';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /**
  * Panel lateral deslizante (navegación de la agenda, detalle de paciente,
@@ -31,7 +32,7 @@ import { Component, HostListener, input, model, output } from '@angular/core';
             <button
               type="button"
               (click)="close()"
-              aria-label="Cerrar panel"
+              [attr.aria-label]="resolvedCloseLabel()"
               class="sirem-drawer__close"
             >
               ✕
@@ -47,12 +48,22 @@ import { Component, HostListener, input, model, output } from '@angular/core';
   `,
 })
 export class SiremDrawer {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
   /** Estado abierto, con enlace de dos vías. */
   readonly open = model(false);
   /** Título de la cabecera. */
   readonly title = input('');
   /** Lado del que entra el panel: `left` o `right`. */
   readonly side = input<'left' | 'right'>('right');
+  /** Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closePanel`. */
+  readonly closeLabel = input<string>();
+
+  protected readonly resolvedCloseLabel = computed(() => {
+    const custom = this.closeLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('overlay.closePanel') : 'Cerrar panel';
+  });
 
   /** Se emite al cerrarse. */
   readonly closed = output<void>();

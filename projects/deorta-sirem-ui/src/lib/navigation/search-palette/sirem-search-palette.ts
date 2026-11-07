@@ -3,6 +3,7 @@ import {
   ElementRef,
   HostListener,
   computed,
+  inject,
   input,
   model,
   output,
@@ -10,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { SiremAutofocusDirective } from '../../directives/autofocus/sirem-autofocus.directive';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Sub-ítem o acción secundaria dentro de un resultado de la paleta. */
 export interface SiremPaletteSubItem {
@@ -149,8 +151,8 @@ export interface SiremPaletteItem {
               (input)="onQuery($event)"
               (keydown)="onInputKeydown($event)"
               (keyup)="onInputKeyup($event)"
-              [placeholder]="placeholder()"
-              aria-label="Buscar"
+              [placeholder]="resolvedPlaceholder()"
+              [attr.aria-label]="resolvedSearchAria()"
               class="sirem-palette__input"
               siremAutofocus
             />
@@ -243,7 +245,7 @@ export interface SiremPaletteItem {
               </li>
             } @empty {
               <li class="sirem-palette__empty">
-                Sin resultados para “{{ query() }}”.
+                {{ resolvedEmptyText() }}
               </li>
             }
           </ul>
@@ -253,10 +255,12 @@ export interface SiremPaletteItem {
   `,
 })
 export class SiremSearchPalette {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
   /** Entradas buscables (título, sección, icono, ruta, descripción, sub-ítems). */
   readonly items = input<SiremPaletteItem[]>([]);
-  /** Texto de ejemplo del buscador. */
-  readonly placeholder = input('Buscar pacientes, facturas, placas…');
+  /** Texto de ejemplo del buscador. Si se omite, usa la traducción de `searchPalette.placeholder`. */
+  readonly placeholder = input<string>();
   /** Controla la visibilidad de la paleta, con enlace de dos vías. */
   readonly open = model(false);
   /** Título opcional en la isla superior de título. */
@@ -265,6 +269,23 @@ export class SiremSearchPalette {
   readonly badges = input<SiremPaletteBadge[]>([]);
   /** Posición de los badges ('above-title' | 'above-input' | 'below-input'). */
   readonly badgePosition = input<SiremPaletteBadgePosition>('above-input');
+
+  protected readonly resolvedPlaceholder = computed(() => {
+    const custom = this.placeholder();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('searchPalette.placeholder') : 'Buscar pacientes, facturas, placas…';
+  });
+
+  protected readonly resolvedSearchAria = computed(() => {
+    return this.i18n ? this.i18n.t('searchPalette.searchAria') : 'Buscar';
+  });
+
+  protected readonly resolvedEmptyText = computed(() => {
+    const q = this.query();
+    return this.i18n
+      ? this.i18n.t('searchPalette.noResults', { query: q })
+      : `Sin resultados para “${q}”.`;
+  });
 
   /** Se emite con la entrada elegida. */
   readonly selected = output<SiremPaletteItem>();

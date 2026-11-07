@@ -1,5 +1,7 @@
 # @deorta-dev/ng-sirem-ui
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar%20el%20proyecto-F16061?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/deortadev)
+
 Componentes **Angular 21 standalone** para SIREM: design system con
 **Tailwind CSS v4**, tokens de diseño (claro/oscuro), iconos Flaticon UIcons,
 duotone y registro de Streamline Ultimate Duotone.
@@ -53,6 +55,33 @@ document.documentElement.dataset.theme = 'dark'; // 'light' por defecto
 Todos los tokens tienen override en `:root[data-theme='dark']`; los radios no
 dependen del tema. Los componentes se adaptan solos.
 
+### Internacionalización y personalización de textos
+
+SIREM UI detecta automáticamente el idioma del navegador del usuario (`navigator.language`) y persiste la elección en `localStorage`. Los componentes con textos internos se adaptan de forma reactiva.
+
+Cualquier desarrollador puede personalizar los textos en 3 niveles:
+
+1. **A nivel de componente:** usando inputs como `[placeholder]`, `[title]`, `[submitLabel]`, `[confirmLabel]`.
+2. **Globalmente en la app:** mediante diccionarios en `provideSiremI18n({ dictionaries: { ... } })`.
+3. **Nuevo idioma:** registrando un idioma adicional (pt, fr, etc.) en `dictionaries` o con `SiremI18nService.registerDictionary()`.
+
+```ts
+// app.config.ts
+import { provideSiremI18n } from '@deorta-dev/ng-sirem-ui';
+providers: [
+  provideSiremI18n({
+    defaultLang: 'es',
+    autoDetect: true,
+    dictionaries: {
+      pt: { 'common.save': 'Salvar', 'common.cancel': 'Cancelar' },
+      es: { 'common.noResults': 'No hay datos disponibles' },
+    },
+  }),
+];
+```
+
+En plantillas puedes usar `<sirem-lang-toggle />` o el pipe `{{ 'common.save' | siremTranslate }}`.
+
 ### Proveedores opcionales
 
 ```ts
@@ -101,6 +130,15 @@ export class PacientesPage {
 <sirem-streamline-icon name="home-duotone" [size]="24" />
 ```
 
+## ☕ Apoyar el proyecto / Patrocinar características
+
+SIREM UI es software libre e independiente. Si te ayuda a construir más rápido en tus proyectos o quieres impulsar una nueva característica:
+
+- ☕ **Invitar a un café**: Apoya el mantenimiento continuo y la actualización de dependencias en [Ko-fi (ko-fi.com/deortadev)](https://ko-fi.com/deortadev).
+- ⚡ **Priorizar un Issue o Bug**: Indica el enlace de tu issue en la nota de donación para revisión prioritaria.
+- 🎨 **Patrocinar un Componente**: ¿Necesitas un componente o variante específica para tu empresa? Financia su desarrollo en Ko-fi para incluirlo con prioridad en el próximo release con créditos y mención oficial.
+- 🚀 **Proponer componente prioritario**: [Abrir issue de componente patrocinado](https://github.com/Deorta-Dev/ng-sirem-ui/issues/new?template=feature_sponsored.yml).
+
 ## Galería de componentes
 
 <!-- galeria:start -->
@@ -139,6 +177,7 @@ export class PacientesPage {
 | [`SiremImageUpload`](https://deorta-dev.github.io/ng-sirem-ui/demo/image-upload) | `sirem-image-upload-field` | Carga de imagen con vista previa (foto del paciente, logo, QR…). El valor es la imagen como data-URL lista para previsualizar/enviar |
 | [`SiremInput`](https://deorta-dev.github.io/ng-sirem-ui/demo/input) | `sirem-input-field` | Campo de texto con autocompletado integrado (doble vía con `[(value)]`)… |
 | [`SiremInvoiceEditor`](https://deorta-dev.github.io/ng-sirem-ui/demo/invoice-editor) | `sirem-invoice-editor` | Editor de factura de venta: cabecera (cliente, N°, fechas, notas), conceptos editables con IVA y descuento por línea y resumen de totales |
+| `SiremLangToggle` | `sirem-lang-toggle` | Selector compacto de idioma para cabeceras y barras de herramientas. Conmuta entre los idiomas disponibles (por defecto 'es' y 'en') o despliega las opciones según la… |
 | [`SiremList`](https://deorta-dev.github.io/ng-sirem-ui/demo/list) | `sirem-list` | Lista simple de filas (título + subtítulo + icono/avatar + badge). Alternativa ligera a la tabla para móviles y paneles… |
 | [`SiremModal`](https://deorta-dev.github.io/ng-sirem-ui/demo/modal) | `sirem-modal` | Diálogo modal genérico (CRUD sin recargar página: equivale a `ElementModalFormDynamicComponent`)… |
 | [`SiremMultiSelect`](https://deorta-dev.github.io/ng-sirem-ui/demo/multi-select) | `sirem-multi-select` | Selector de opciones múltiples con buscador, grupos e iconos. Ideal para características, permisos y roles… |
@@ -182,6 +221,7 @@ export class PacientesPage {
 | [`SiremAgePipe`](https://deorta-dev.github.io/ng-sirem-ui/demo/age) | `siremAge` | Calcula la edad en años desde una fecha de nacimiento ISO. Uso: `{{ '1990-05-01' \| siremAge }}` → `35 años` |
 | [`SiremMoneyPipe`](https://deorta-dev.github.io/ng-sirem-ui/demo/money) | `siremMoney` | Formatea un valor como moneda es-CO sin decimales. Uso: `{{ 250000 \| siremMoney }}` → `$ 250.000` |
 | [`SiremPhonePipe`](https://deorta-dev.github.io/ng-sirem-ui/demo/phone) | `siremPhone` | Formatea un teléfono colombiano de 10 dígitos en bloques 3-3-4. Uso: `{{ '3001112233' \| siremPhone }}` → `300 111 2233` |
+| `SiremTranslatePipe` | `siremTranslate` | Pipe reactivo para traducir claves de internacionalización de SIREM UI… |
 
 ### Páginas de ejemplo
 
@@ -205,6 +245,7 @@ Composiciones completas del catálogo (solo con componentes SIREM); puedes abrir
 | [Flujo de Caja](https://deorta-dev.github.io/ng-sirem-ui/demo/flujo-de-caja) | Proyección de ingresos y egresos a partir de cobrar y pagar |
 | [Gestión de Empleados](https://deorta-dev.github.io/ng-sirem-ui/demo/gestion-empleados) | Ficha técnica con datos salariales, EPS, fondo de pensiones y ARL |
 | [Gestión de Retenciones](https://deorta-dev.github.io/ng-sirem-ui/demo/retenciones) | ReteFuente, ReteICA y ReteIVA según la configuración tributaria |
+| [Guía de Instalación y Configuración](https://deorta-dev.github.io/ng-sirem-ui/demo/guia-instalacion) | Guía paso a paso: instalación, Tailwind v4, tokens, modo oscuro e i18n con detección de idioma |
 | [Información Exógena](https://deorta-dev.github.io/ng-sirem-ui/demo/informacion-exogena) | Formatos tributarios y archivos de medios magnéticos |
 | [Kárdex y Movimientos](https://deorta-dev.github.io/ng-sirem-ui/demo/kardex) | Trazabilidad de entradas y salidas con costo promedio ponderado |
 | [Liquidación de Nómina](https://deorta-dev.github.io/ng-sirem-ui/demo/liquidacion-nomina) | Devengados y deducciones con neto a pagar por periodo |

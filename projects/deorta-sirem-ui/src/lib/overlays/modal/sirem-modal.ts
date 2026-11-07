@@ -1,5 +1,6 @@
-import { Component, HostListener, computed, input, model, output } from '@angular/core';
+import { Component, HostListener, computed, inject, input, model, output } from '@angular/core';
 import { SiremButton, SiremButtonSize, SiremButtonVariant } from '../../button/sirem-button';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Ancho máximo del diálogo. */
 export type SiremModalSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -72,7 +73,7 @@ export interface SiremModalAction {
             <button
               type="button"
               (click)="close()"
-              aria-label="Cerrar diálogo"
+              [attr.aria-label]="resolvedCloseLabel()"
               class="sirem-modal__close"
             >
               ✕
@@ -94,12 +95,22 @@ export interface SiremModalAction {
   `,
 })
 export class SiremModal {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
   /** Estado abierto, con enlace de dos vías. */
   readonly open = model(false);
   /** Título del diálogo y nombre accesible del panel. */
   readonly title = input('');
   /** Ancho máximo: `sm`, `md` (defecto), `lg` o `xl`. */
   readonly size = input<SiremModalSize>('md');
+  /** Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closeDialog`. */
+  readonly closeLabel = input<string>();
+
+  protected readonly resolvedCloseLabel = computed(() => {
+    const custom = this.closeLabel();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('overlay.closeDialog') : 'Cerrar diálogo';
+  });
   /** Si es true, el backdrop y Escape no lo cierran. */
   readonly persistent = input(false);
   /**

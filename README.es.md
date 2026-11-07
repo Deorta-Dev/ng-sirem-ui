@@ -2,6 +2,8 @@
 
 **Librería Angular de componentes SIREM** · 🇬🇧 [English version](./README.md)
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar%20el%20proyecto-F16061?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/deortadev)
+
 Librería de componentes **Angular 21 standalone** con **Tailwind CSS v4**, iconos Flaticon UIcons, iconos duotone (Phosphor) y registro de iconos Streamline Ultimate Duotone. Incluye modo claro/oscuro por tokens y un catálogo de demo con una página en vivo por componente (`npm start`).
 
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
@@ -44,6 +46,60 @@ Los estilos de la librería usan **solo** tokens `--sirem-*`. La forma más cort
 
 Se activa con `document.documentElement.dataset.theme = 'dark'` (`light` por defecto). Cada `--sirem-*` tiene override en `:root[data-theme='dark']`; los radios no dependen del tema.
 
+### Internacionalización y personalización de textos
+
+SIREM UI detecta automáticamente el idioma configurado en el navegador del usuario (`navigator.language`) y lo establece por defecto, guardando las selecciones en `localStorage`. Todos los componentes con textos internos se adaptan reactivamente.
+
+### 1. Configuración global y nuevos idiomas (`app.config.ts`)
+
+```ts
+import { provideSiremI18n } from '@deorta-dev/ng-sirem-ui';
+
+providers: [
+  provideSiremI18n({
+    defaultLang: 'es',       // Fallback inicial si no se detecta idioma
+    autoDetect: true,        // Detectar automáticamente el idioma del navegador
+    storageKey: 'sirem-lang', // Clave donde se guarda en localStorage
+    dictionaries: {
+      // Sobreescribir textos o registrar nuevos idiomas (pt, fr, etc.):
+      pt: {
+        'common.save': 'Salvar',
+        'common.cancel': 'Cancelar',
+        'common.search': 'Pesquisar…',
+        'common.noResults': 'Nenhum resultado',
+      },
+    },
+  }),
+];
+```
+
+### 2. Personalización a nivel de componente
+
+Cada componente permite sobreescribir sus textos mediante inputs (máxima prioridad):
+
+- `<sirem-search-field [placeholder]="'Buscar por nombre o cédula…'" />`
+- `<sirem-empty-state [title]="'No se encontraron pacientes'" />`
+- `<sirem-confirm-dialog [confirmLabel]="'Sí, eliminar'" [cancelLabel]="'Volver'" />`
+- `<sirem-dynamic-form [submitLabel]="'Crear cita'" [cancelLabel]="'Descartar'" />`
+- `<sirem-data-table [emptyText]="'No hay movimientos para este periodo'" ... />`
+
+### 3. Conmutar idioma en la interfaz y traducir con Pipe
+
+- **Selector de idioma listo para usar:** `<sirem-lang-toggle />` (conmuta entre ES / EN y guarda en el navegador).
+- **Servicio programático:** Inyecta `SiremI18nService` y llama a `i18n.setLang('en')` o `i18n.registerDictionary('de', { ... })`.
+- **Pipe de traducción:** `{{ 'common.save' | siremTranslate }}` o `{{ 'searchPalette.noResults' | siremTranslate:{ query: q } }}`.
+
+## ☕ Apoyar el proyecto y patrocinar características
+
+SIREM UI es software libre e independiente. Si te ahorra tiempo de desarrollo, lo usas en tus aplicaciones o quieres impulsar nuevas características:
+
+- ☕ **Invitar a un café**: Apoya el mantenimiento continuo y la actualización de dependencias en [Ko-fi](https://ko-fi.com/deortadev).
+- ⚡ **Priorizar un Issue o Bug**: Indica el enlace de tu issue en la nota de donación para revisión prioritaria.
+- 🎨 **Patrocinar un Componente**: ¿Necesitas un componente o variante específica para tu empresa? Financia su desarrollo en Ko-fi para incluirlo con prioridad en el próximo release con créditos y mención oficial.
+- 🚀 **Proponer componente prioritario**: [Abrir issue de componente patrocinado](https://github.com/Deorta-Dev/ng-sirem-ui/issues/new?template=feature_sponsored.yml).
+
+[👉 Donar / Patrocinar en Ko-fi (ko-fi.com/deortadev)](https://ko-fi.com/deortadev)
+
 ## Referencia de la API
 
 Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, para qué sirve, valores admitidos y qué devuelve cada salida. Debajo aparecen los esquemas, tipos e interfaces que usa cada uno.
@@ -82,6 +138,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremImageUpload`](#siremimageupload)
     - [`SiremInput`](#sireminput)
     - [`SiremInvoiceEditor`](#sireminvoiceeditor)
+    - [`SiremLangToggle`](#siremlangtoggle)
     - [`SiremList`](#siremlist)
     - [`SiremModal`](#siremmodal)
     - [`SiremMultiSelect`](#siremmultiselect)
@@ -117,6 +174,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremAgePipe`](#siremagepipe)
     - [`SiremMoneyPipe`](#siremmoneypipe)
     - [`SiremPhonePipe`](#siremphonepipe)
+    - [`SiremTranslatePipe`](#siremtranslatepipe)
 
 ## Componentes
 
@@ -1223,10 +1281,10 @@ Diálogo de confirmación sí/no (equivale a `BoolModalFormDynamicComponent`): e
     Pregunta principal.
 - **`detail`** · `string` · _por defecto `''`_
     Aclaración o consecuencia bajo el mensaje; vacío la oculta.
-- **`confirmLabel`** · `string` · _por defecto `'Confirmar'`_
-    Texto del botón de confirmación.
-- **`cancelLabel`** · `string` · _por defecto `'Cancelar'`_
-    Texto del botón de cancelación.
+- **`confirmLabel`** · `string`
+    Texto del botón de confirmación. Si se omite, usa la traducción de `common.confirm`.
+- **`cancelLabel`** · `string`
+    Texto del botón de cancelación. Si se omite, usa la traducción de `common.cancel`.
 - **`variant`** · `'primary' | 'danger'` · _por defecto `'primary'`_
     Estilo del botón principal: `primary` o `danger`.
     - **Valores:**
@@ -1262,8 +1320,8 @@ Tabla estandarizada de listados (pacientes, terceros, facturas, productos, amort
     Permite ordenar al pulsar la cabecera de una columna.
 - **`rowClickable`** · `boolean` · _por defecto `true`_
     Resalta las filas y emite `rowClicked` al pulsarlas.
-- **`emptyText`** · `string` · _por defecto `'Sin registros.'`_
-    Texto que se muestra cuando `rows` está vacío.
+- **`emptyText`** · `string`
+    Texto que se muestra cuando `rows` está vacío. Si se omite, usa la traducción de `common.noResults`.
 - **`currencyCode`** · `string` · _por defecto `'COP'`_
     Divisa de las columnas de tipo `currency` (`COP`, `EUR`…).
 - **`selection`** · `unknown[]` · _por defecto `[]`_
@@ -1426,6 +1484,8 @@ Panel lateral deslizante (navegación de la agenda, detalle de paciente, filtros
     - **Valores:**
       - `left` — Entra desde el borde izquierdo.
       - `right` — Entra desde el borde derecho. Es el valor por defecto.
+- **`closeLabel`** · `string`
+    Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closePanel`.
 
 #### Salidas
 
@@ -1464,10 +1524,10 @@ Formulario dinámico dirigido por configuración (equivale a `lo-form-dynamic`, 
     Emite valores con ~400 ms de antirrebote (historias autoguardables).
 - **`showActions`** · `boolean` · _por defecto `true`_
     Muestra el pie con los botones de enviar y cancelar.
-- **`submitLabel`** · `string` · _por defecto `'Guardar'`_
-    Texto del botón de envío.
-- **`cancelLabel`** · `string` · _por defecto `'Cancelar'`_
-    Texto del botón de cancelación.
+- **`submitLabel`** · `string`
+    Texto del botón de envío. Si se omite, usa la traducción de `form.submit`.
+- **`cancelLabel`** · `string`
+    Texto del botón de cancelación. Si se omite, usa la traducción de `form.cancel`.
 
 #### Salidas
 
@@ -1571,8 +1631,8 @@ Estado vacío de listados (sin pacientes, sin resultados de filtro…).
 
 #### Entradas
 
-- **`title`** · `string` · _por defecto `'Sin resultados'`_
-    Titular del estado vacío.
+- **`title`** · `string`
+    Titular del estado vacío. Si se omite, usa la traducción de `common.noResults`.
 - **`description`** · `string` · _por defecto `''`_
     Texto de apoyo bajo el titular; puede quedar vacío.
 
@@ -1732,6 +1792,10 @@ Editor de factura de venta: cabecera (cliente, N°, fechas, notas), conceptos ed
 
 #### Entradas
 
+- **`saveLabel`** · `string`
+    Texto del botón Guardar. Si se omite, usa la traducción de `invoice.save`.
+- **`cancelLabel`** · `string`
+    Texto del botón Cancelar. Si se omite, usa la traducción de `invoice.cancel`.
 - **`draft`** · `SiremInvoiceDraft` · _por defecto `siremEmptyInvoice()`_
     Estado editable de la factura (doble vía con `[(draft)]`).
 - **`customers`** · `SiremInvoiceCustomer[]` · _por defecto `[]`_
@@ -1798,6 +1862,17 @@ Editor de factura de venta: cabecera (cliente, N°, fechas, notas), conceptos ed
         - `unitPrice` · `number` — Precio unitario antes de impuestos.
         - `discount` · `number` — Descuento por línea en porcentaje (0–100).
         - `taxRate` · `number` — Tarifa de IVA en porcentaje (0, 5, 19…).
+
+### `SiremLangToggle`
+
+Selector: `sirem-lang-toggle`
+
+Selector compacto de idioma para cabeceras y barras de herramientas. Conmuta entre los idiomas disponibles (por defecto 'es' y 'en') o despliega las opciones según la configuración del servicio. Uso:
+
+#### Entradas
+
+- **`compact`** · `boolean` · _por defecto `false`_
+    Sin documentacion.
 
 ### `SiremList`
 
@@ -1878,6 +1953,8 @@ Diálogo modal genérico (CRUD sin recargar página: equivale a `ElementModalFor
       - `md` — 36 rem. Formularios cortos. Es el valor por defecto.
       - `lg` — 48 rem. Contenido amplio o tablas.
       - `xl` — 64 rem. Vistas muy densas.
+- **`closeLabel`** · `string`
+    Etiqueta accesible del botón cerrar. Si se omite, usa la traducción de `overlay.closeDialog`.
 - **`persistent`** · `boolean` · _por defecto `false`_
     Si es true, el backdrop y Escape no lo cierran.
 - **`backdropClose`** · `boolean` · _por defecto `true`_
@@ -1965,9 +2042,9 @@ Selector de opciones múltiples con buscador, grupos e iconos. Ideal para caract
     Valores seleccionados (doble vía).
 - **`label`** · `string` · _por defecto `''`_
     Etiqueta visible sobre el control.
-- **`searchPlaceholder`** · `string` · _por defecto `'Buscar opciones…'`_
+- **`searchPlaceholder`** · `string`
     Texto de ejemplo del buscador interno.
-- **`emptyText`** · `string` · _por defecto `'Sin coincidencias.'`_
+- **`emptyText`** · `string`
     Mensaje cuando ninguna opción coincide con el filtro.
 - **`hint`** · `string` · _por defecto `''`_
     Nota de ayuda bajo el campo; la sustituye `error` cuando lo hay.
@@ -2260,8 +2337,8 @@ Campo de búsqueda con lupa y botón limpiar (filtros de listados).
     Texto de búsqueda, con enlace de dos vías.
 - **`label`** · `string` · _por defecto `''`_
     Etiqueta del buscador (a menudo solo accesible).
-- **`placeholder`** · `string` · _por defecto `'Buscar…'`_
-    Texto de ejemplo dentro del campo.
+- **`placeholder`** · `string`
+    Texto de ejemplo dentro del campo. Si se omite, usa la traducción de `common.search`.
 - **`disabled`** · `boolean` · _por defecto `false`_
     Deshabilita el control: no se puede enfocar ni editar.
 - **`error`** · `string` · _por defecto `''`_
@@ -2277,8 +2354,8 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
 
 - **`items`** · `SiremPaletteItem[]` · _por defecto `[]`_
     Entradas buscables (título, sección, icono, ruta, descripción, sub-ítems).
-- **`placeholder`** · `string` · _por defecto `'Buscar pacientes, facturas, placas…'`_
-    Texto de ejemplo del buscador.
+- **`placeholder`** · `string`
+    Texto de ejemplo del buscador. Si se omite, usa la traducción de `searchPalette.placeholder`.
 - **`open`** · `boolean` · _por defecto `false`_
     Controla la visibilidad de la paleta, con enlace de dos vías.
 - **`title`** · `string` · _por defecto `''`_
@@ -2407,8 +2484,8 @@ Selector desplegable (especialidad, estado civil, tipo de documento…) sobre un
     Opciones del desplegable (valor y texto).
 - **`label`** · `string` · _por defecto `''`_
     Etiqueta visible sobre el control.
-- **`placeholder`** · `string` · _por defecto `'Seleccionar…'`_
-    Texto que se muestra mientras no hay selección.
+- **`placeholder`** · `string`
+    Texto que se muestra mientras no hay selección. Si se omite, usa la traducción de `common.select`.
 - **`hint`** · `string` · _por defecto `''`_
     Nota de ayuda bajo el campo; la sustituye `error` cuando lo hay.
 - **`error`** · `string` · _por defecto `''`_
@@ -3187,6 +3264,21 @@ Formatea un teléfono colombiano de 10 dígitos en bloques 3-3-4. Uso: `{{ '3001
 
 - **`value`** · `string | number | null | undefined` · _obligatorio_
     Teléfono de 10 dígitos; se ignoran los separadores.
+
+### `SiremTranslatePipe`
+
+Selector: `pipe siremTranslate`
+
+Pipe reactivo para traducir claves de internacionalización de SIREM UI. Uso:
+
+#### Parámetros
+
+- **`key`** · `SiremI18nKey | string` · _obligatorio_
+    Parametro de `transform`.
+- **`params?`** · `Record<string, string | number>`
+    Parametro de `transform`.
+- **`fallback?`** · `string`
+    Parametro de `transform`.
 
 ## Interceptores HTTP
 

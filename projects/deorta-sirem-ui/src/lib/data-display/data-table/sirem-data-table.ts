@@ -1,6 +1,7 @@
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { SiremAvatar } from '../avatar/sirem-avatar';
 import { SiremBadge, SiremBadgeTone } from '../badge/sirem-badge';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 
 /** Cómo se pinta el valor de una columna de la tabla. */
 export type SiremColumnKind = 'text' | 'number' | 'badge' | 'avatar' | 'date' | 'currency';
@@ -55,7 +56,7 @@ type SortDir = 'asc' | 'desc' | null;
                   type="checkbox"
                   [checked]="allChecked()"
                   (change)="toggleAll($event)"
-                  aria-label="Seleccionar todo"
+                  [attr.aria-label]="resolvedSelectAllAria()"
                   class="sirem-table__check"
                 />
               </th>
@@ -152,7 +153,7 @@ type SortDir = 'asc' | 'desc' | null;
                 [attr.colspan]="columns().length + (selectable() ? 1 : 0)"
                 class="sirem-table__empty"
               >
-                {{ emptyText() }}
+                {{ resolvedEmptyText() }}
               </td>
             </tr>
           }
@@ -162,6 +163,8 @@ type SortDir = 'asc' | 'desc' | null;
   `,
 })
 export class SiremDataTable {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
   /** Definición de las columnas (clave, título, tipo, alineación…). */
   readonly columns = input.required<SiremTableColumn[]>();
   /** Filas a mostrar; los valores se leen por la clave de cada columna. */
@@ -174,8 +177,18 @@ export class SiremDataTable {
   readonly sortable = input(true);
   /** Resalta las filas y emite `rowClicked` al pulsarlas. */
   readonly rowClickable = input(true);
-  /** Texto que se muestra cuando `rows` está vacío. */
-  readonly emptyText = input('Sin registros.');
+  /** Texto que se muestra cuando `rows` está vacío. Si se omite, usa la traducción de `common.noResults`. */
+  readonly emptyText = input<string>();
+
+  protected readonly resolvedEmptyText = computed(() => {
+    const custom = this.emptyText();
+    if (custom !== undefined) return custom;
+    return this.i18n ? this.i18n.t('common.noResults') : 'Sin registros.';
+  });
+
+  protected readonly resolvedSelectAllAria = computed(() => {
+    return this.i18n ? this.i18n.t('dataTable.selectAll') : 'Seleccionar todo';
+  });
   /** Divisa de las columnas de tipo `currency` (`COP`, `EUR`…). */
   readonly currencyCode = input('COP');
 

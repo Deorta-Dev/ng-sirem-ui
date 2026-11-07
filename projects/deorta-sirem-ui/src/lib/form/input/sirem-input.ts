@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { SiremOverlayTrigger } from '../../overlays/overlay/sirem-overlay-trigger';
+import { SiremI18nService } from '../../i18n/sirem-i18n.service';
 import {
   SiremMaskDirective,
   type SiremMaskPattern,
@@ -246,7 +247,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
       >
 
           @if (loading()) {
-            <li class="sirem-input__state" aria-disabled="true">Cargando opciones…</li>
+            <li class="sirem-input__state" aria-disabled="true">{{ loadingText() }}</li>
           } @else if (remoteError()) {
             <li class="sirem-input__state sirem-input__state--error" aria-disabled="true">
               {{ remoteError() }}
@@ -286,6 +287,12 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
   `,
 })
 export class SiremInput {
+  private readonly i18n = inject(SiremI18nService, { optional: true });
+
+  protected readonly loadingText = computed(() => {
+    return this.i18n ? this.i18n.t('form.loadingOptions') : 'Cargando opciones…';
+  });
+
   /** Valor del campo (texto, número o array en multiselección), con enlace de dos vías. */
   readonly value = model<string | number | (string | number)[] | null>(null);
   /** Máscara configurable para el campo (patrón string con tokens, RegExp o SiremMaskConfig). */

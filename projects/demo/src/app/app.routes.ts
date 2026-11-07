@@ -66,6 +66,7 @@ import { PageAdminDemoPage } from './pages/page-admin-demo/page-admin-demo-page'
 import { PageListadoDemoPage } from './pages/page-listado-demo/page-listado-demo-page';
 import { PageDetalleDemoPage } from './pages/page-detalle-demo/page-detalle-demo-page';
 import { ToastDemoPage } from './pages/toast-demo/toast-demo-page';
+import { GuiaInstalacionDemoPage } from './pages/guia-instalacion-demo/guia-instalacion-demo-page';
 
 // Módulos ERP — Ventas y Facturación Electrónica
 import { FacturacionElectronicaDemoPage } from './pages/facturacion-electronica-demo/facturacion-electronica-demo-page';
@@ -171,6 +172,7 @@ export const routes: Routes = [
   { path: 'demo/page-detalle', component: PageDetalleDemoPage },
   { path: 'demo/toast', component: ToastDemoPage },
   { path: 'demo/page-bento', component: BentoDashboardDemoPage },
+  { path: 'demo/guia-instalacion', component: GuiaInstalacionDemoPage },
 
   // Módulos ERP — Ventas y Facturación Electrónica
   { path: 'demo/facturacion-electronica', component: FacturacionElectronicaDemoPage },
