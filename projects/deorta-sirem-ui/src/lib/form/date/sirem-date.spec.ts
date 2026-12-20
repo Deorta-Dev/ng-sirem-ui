@@ -67,4 +67,22 @@ describe('SiremDate', () => {
     expect(c.value()).toBe('2026-08-15');
     expect(c.dateError()).toBe('');
   });
+
+  it('should mount the calendar in the overlay layer when opened', () => {
+    const fixture = TestBed.createComponent(SiremDate);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+
+    c.toggle(true);
+    fixture.detectChanges();
+
+    const panel = document.querySelector('.sirem-overlay-panel.sirem-date__popup');
+    expect(panel).toBeTruthy();
+    expect(panel?.querySelector('sirem-calendar')).toBeTruthy();
+    expect(panel?.querySelector('.sirem-cal--small')).toBeTruthy();
+    // El panel ya no vive dentro del campo (evita recortes y scroll del layout).
+    expect((fixture.nativeElement as HTMLElement).querySelector('.sirem-date__popup')).toBeNull();
+
+    fixture.destroy();
+  });
 });

@@ -104,7 +104,7 @@ const HOME_TEXTS = {
         <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8">
           <div class="flex items-center gap-3">
             <span class="text-lg font-black tracking-tight text-slate-900">SIREM UI</span>
-            <span class="hidden sm:inline text-xs text-slate-400 font-mono">v0.2.1</span>
+            <span class="hidden sm:inline text-xs text-slate-400 font-mono">v0.3.0</span>
           </div>
 
           <div class="flex items-center gap-2.5">

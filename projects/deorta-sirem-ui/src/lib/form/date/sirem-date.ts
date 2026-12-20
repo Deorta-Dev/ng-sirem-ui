@@ -1,4 +1,5 @@
 import { Component, input, linkedSignal, model, signal } from '@angular/core';
+import { SiremOverlayTrigger } from '../../overlays/overlay/sirem-overlay-trigger';
 import { SiremCalendar } from '../../schedule/calendar/sirem-calendar';
 import {
   SiremMaskDirective,
@@ -6,9 +7,12 @@ import {
 } from '../../directives/mask/sirem-mask.directive';
 
 /**
- * Campo de fecha con calendario emergente (valor ISO `yyyy-MM-dd`).
+ * Campo de fecha con calendario emergente en overlay (valor ISO `yyyy-MM-dd`).
  * Muestra la fecha en formato local, admite escritura manual con máscara
  * (`dd/mm/aaaa` o personalizada) y sitúa automáticamente el calendario en la fecha válida.
+ *
+ * El calendario se monta en la capa de overlays: no lo recorta ningún ancestro
+ * con `overflow` y se reposiciona al hacer scroll.
  *
  * Uso:
  * ```html
@@ -18,7 +22,7 @@ import {
 @Component({
   selector: 'sirem-date-field',
   standalone: true,
-  imports: [SiremCalendar, SiremMaskDirective],
+  imports: [SiremCalendar, SiremMaskDirective, SiremOverlayTrigger],
   styleUrl: './sirem-date.scss',
   template: `
     <div class="sirem-field">
@@ -30,7 +34,16 @@ import {
           }
         </span>
       }
-      <div class="sirem-date__wrap" (focusout)="onBoxBlur()" (keydown.enter)="commitBox(); close()">
+      <div
+        class="sirem-date__wrap"
+        (focusout)="onBoxBlur()"
+        (keydown.enter)="commitBox(); close()"
+        [siremOverlay]="calendarTpl"
+        [open]="open()"
+        (openChange)="open.set($event)"
+        siremOverlayTrigger="manual"
+        siremOverlayPlacement="bottom-start"
+      >
         <input
           [siremMask]="mask()"
           [value]="box()"
@@ -60,22 +73,21 @@ import {
         >
           <i class="fi fi-rr-calendar" aria-hidden="true"></i>
         </button>
-
-        @if (open()) {
-          <div class="sirem-date__backdrop" (click)="close()" aria-hidden="true"></div>
-          <div class="sirem-date__popup">
-            <sirem-calendar
-              size="small"
-              [selected]="value()"
-              (dayPressed)="chooseDay($event)"
-            />
-          </div>
-        }
       </div>
       @if (hint() && !error() && !dateError()) {
         <span class="sirem-field__hint">{{ hint() }}</span>
       }
     </div>
+
+    <ng-template #calendarTpl>
+      <div class="sirem-date__popup">
+        <sirem-calendar
+          size="small"
+          [selected]="value()"
+          (dayPressed)="chooseDay($event)"
+        />
+      </div>
+    </ng-template>
   `,
 })
 export class SiremDate {

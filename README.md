@@ -8,6 +8,19 @@
 
 🌐 **Live demo:** https://deorta-dev.github.io/ng-sirem-ui/
 
+## What's new in 0.3.0
+
+- **Password input:** `type="password"` enables the eye button to show or hide the value (with `aria-pressed` and i18n labels).
+- **Date field with overlay calendar:** `sirem-date-field` mounts the calendar in the overlay layer; it repositions on scroll and closes with Escape, the backdrop or by picking a day.
+- **Configurable agenda:**
+  - Transparent `variant="plain"` and headers that adopt background/style only when actually `sticky` (`toolbarBackground*`, `toolbarBlur*`, `toolbarShadow*`, `toolbarRadius*`, `toolbarStickyHeight` and the matching `days*` inputs).
+  - General `padding` plus independent `gridPaddingX` / `gridPaddingY` for the inner grid; the days row stays full width.
+  - "All day" events aligned to the day columns and spanning consecutive days, stacking when they overlap.
+  - Single-line day rail with horizontal infinite scroll, auto-focus on the clicked day and automatic centering of the selected day.
+- **Mobile sidebar:** `mobile` input, mini/normal modes, hide via X, backdrop, Escape or swipe left, accessible focus management and state kept when reopening.
+
+Full details in [CHANGELOG.md](./CHANGELOG.md).
+
 ## Install
 
 ### Using it in another project
@@ -261,6 +274,14 @@ Google Calendar-like multi-view agenda (`sirem-agenda`). Composed of three indep
     Blur of the sticky bar; `null` inherits `toolbarBlur`.
 - **`toolbarStickyHeight`** · `number` · _default `0`_
     Height of the bar while it is stuck, in px (`0` = natural height).
+- **`toolbarShadow`** · `string` · _default `''`_
+    CSS shadow (`box-shadow`) of the bar at rest.
+- **`toolbarShadowStuck`** · `string` · _default `''`_
+    CSS shadow of the bar when stuck; if missing, uses `toolbarShadow`.
+- **`toolbarRadius`** · `string` · _default `''`_
+    Radius (`border-radius`) of the bar at rest (any CSS length).
+- **`toolbarRadiusStuck`** · `string` · _default `''`_
+    Radius of the bar when stuck; if missing, uses `toolbarRadius`.
 - **`daysBackground`** · `string` · _default `''`_
     Background of the days row at rest (any CSS color).
 - **`daysBackgroundStuck`** · `string` · _default `''`_
@@ -271,8 +292,24 @@ Google Calendar-like multi-view agenda (`sirem-agenda`). Composed of three indep
     Blur of the sticky days row; `null` inherits `daysBlur`.
 - **`daysStickyHeight`** · `number` · _default `0`_
     Height of the days row while it is stuck, in px (`0` = natural).
+- **`daysShadow`** · `string` · _default `''`_
+    CSS shadow (`box-shadow`) of the days row at rest.
+- **`daysShadowStuck`** · `string` · _default `''`_
+    CSS shadow of the stuck days row; if missing, uses `daysShadow`.
+- **`daysRadius`** · `string` · _default `''`_
+    Radius (`border-radius`) of the days row at rest (CSS length).
+- **`daysRadiusStuck`** · `string` · _default `''`_
+    Radius of the stuck days row; if missing, uses `daysRadius`.
 - **`infiniteScroll`** · `boolean` · _default `true`_
     Enables lazy loading and infinite scrolling.
+- **`padding`** · `number | string | null`
+    Inner padding from the outer edge (number in px or any CSS length, e.g. `20`, `'1.5rem'`). `null` uses the default (1rem; 0.75rem in compact mode; 0 in `variant="plain"`).
+- **`gridPaddingX`** · `number | string | null`
+    Horizontal inner padding of the content grid (number in px or CSS length, e.g. `10`, `'0.625rem'`). `null` uses 0.
+- **`gridPaddingY`** · `number | string | null`
+    Vertical inner padding of the content grid (number in px or CSS length, e.g. `10`, `'0.625rem'`). `null` uses 0.
+- **`variant`** · `SiremAgendaVariant` · _default `'card'`_
+    Visual variant: `card` (default) draws the card frame (background, border, radius, shadow and padding); `plain` leaves the container transparent with no frame to embed the agenda inside its own card or panel.
 
 #### Outputs
 
@@ -334,6 +371,11 @@ Google Calendar-like multi-view agenda (`sirem-agenda`). Composed of three indep
     - `toolbar` — The toolbar stays fixed.
     - `days` — The days row stays fixed.
     - `both` — Bar and days stay fixed.
+- **`SiremAgendaVariant`** · _union_
+    Visual variant of the agenda container.
+    - **Definition:** `'card' | 'plain'`
+    - `card`
+    - `plain`
 - **`SiremAgendaTone`** · _union_
     Color semantics of an event.
     - **Definition:** `'brand' | 'sage' | 'accent' | 'success' | 'warning' | 'danger' | 'muted'`
@@ -1367,7 +1409,7 @@ Standardized listing table (patients, third parties, invoices, products, amortiz
 
 Selector: `sirem-date-field` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/date)
 
-Date field with popup calendar (ISO `yyyy-MM-dd` value)...
+Date field with popup calendar in overlay (ISO `yyyy-MM-dd` value)...
 
 #### Inputs
 
@@ -2604,6 +2646,8 @@ Hierarchical, collapsible and responsive side menu…
     Full collapse (desktop): icons only. Ideal for maps.
 - **`mobileOpen`** · `boolean` · _default `false`_
     Drawer on mobile.
+- **`mobile`** · `boolean` · _default `false`_
+    Forces mobile mode (off-canvas drawer/rail) even on a wide viewport; useful for previews or embedded previews. On narrow screens (<768 px) mobile mode is already enabled automatically.
 - **`brand`** · `string` · _default `'SIREM UI'`_
     Brand name in the sidebar header.
 - **`submenu`** · `SiremSubmenuConfig`

@@ -78,9 +78,69 @@ const at = (dayOffset: number, hour: number, minute = 0): Date => {
           [stickyGap]="4"
           toolbarBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 78%, transparent)"
           [toolbarBlurStuck]="12"
-          [toolbarStickyHeight]="56"
+          [toolbarStickyHeight]="72"
           daysBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 84%, transparent)"
           [daysBlurStuck]="10"
+        />
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Transparente + headers sticky + padding de rejilla"
+        description='variant="plain" con sticky="both": en reposo la agenda y sus cabeceras son transparentes; al pegarse toman fondo translúcido con blur. La rejilla interna usa 10 px de padding horizontal y vertical, ajustables en vivo.'
+        [htmlCode]="hTransparente"
+        [tsCode]="tGridPadding"
+      >
+        <div class="flex w-full flex-wrap items-center justify-center gap-4">
+          <label
+            class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300"
+          >
+            Padding horizontal
+            <input
+              type="number"
+              min="0"
+              max="48"
+              step="1"
+              [value]="gridPadX()"
+              (input)="gridPadX.set(+$any($event.target).value || 0)"
+              class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            <span class="font-normal">px</span>
+          </label>
+          <label
+            class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300"
+          >
+            Padding vertical
+            <input
+              type="number"
+              min="0"
+              max="48"
+              step="1"
+              [value]="gridPadY()"
+              (input)="gridPadY.set(+$any($event.target).value || 0)"
+              class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            <span class="font-normal">px</span>
+          </label>
+        </div>
+        <sirem-agenda
+          class="w-full"
+          variant="plain"
+          sticky="both"
+          stickyOffset="4rem"
+          [stickyGap]="4"
+          toolbarBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 80%, transparent)"
+          [toolbarBlurStuck]="12"
+          toolbarRadiusStuck="0.9rem 0.9rem 0 0"
+          toolbarShadowStuck="0 10px 24px rgb(15 23 42 / 0.10)"
+          daysBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 84%, transparent)"
+          [daysBlurStuck]="10"
+          daysRadiusStuck="0 0 0.9rem 0.9rem"
+          daysShadowStuck="0 10px 24px rgb(15 23 42 / 0.08)"
+          [gridPaddingX]="gridPadX()"
+          [gridPaddingY]="gridPadY()"
+          [events]="citas"
+          [(mode)]="modoTransparente"
+          [(date)]="diaSemana"
         />
       </app-demo-variant-card>
 
@@ -169,6 +229,36 @@ const at = (dayOffset: number, hour: number, minute = 0): Date => {
       </app-demo-variant-card>
 
       <app-demo-variant-card
+        title="Sin tarjeta (transparente, para incrustar)"
+        description='variant="plain" quita el fondo, el borde, el radio, la sombra y el padding del contenedor; la barra y la fila de días también quedan transparentes hasta pegarse.'
+        [htmlCode]="hPlain"
+        [tsCode]="t1"
+      >
+        <sirem-agenda
+          class="w-full"
+          variant="plain"
+          [events]="citas"
+          [(mode)]="modoPlain"
+          [(date)]="diaSemana"
+        />
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Padding configurable"
+        description="[padding] ajusta el espacio interior de la agenda respecto a su borde externo: número en px o cualquier unidad CSS."
+        [htmlCode]="hPadding"
+        [tsCode]="t1"
+      >
+        <sirem-agenda
+          class="w-full"
+          [events]="citas"
+          [(mode)]="modoPadding"
+          [(date)]="diaSemana"
+          [padding]="24"
+        />
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
         title="Navegador de días con Scroll Infinito (sirem-agenda-nav)"
         description="Módulo desacoplado para navegación temporal. Desplaza horizontalmente la franja de chips: al llegar a los bordes añade días en el pasado o futuro y emite eventos reachStart/reachEnd/lazyLoad."
         [htmlCode]="h8"
@@ -222,11 +312,16 @@ const at = (dayOffset: number, hour: number, minute = 0): Date => {
 export class AgendaDemoPage {
   readonly modoSemana = signal<SiremAgendaMode>('week');
   readonly modoSticky = signal<SiremAgendaMode>('week');
+  readonly modoTransparente = signal<SiremAgendaMode>('week');
+  readonly gridPadX = signal<number | string>(10);
+  readonly gridPadY = signal<number | string>(10);
   readonly modoDia = signal<SiremAgendaMode>('day');
   readonly modoMes = signal<SiremAgendaMode>('month');
   readonly modoLista = signal<SiremAgendaMode>('list');
   readonly modoLimitado = signal<SiremAgendaMode>('week');
   readonly modoCompacto = signal<SiremAgendaMode>('week');
+  readonly modoPlain = signal<SiremAgendaMode>('week');
+  readonly modoPadding = signal<SiremAgendaMode>('week');
 
   readonly diaSemana = signal(new Date());
   readonly diaDia = signal(new Date());
@@ -353,12 +448,40 @@ export class AgendaDemoPage {
   sticky="both"
   stickyOffset="4rem"
   [stickyGap]="4"
-  [toolbarStickyHeight]="56"
+  [toolbarStickyHeight]="72"
   toolbarBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 78%, transparent)"
   [toolbarBlurStuck]="12"
   daysBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 84%, transparent)"
   [daysBlurStuck]="10"
 />`;
+
+  readonly hTransparente = `<sirem-agenda
+  variant="plain"
+  sticky="both"
+  stickyOffset="4rem"
+  [stickyGap]="4"
+  toolbarBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 80%, transparent)"
+  [toolbarBlurStuck]="12"
+  toolbarRadiusStuck="0.9rem 0.9rem 0 0"
+  toolbarShadowStuck="0 10px 24px rgb(15 23 42 / 0.10)"
+  daysBackgroundStuck="color-mix(in srgb, var(--sirem-surface) 84%, transparent)"
+  [daysBlurStuck]="10"
+  daysRadiusStuck="0 0 0.9rem 0.9rem"
+  daysShadowStuck="0 10px 24px rgb(15 23 42 / 0.08)"
+  [gridPaddingX]="padX()"
+  [gridPaddingY]="padY()"
+  [events]="citas"
+  [(mode)]="vista"
+  [(date)]="dia"
+/>`;
+  readonly tGridPadding = `import { signal } from '@angular/core';
+import { SiremAgenda, type SiremAgendaMode } from '@deorta-dev/ng-sirem-ui';
+
+readonly vista = signal<SiremAgendaMode>('week');
+readonly dia = signal(new Date());
+// Número = px; también admite cualquier longitud CSS ('0.625rem').
+readonly padX = signal<number | string>(10);
+readonly padY = signal<number | string>(10);`;
 
   readonly h3 = `<sirem-agenda [events]="citas" [(mode)]="vista" [(date)]="dia"
   sticky="days" stickyOffset="4rem"
@@ -375,6 +498,20 @@ export class AgendaDemoPage {
 
   readonly h7 = `<!-- Por debajo de 40rem la agenda oculta la semana
      y compacta el resto de vistas. -->\n<div class="w-[20rem]">\n  <sirem-agenda [events]="citas" [(mode)]="modo" [(date)]="dia" />\n</div>`;
+
+  readonly hPlain = `<sirem-agenda
+  variant="plain"
+  [events]="citas"
+  [(mode)]="vista"
+  [(date)]="dia"
+/>`;
+
+  readonly hPadding = `<sirem-agenda
+  [events]="citas"
+  [(mode)]="vista"
+  [(date)]="dia"
+  [padding]="24"
+/>`;
 
   readonly h8 = `<sirem-agenda-nav
   [(date)]="fecha"

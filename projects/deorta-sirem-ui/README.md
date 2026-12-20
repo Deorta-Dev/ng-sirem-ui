@@ -6,7 +6,7 @@ Componentes **Angular 21 standalone** para SIREM: design system con
 **Tailwind CSS v4**, tokens de diseño (claro/oscuro), iconos Flaticon UIcons,
 duotone y registro de Streamline Ultimate Duotone.
 
-- **60 componentes, directivas y pipes** listos para usar.
+- **65+ componentes, directivas y pipes** listos para usar.
 - Tema por tokens: modo claro y oscuro sin duplicar estilos.
 - Animaciones con `prefers-reduced-motion` respetado.
 - Estilos encapsulados: la app consumidora solo aporta Tailwind y los tokens.
@@ -14,6 +14,15 @@ duotone y registro de Streamline Ultimate Duotone.
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
 
 Documentación completa y código: https://github.com/Deorta-Dev/ng-sirem-ui
+
+## Novedades 0.3.0
+
+- **Input con contraseña:** `type="password"` habilita el botón de ojo para mostrar u ocultar el valor, accesible e internacionalizado.
+- **Fecha con calendario en overlay:** `sirem-date-field` monta el calendario en la capa de overlays y se reposiciona al hacer scroll.
+- **Agenda configurable:** `variant="plain"` transparente, cabeceras sticky que toman fondo/estilo solo al pegarse, `padding` general, `gridPaddingX`/`gridPaddingY` independientes, eventos de «Todo el día» alineados y extendidos por días consecutivos, riel de días en una línea con scroll infinito y autofocus del día pulsado.
+- **Sidebar móvil:** input `mobile`, modo mini o normal, ocultar con X/backdrop/Escape/swipe y estado conservado al reabrir.
+
+Detalle completo en el [CHANGELOG](https://github.com/Deorta-Dev/ng-sirem-ui/blob/main/CHANGELOG.md).
 
 ## Instalación
 
@@ -165,7 +174,7 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremCollapsibleGroup`](https://deorta-dev.github.io/ng-sirem-ui/demo/collapsible) | `sirem-collapsible-group` | Agrupador de secciones `sirem-collapsible`… |
 | [`SiremConfirmDialog`](https://deorta-dev.github.io/ng-sirem-ui/demo/confirm-dialog) | `sirem-confirm-dialog` | Diálogo de confirmación sí/no (equivale a `BoolModalFormDynamicComponent`): eliminar paciente, anular factura, confirmar envío masivo…… |
 | [`SiremDataTable`](https://deorta-dev.github.io/ng-sirem-ui/demo/data-table) | `sirem-data-table` | Tabla estandarizada de listados (pacientes, terceros, facturas, productos, amortizaciones…). Ordenable, con selección opcional, scroll horizontal en móvil y celdas tipadas… |
-| [`SiremDate`](https://deorta-dev.github.io/ng-sirem-ui/demo/date) | `sirem-date-field` | Campo de fecha con calendario emergente (valor ISO `yyyy-MM-dd`)… |
+| [`SiremDate`](https://deorta-dev.github.io/ng-sirem-ui/demo/date) | `sirem-date-field` | Campo de fecha con calendario emergente en overlay (valor ISO `yyyy-MM-dd`)… |
 | [`SiremDateChip`](https://deorta-dev.github.io/ng-sirem-ui/demo/date-chip) | `sirem-date-chip` | Chip de fecha grande (referencia Bento): inicial del día de la semana arriba y el número destacado debajo. Se usa en fila, como selector rápido de días… |
 | [`SiremDatepicker`](https://deorta-dev.github.io/ng-sirem-ui/demo/datepicker) | `sirem-datepicker-field` | Selector de fecha (citas, nacimiento, vencimientos…). Valor ISO `yyyy-MM-dd` |
 | [`SiremDrawer`](https://deorta-dev.github.io/ng-sirem-ui/demo/drawer) | `sirem-drawer` | Panel lateral deslizante (navegación de la agenda, detalle de paciente, filtros avanzados…). En móvil ocupa casi todo el ancho |

@@ -119,12 +119,13 @@ function capitalize(value: string): string {
         >
           @for (day of loadedDays(); track day.getTime()) {
             <sirem-date-chip
+              [attr.data-day]="navDayKey(day)"
               [day]="day.getDate()"
               [weekday]="weekdayNarrow(day)"
               [active]="isSelected(day)"
               [dot]="hasEvents(day)"
               [ariaLabel]="longDate(day)"
-              (pressed)="pickDay(day)"
+              (pressed)="pickDay(day, true)"
             />
           }
         </div>
@@ -134,6 +135,7 @@ function capitalize(value: string): string {
 })
 export class SiremAgendaNav {
   private readonly i18n = inject(SiremI18nService, { optional: true });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly labelPrev = computed(() => this.i18n ? this.i18n.t('agenda.prev') : 'Anterior');
   protected readonly labelToday = computed(() => this.i18n ? this.i18n.t('agenda.today') : 'Hoy');
@@ -341,10 +343,25 @@ export class SiremAgendaNav {
     }
   }
 
-  pickDay(day: Date): void {
+  pickDay(day: Date, focus = false): void {
     const d = startOfDay(day);
     this.date.set(d);
     this.dayPressed.emit(d);
+    if (!focus) return;
+    const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    setTimeout(() => {
+      const host = this.host.nativeElement;
+      const target = host.querySelector(
+        `sirem-date-chip[data-day="${key}"] button`,
+      ) as HTMLElement | null;
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    }, 0);
+  }
+
+  protected navDayKey(day: Date): string {
+    return `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
   }
 
   prev(): void {

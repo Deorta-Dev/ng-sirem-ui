@@ -8,6 +8,19 @@ Librería de componentes **Angular 21 standalone** con **Tailwind CSS v4**, icon
 
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
 
+## Novedades 0.3.0
+
+- **Input con contraseña:** `type="password"` habilita el botón de ojo para mostrar u ocultar el valor (con `aria-pressed` y textos i18n).
+- **Fecha con calendario en overlay:** `sirem-date-field` monta el calendario en la capa de overlays; se reposiciona al hacer scroll y cierra con Escape, backdrop o al elegir un día.
+- **Agenda configurable:**
+  - `variant="plain"` transparente y cabeceras que adoptan fondo/estilo solo al quedar `sticky` (`toolbarBackground*`, `toolbarBlur*`, `toolbarShadow*`, `toolbarRadius*`, `toolbarStickyHeight` y sus equivalentes `days*`).
+  - `padding` general y `gridPaddingX` / `gridPaddingY` independientes para la rejilla interna; la fila de días permanece a ancho completo.
+  - Eventos de «Todo el día» alineados a las columnas de días y extendidos por días consecutivos, con apilado si se solapan.
+  - Riel de días en una sola línea con scroll infinito horizontal, autofocus del día pulsado y centrado automático del día seleccionado.
+- **Sidebar móvil:** input `mobile`, modo mini/normal, ocultar con X, backdrop, Escape o deslizando a la izquierda, foco accesible y estado conservado al reabrir.
+
+Detalle completo en [CHANGELOG.md](./CHANGELOG.md).
+
 ## Instalación
 
 ### Consumir en otro proyecto
@@ -261,6 +274,14 @@ Agenda multi-vista tipo Google Calendar (`sirem-agenda`). Compuesta por tres sub
     Desenfoque de la barra pegada; `null` hereda `toolbarBlur`.
 - **`toolbarStickyHeight`** · `number` · _por defecto `0`_
     Alto de la barra mientras está pegada, en px (`0` = alto natural).
+- **`toolbarShadow`** · `string` · _por defecto `''`_
+    Sombra CSS (`box-shadow`) de la barra en reposo.
+- **`toolbarShadowStuck`** · `string` · _por defecto `''`_
+    Sombra CSS de la barra cuando está pegada; si falta usa `toolbarShadow`.
+- **`toolbarRadius`** · `string` · _por defecto `''`_
+    Radio (`border-radius`) de la barra en reposo (cualquier longitud CSS).
+- **`toolbarRadiusStuck`** · `string` · _por defecto `''`_
+    Radio de la barra cuando está pegada; si falta usa `toolbarRadius`.
 - **`daysBackground`** · `string` · _por defecto `''`_
     Fondo de la fila de días en reposo (cualquier color CSS).
 - **`daysBackgroundStuck`** · `string` · _por defecto `''`_
@@ -271,8 +292,24 @@ Agenda multi-vista tipo Google Calendar (`sirem-agenda`). Compuesta por tres sub
     Desenfoque de la fila de días pegada; `null` hereda `daysBlur`.
 - **`daysStickyHeight`** · `number` · _por defecto `0`_
     Alto de la fila de días mientras está pegada, en px (`0` = natural).
+- **`daysShadow`** · `string` · _por defecto `''`_
+    Sombra CSS (`box-shadow`) de la fila de días en reposo.
+- **`daysShadowStuck`** · `string` · _por defecto `''`_
+    Sombra CSS de la fila de días pegada; si falta usa `daysShadow`.
+- **`daysRadius`** · `string` · _por defecto `''`_
+    Radio (`border-radius`) de la fila de días en reposo (longitud CSS).
+- **`daysRadiusStuck`** · `string` · _por defecto `''`_
+    Radio de la fila de días pegada; si falta usa `daysRadius`.
 - **`infiniteScroll`** · `boolean` · _por defecto `true`_
     Activa la carga perezosa y scroll infinito.
+- **`padding`** · `number | string | null`
+    Padding interior respecto al borde externo (número en px o longitud CSS, ej. `20`, `'1.5rem'`). `null` usa el valor por defecto (1rem; 0.75rem en modo compacto; 0 en `variant="plain"`).
+- **`gridPaddingX`** · `number | string | null`
+    Padding horizontal interno de la rejilla de contenido (número en px o longitud CSS, ej. `10`, `'0.625rem'`). `null` usa 0.
+- **`gridPaddingY`** · `number | string | null`
+    Padding vertical interno de la rejilla de contenido (número en px o longitud CSS, ej. `10`, `'0.625rem'`). `null` usa 0.
+- **`variant`** · `SiremAgendaVariant` · _por defecto `'card'`_
+    Variante visual: `card` (defecto) dibuja el marco de tarjeta (fondo, borde, radio, sombra y padding); `plain` deja el contenedor transparente y sin marco para incrustar la agenda en una tarjeta o panel propio.
 
 #### Salidas
 
@@ -334,6 +371,11 @@ Agenda multi-vista tipo Google Calendar (`sirem-agenda`). Compuesta por tres sub
     - `toolbar` — La barra de herramientas queda fija.
     - `days` — La fila de días queda fija.
     - `both` — Barra y días quedan fijos.
+- **`SiremAgendaVariant`** · _unión_
+    Variante visual del contenedor de la agenda.
+    - **Definición:** `'card' | 'plain'`
+    - `card`
+    - `plain`
 - **`SiremAgendaTone`** · _unión_
     Semántica de color de un evento.
     - **Definición:** `'brand' | 'sage' | 'accent' | 'success' | 'warning' | 'danger' | 'muted'`
@@ -1367,7 +1409,7 @@ Tabla estandarizada de listados (pacientes, terceros, facturas, productos, amort
 
 Selector: `sirem-date-field` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/date)
 
-Campo de fecha con calendario emergente (valor ISO `yyyy-MM-dd`)…
+Campo de fecha con calendario emergente en overlay (valor ISO `yyyy-MM-dd`)…
 
 #### Entradas
 
@@ -2604,6 +2646,8 @@ Menú lateral jerárquico, colapsable y responsivo…
     Colapso total (desktop): solo iconos. Ideal para mapas.
 - **`mobileOpen`** · `boolean` · _por defecto `false`_
     Drawer en móvil.
+- **`mobile`** · `boolean` · _por defecto `false`_
+    Fuerza el modo móvil (drawer/riel off-canvas) aunque el viewport sea ancho; útil para vistas previas o previews embebidas. En pantallas estrechas (<768 px) el modo móvil ya se activa automáticamente.
 - **`brand`** · `string` · _por defecto `'SIREM UI'`_
     Nombre de la marca en la cabecera del sidebar.
 - **`submenu`** · `SiremSubmenuConfig`

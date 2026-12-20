@@ -73,7 +73,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Sidebar',
     selector: 'sirem-sidebar',
     category: 'Layout',
-    description: 'Navegación lateral colapsable con submenús en overlay.',
+    description: 'Navegación lateral colapsable, submenús en overlay y variante móvil con mini/normal, ocultar y gestos.',
   },
   {
     slug: 'topbar',
@@ -230,7 +230,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Input',
     selector: 'sirem-input-field',
     category: 'Formularios',
-    description: 'Texto, iconos, opciones (estrictas o libres) y selección múltiple.',
+    description: 'Texto, contraseña (mostrar/ocultar), iconos, opciones (estrictas o libres) y selección múltiple.',
   },
   {
     slug: 'textarea',
@@ -258,7 +258,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Date',
     selector: 'sirem-date-field',
     category: 'Formularios',
-    description: 'Fecha con calendario popup.',
+    description: 'Fecha con calendario en overlay (se reposiciona al hacer scroll).',
   },
   {
     slug: 'switch',
@@ -393,7 +393,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Agenda',
     selector: 'sirem-agenda',
     category: 'Agenda',
-    description: 'Día, semana, mes y lista, con segmented + date-chip.',
+    description: 'Día, semana, mes y lista: transparente/sticky configurable, padding de rejilla, todo el día alineado y riel infinito.',
   },
   // Directivas
   {

@@ -28,6 +28,8 @@ export interface SiremI18nDictionary {
   'form.submit': string;
   'form.cancel': string;
   'form.searchPlaceholder': string;
+  'form.showPassword': string;
+  'form.hidePassword': string;
 
   // Overlays y accesibilidad
   'overlay.closeDialog': string;

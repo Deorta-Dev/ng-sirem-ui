@@ -158,4 +158,56 @@ describe('SiremInput', () => {
     expect(c.suggestions().length).toBe(1);
     expect(c.suggestions()[0].value).toBe('BR');
   });
+
+  it('muestra el botón de ojo solo con type="password" y alterna mostrar/ocultar', () => {
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('label', 'Contraseña');
+    fixture.componentRef.setInput('type', 'text');
+    fixture.componentRef.setInput('value', 'secreto123');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.sirem-input__toggle')).toBeNull();
+
+    fixture.componentRef.setInput('type', 'password');
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const toggle = fixture.nativeElement.querySelector(
+      '.sirem-input__toggle',
+    ) as HTMLButtonElement;
+    expect(input.type).toBe('password');
+    expect(toggle).toBeTruthy();
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar contraseña');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(toggle.querySelector('i')?.className).toContain('fi-rr-eye');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('secreto123');
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar contraseña');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.querySelector('i')?.className).toContain('fi-rr-eye-crossed');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('password');
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar contraseña');
+  });
+
+  it('deshabilita el botón de contraseña con el campo y lo oculta si hay lista de opciones', () => {
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('type', 'password');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+
+    const toggle = fixture.nativeElement.querySelector(
+      '.sirem-input__toggle',
+    ) as HTMLButtonElement;
+    expect(toggle.disabled).toBe(true);
+
+    fixture.componentRef.setInput('options', [{ value: 'A', label: 'Opción A' }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sirem-input__toggle')).toBeNull();
+  });
 });

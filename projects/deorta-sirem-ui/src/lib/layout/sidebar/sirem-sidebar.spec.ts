@@ -181,5 +181,111 @@ describe('SiremSidebar', () => {
     });
     expect(c.submenuResolved().trigger).toBe('dblclick');
     expect(c.submenuResolved().placement).toBe('right-start');
+
+    // Modo móvil forzado: siempre resuelve la banda móvil (click por defecto).
+    fixture.componentRef.setInput('submenu', {});
+    fixture.componentRef.setInput('mobile', true);
+    expect(c.submenuResolved().trigger).toBe('click');
+  });
+
+  it('should support forced mobile drawer with mini mode, close controls and inert when hidden', () => {
+    const fixture = TestBed.createComponent(SiremSidebar);
+    fixture.componentRef.setInput('items', NAV);
+    fixture.componentRef.setInput('mobile', true);
+    fixture.componentRef.setInput('mobileOpen', true);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const c = fixture.componentInstance;
+    const aside = host.querySelector('.sirem-sidebar') as HTMLElement;
+    expect(aside.classList.contains('sirem-sidebar--mobile')).toBe(true);
+    expect(aside.classList.contains('sirem-sidebar--open')).toBe(true);
+    expect(aside.classList.contains('sirem-sidebar--collapsed')).toBe(false);
+    expect(aside.hasAttribute('inert')).toBe(false);
+    expect(host.querySelector('.sirem-sidebar__backdrop')).toBeTruthy();
+    expect(host.querySelector('.sirem-sidebar__close')).toBeTruthy();
+
+    // Contraer a modo mini desde el botón de la cabecera.
+    const collapseBtn = host.querySelector(
+      '.sirem-sidebar__header-actions sirem-button button',
+    ) as HTMLButtonElement;
+    collapseBtn.click();
+    fixture.detectChanges();
+    expect(c.collapsed()).toBe(true);
+    expect(aside.classList.contains('sirem-sidebar--collapsed')).toBe(true);
+    expect(host.classList.contains('is-collapsed')).toBe(true);
+
+    // Expandir de nuevo a modo normal.
+    collapseBtn.click();
+    fixture.detectChanges();
+    expect(c.collapsed()).toBe(false);
+    expect(aside.classList.contains('sirem-sidebar--collapsed')).toBe(false);
+
+    // Ocultar con el botón de cierre: off-canvas e inerte.
+    const close = host.querySelector('.sirem-sidebar__close') as HTMLButtonElement;
+    close.click();
+    fixture.detectChanges();
+    expect(c.mobileOpen()).toBe(false);
+    expect(aside.classList.contains('sirem-sidebar--open')).toBe(false);
+    expect(aside.hasAttribute('inert')).toBe(true);
+    expect(aside.getAttribute('aria-hidden')).toBe('true');
+    expect(host.querySelector('.sirem-sidebar__backdrop')).toBeNull();
+
+    // Reabrir con mobileOpen: conserva el estado mini/normal.
+    c.mobileOpen.set(true);
+    fixture.detectChanges();
+    expect(aside.classList.contains('sirem-sidebar--open')).toBe(true);
+    expect(aside.hasAttribute('inert')).toBe(false);
+    expect(aside.getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('should close the mobile drawer with Escape, backdrop click or a left swipe', () => {
+    const fixture = TestBed.createComponent(SiremSidebar);
+    fixture.componentRef.setInput('items', NAV);
+    fixture.componentRef.setInput('mobile', true);
+    fixture.componentRef.setInput('mobileOpen', true);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const c = fixture.componentInstance;
+
+    // Backdrop.
+    (host.querySelector('.sirem-sidebar__backdrop') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(c.mobileOpen()).toBe(false);
+
+    // Escape.
+    c.mobileOpen.set(true);
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(c.mobileOpen()).toBe(false);
+
+    // Deslizar a la izquierda.
+    c.mobileOpen.set(true);
+    fixture.detectChanges();
+    c.onTouchStart({ touches: [{ clientX: 200, clientY: 100 }] } as unknown as TouchEvent);
+    c.onTouchEnd({ changedTouches: [{ clientX: 120, clientY: 104 }] } as unknown as TouchEvent);
+    fixture.detectChanges();
+    expect(c.mobileOpen()).toBe(false);
+
+    // Un gesto vertical no cierra el drawer.
+    c.mobileOpen.set(true);
+    fixture.detectChanges();
+    c.onTouchStart({ touches: [{ clientX: 200, clientY: 100 }] } as unknown as TouchEvent);
+    c.onTouchEnd({ changedTouches: [{ clientX: 190, clientY: 220 }] } as unknown as TouchEvent);
+    expect(c.mobileOpen()).toBe(true);
+  });
+
+  it('should keep desktop sidebar without mobile close control or inert state', () => {
+    const fixture = TestBed.createComponent(SiremSidebar);
+    fixture.componentRef.setInput('items', NAV);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const aside = host.querySelector('.sirem-sidebar') as HTMLElement;
+    expect(aside.classList.contains('sirem-sidebar--mobile')).toBe(false);
+    expect(aside.hasAttribute('inert')).toBe(false);
+    expect(host.querySelector('.sirem-sidebar__close')).toBeNull();
   });
 });

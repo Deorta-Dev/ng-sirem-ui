@@ -30,6 +30,8 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
  * Campo de texto con autocompletado integrado (doble vía con `[(value)]`).
  *
  * - Sin `options`: input normal.
+ * - Con `type="password"`: muestra un botón de ojo dentro del campo para
+ *   alternar entre valor oculto (`password`) y visible (`text`).
  * - Con `options`: combobox con sugerencias (permite texto libre) e indicador
  *   ✎ (`fi fi-rr-pen-field`) a la derecha del campo.
  * - Con `strictOptions` (alias `isStrict`): se comporta como **select**
@@ -49,6 +51,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
  * Uso:
  * ```html
  * <sirem-input-field label="EPS" [options]="eps" [(value)]="epsVal" />
+ * <sirem-input-field label="Contraseña" type="password" [(value)]="clave" />
  * <sirem-input-field label="Lentes" [options]="lentes" strictOptions [(value)]="lente" />
  * <sirem-input-field label="Diagnósticos" optionsEndpoint="choices/choice"
  *   [optionsParams]="{ fieldKey: 'diagnoses' }" [optionsMapper]="mapDx"
@@ -92,7 +95,7 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
             <i [class]="prefixIcon() + ' sirem-input__prefix'" aria-hidden="true"></i>
           }
           <input
-            [type]="type()"
+            [type]="effectiveType()"
             [value]="textValue()"
             (input)="onInput($event)"
             [siremMask]="mask()"
@@ -110,8 +113,29 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
             [style.padding-left.rem]="padLeft()"
             [style.padding-right.rem]="padRight()"
           />
+          @if (showPasswordToggle()) {
+            <button
+              type="button"
+              (mousedown)="$event.preventDefault()"
+              (click)="togglePasswordVisibility()"
+              [disabled]="disabled()"
+              [attr.aria-label]="passwordToggleLabel()"
+              [attr.title]="passwordToggleLabel()"
+              [attr.aria-pressed]="passwordVisible()"
+              class="sirem-input__toggle"
+            >
+              <i
+                [class]="passwordVisible() ? 'fi fi-rr-eye-crossed' : 'fi fi-rr-eye'"
+                aria-hidden="true"
+              ></i>
+            </button>
+          }
           @if (suffixIcon()) {
-            <i [class]="suffixIcon() + ' sirem-input__suffix'" [style.right.rem]="0.75" aria-hidden="true"></i>
+            <i
+              [class]="suffixIcon() + ' sirem-input__suffix'"
+              [style.right.rem]="showPasswordToggle() ? 2 : 0.75"
+              aria-hidden="true"
+            ></i>
           }
         </div>
       } @else {
@@ -357,6 +381,8 @@ export class SiremInput {
   readonly text = signal('');
   /** Indica si el usuario está modificando activamente el texto del campo. */
   readonly userIsFiltering = signal(false);
+  /** Estado del botón mostrar/ocultar cuando `type="password"`. */
+  readonly passwordVisible = signal(false);
   readonly active = signal(0);
   readonly loading = signal(false);
   readonly remoteError = signal('');
@@ -366,6 +392,18 @@ export class SiremInput {
 
   readonly strictEffective = computed(() => this.strictOptions() || this.isStrict());
   readonly multipleEffective = computed(() => this.multiple() || this.isMultiple());
+  /** Tipo efectivo del `<input>`: `text` mientras la contraseña está visible. */
+  readonly effectiveType = computed(() =>
+    this.type() === 'password' && this.passwordVisible() ? 'text' : this.type(),
+  );
+  /** El botón de ojo solo existe para campos de contraseña sin lista de opciones. */
+  readonly showPasswordToggle = computed(() => this.type() === 'password' && !this.hasList());
+  /** Etiqueta accesible y tooltip del botón mostrar/ocultar contraseña. */
+  readonly passwordToggleLabel = computed(() => {
+    const visible = this.passwordVisible();
+    if (this.i18n) return this.i18n.t(visible ? 'form.hidePassword' : 'form.showPassword');
+    return visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+  });
   readonly endpointEffective = computed(() => this.optionsEndpoint() ?? this.endpointOptions());
   readonly paramsEffective = computed(() => ({
     ...this.optionsParams(),
@@ -417,6 +455,14 @@ export class SiremInput {
   });
 
   constructor() {
+    /* Al dejar de ser contraseña se oculta de nuevo el valor. */
+    effect(() => {
+      const type = this.type();
+      untracked(() => {
+        if (type !== 'password') this.passwordVisible.set(false);
+      });
+    });
+
     /*
      * Sincroniza el texto visible cuando el valor llega desde fuera (carga
      * inicial, formulario restaurado o etiqueta de una opción remota). No
@@ -474,6 +520,9 @@ export class SiremInput {
   /** Reserva espacio a la derecha para ✕ y ▾/✎ sin tapar el texto. */
   readonly padRight = computed<number | null>(() => {
     if (!this.hasList() || this.multipleEffective()) {
+      if (this.showPasswordToggle()) {
+        return 0.75 + (this.suffixIcon() ? 2.5 : 1.25);
+      }
       return this.suffixIcon() ? 2.5 : null;
     }
     let slots = 1; // ▾ (estricto) o ✎ (texto libre), siempre presente en la lista
@@ -499,6 +548,12 @@ export class SiremInput {
     this.text.set('');
     this.strictError.set('');
     this.close();
+  }
+
+  /** Alterna entre contraseña oculta (`password`) y visible (`text`). */
+  togglePasswordVisibility(): void {
+    if (this.type() !== 'password' || this.hasList()) return;
+    this.passwordVisible.update((visible) => !visible);
   }
 
   labelId(): string {

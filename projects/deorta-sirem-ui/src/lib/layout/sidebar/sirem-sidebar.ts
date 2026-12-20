@@ -1,5 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, model, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SiremFiIcon } from '../../icons/fi-icon/sirem-fi-icon';
@@ -7,6 +19,7 @@ import { SiremButton } from '../../button/sirem-button';
 import { SiremOverlayTrigger } from '../../overlays/overlay/sirem-overlay-trigger';
 import { SiremTooltipDirective } from '../../directives/tooltip/sirem-tooltip.directive';
 import {
+  DEFAULT_SUBMENU_BREAKPOINT,
   injectSiremViewportWidth,
   resolveSiremSubmenu,
   type SiremSubmenuConfig,
@@ -53,7 +66,11 @@ export interface SiremNavItem {
  * - `layout="horizontal"` lo vuelve barra superior con desplegables.
  * - `fixed` lo hace sticky; `pinned` lo mantiene fijo en escritorio.
  * - `blur` le da fondo translúcido.
- * - En móvil es off-canvas con backdrop (`mobileOpen`).
+ * - En móvil es off-canvas con backdrop (`mobileOpen`), y conserva las mismas
+ *   capacidades que en escritorio: `collapsed` lo contrae a riel mini de iconos,
+ *   el botón de cierre, backdrop, `Escape` o deslizar a la izquierda lo ocultan,
+ *   y al reabrirlo conserva si estaba mini o normal. `mobile` fuerza este modo
+ *   en cualquier ancho (útil para vistas previas o previews embebidas).
  * - En vertical admite `header`, `apps` y `user` proyectados; si no se
  *   proyecta `header`, conserva la marca configurada en `brand`.
  * - Filtra ítems por `permission` (p. ej. `CLINIC_PATIENTS_LIST`).
@@ -88,7 +105,10 @@ export interface SiremNavItem {
     SiremOverlayTrigger,
     SiremTooltipDirective,
   ],
-  host: { '[class.is-collapsed]': 'collapsed()' },
+  host: {
+    '[class.is-collapsed]': 'collapsed()',
+    '(document:keydown.escape)': 'onEscape()',
+  },
   template: `
     @if (layout() === 'horizontal') {
       <div
@@ -149,18 +169,27 @@ export interface SiremNavItem {
       @if (mobileOpen()) {
         <div
           class="sirem-sidebar__backdrop"
-          (click)="mobileOpen.set(false)"
+          [class.sirem-sidebar__backdrop--mobile]="mobileDrawer()"
+          (click)="closeMobile()"
           aria-hidden="true"
         ></div>
       }
       <aside
+        #drawer
         class="sirem-sidebar"
+        tabindex="-1"
+        [class.sirem-sidebar--mobile]="mobileDrawer()"
         [class.sirem-sidebar--open]="mobileOpen()"
         [class.sirem-sidebar--collapsed]="collapsed()"
         [class.sirem-sidebar--fixed]="fixed()"
         [class.sirem-sidebar--pinned]="pinned()"
         [class.sirem-sidebar--blur]="blur()"
         [class.sirem-sidebar--floating]="floating()"
+        [attr.inert]="mobileHidden() ? '' : null"
+        [attr.aria-hidden]="mobileHidden() ? 'true' : null"
+        (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)"
+        (touchcancel)="onTouchCancel()"
         aria-label="Navegación principal"
       >
         <div class="sirem-sidebar__brand">
@@ -193,6 +222,17 @@ export interface SiremNavItem {
 
             </sirem-button>
             <ng-content select="[slot='apps']" />
+            @if (mobileDrawer()) {
+              <button
+                type="button"
+                class="sirem-sidebar__close"
+                (click)="closeMobile()"
+                aria-label="Cerrar menú"
+                title="Cerrar menú"
+              >
+                <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
+              </button>
+            }
           </div>
         </div>
 
@@ -370,6 +410,12 @@ export class SiremSidebar {
   readonly collapsed = model(false);
   /** Drawer en móvil. */
   readonly mobileOpen = model(false);
+  /**
+   * Fuerza el modo móvil (drawer/riel off-canvas) aunque el viewport sea
+   * ancho; útil para vistas previas o previews embebidas. En pantallas
+   * estrechas (<768 px) el modo móvil ya se activa automáticamente.
+   */
+  readonly mobile = input(false, { transform: booleanAttribute });
   /** Nombre de la marca en la cabecera del sidebar. */
   readonly brand = input('SIREM UI');
 
@@ -428,22 +474,85 @@ export class SiremSidebar {
   /** Ancho del viewport; define qué banda (`mobile` / `desktop`) está activa. */
   private readonly viewportWidth = injectSiremViewportWidth();
 
+  /** `true` cuando el sidebar se comporta como drawer móvil. */
+  readonly mobileDrawer = computed(
+    () =>
+      this.layout() === 'vertical' &&
+      (this.mobile() || this.viewportWidth() < DEFAULT_SUBMENU_BREAKPOINT),
+  );
+
+  /** `true` cuando el drawer móvil está oculto (off-canvas) e inerte. */
+  readonly mobileHidden = computed(() => this.mobileDrawer() && !this.mobileOpen());
+
   /**
    * Opciones del overlay efectivas para el ancho actual: fusiona la banda
    * activa, los valores comunes y los defectos (`hover` en escritorio,
    * `click` en móvil; `bottom-start` en la barra horizontal y `right-start`
-   * en el rail lateral).
+   * en el rail lateral). Con `mobile` forzado usa siempre la banda móvil.
    */
   readonly submenuResolved = computed<SiremSubmenuResolved>(() =>
     resolveSiremSubmenu(
       this.submenu(),
-      this.viewportWidth(),
+      this.mobile() ? 0 : this.viewportWidth(),
       this.layout() === 'horizontal' ? 'bottom-start' : 'right-start',
     ),
   );
 
   /** Ítems con el overlay abierto; mueve el chevron y sincroniza la directiva. */
   private readonly openSet = signal<ReadonlySet<string>>(new Set());
+  private readonly drawerRef = viewChild<ElementRef<HTMLElement>>('drawer');
+  private touchStartX: number | null = null;
+  private touchStartY: number | null = null;
+
+  constructor() {
+    // Al abrir el drawer móvil, lleva el foco al propio panel (tabindex -1)
+    // para que teclado y lectores de pantalla entren en la navegación.
+    effect(() => {
+      if (!this.mobileDrawer() || !this.mobileOpen()) return;
+      setTimeout(() => {
+        if (this.mobileHidden()) return;
+        this.drawerRef()?.nativeElement.focus({ preventScroll: true });
+      }, 0);
+    });
+  }
+
+  /** Oculta el drawer móvil (botón de cierre, backdrop, Escape o swipe). */
+  closeMobile(): void {
+    this.mobileOpen.set(false);
+    this.closeSubmenus();
+  }
+
+  /** Cierra el drawer móvil con la tecla Escape. */
+  onEscape(): void {
+    if (this.mobileDrawer() && this.mobileOpen()) this.closeMobile();
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    if (!this.mobileDrawer() || !this.mobileOpen()) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    this.touchStartX = touch.clientX;
+    this.touchStartY = touch.clientY;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (this.touchStartX === null || this.touchStartY === null) return;
+    const touch = event.changedTouches[0];
+    const startX = this.touchStartX;
+    const startY = this.touchStartY;
+    this.touchStartX = null;
+    this.touchStartY = null;
+    if (!touch) return;
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    // Deslizar hacia la izquierda oculta el drawer (sin confundir scroll vertical).
+    if (dx < -48 && Math.abs(dx) > Math.abs(dy)) this.closeMobile();
+  }
+
+  onTouchCancel(): void {
+    this.touchStartX = null;
+    this.touchStartY = null;
+  }
 
   /** Estado abierto del submenú de un ítem. */
   submenuOpen(label: string): boolean {

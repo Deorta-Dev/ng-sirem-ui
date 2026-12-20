@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -22,6 +23,8 @@ import type {
 } from './sirem-agenda-types';
 
 const MINUTE_MS = 60_000;
+/** Días que se añaden a cada lado del riel al llegar a un extremo. */
+const RAIL_PAGE_SIZE = 14;
 
 function startOfDay(date: Date): Date {
   const d = new Date(date);
@@ -59,6 +62,24 @@ function capitalize(value: string): string {
 
 function rangeDays(start: Date, count: number): Date[] {
   return Array.from({ length: count }, (_, index) => addDays(start, index));
+}
+
+function railWindowAround(center: Date): Date[] {
+  const start = addDays(startOfDay(center), -RAIL_PAGE_SIZE);
+  return rangeDays(start, RAIL_PAGE_SIZE * 2);
+}
+
+interface AllDaySegment {
+  key: string;
+  item: SiremAgendaItem;
+  /** Índice de día visible donde empieza (0 = primer día mostrado). */
+  start: number;
+  /** Número de días consecutivos visibles que abarca. */
+  span: number;
+  /** Fila de apilado cuando hay varios segmentos solapados. */
+  row: number;
+  gridColumn: string;
+  gridRow: number;
 }
 
 /**
@@ -132,9 +153,10 @@ function rangeDays(start: Date, count: number): Date[] {
                   <button
                     type="button"
                     class="sirem-agenda__mday"
+                    [attr.data-day]="cell.key"
                     [attr.aria-current]="cell.today ? 'date' : null"
                     [attr.aria-label]="longDate(cell.date)"
-                    (click)="pickDay(cell.date)"
+                    (click)="pickDay(cell.date, true)"
                   >
                     {{ cell.date.getDate() }}
                   </button>
@@ -214,63 +236,67 @@ function rangeDays(start: Date, count: number): Date[] {
             @if (mode() === 'day' && showRail()) {
               <div
                 class="sirem-agenda__rail"
+                #rail
                 role="group"
                 aria-label="Días de la semana"
                 [class.sirem-agenda__rail--sticky]="stickyDays()"
+                (scroll)="onRailScroll()"
               >
-                @for (day of weekDays(); track day.getTime()) {
+                @for (day of railDays(); track day.getTime()) {
                   <sirem-date-chip
+                    [attr.data-day]="dayKey(day)"
                     [day]="day.getDate()"
                     [weekday]="weekdayNarrow(day)"
                     [active]="isSelected(day)"
                     [dot]="hasEvents(day)"
                     [ariaLabel]="longDate(day)"
-                    (pressed)="pickDay(day)"
+                    (pressed)="pickDay(day, true)"
                   />
                 }
               </div>
             }
 
-            @if (allDayItems().length) {
-              <div class="sirem-agenda__allday">
-                <span class="sirem-agenda__allday-label">Todo el día</span>
-                <div class="sirem-agenda__allday-list">
-                  @for (item of allDayItems(); track item.id) {
-                    <button
-                      type="button"
-                      [class]="'sirem-agenda__allday-chip sirem-agenda__tone--' + item.tone"
-                      (click)="pressEvent(item, $event)"
-                    >
-                      <span class="sirem-agenda__dot" aria-hidden="true"></span>
-                      {{ item.title }}
-                    </button>
+            @if (mode() === 'week') {
+              <div
+                class="sirem-agenda__daysrow"
+                [class.sirem-agenda__daysrow--sticky]="stickyDays()"
+              >
+                <div class="sirem-agenda__daysgrid">
+                  <div class="sirem-agenda__corner" aria-hidden="true"></div>
+                  @for (day of visibleDays(); track day.getTime()) {
+                    <div class="sirem-agenda__head">
+                      <sirem-date-chip
+                        [attr.data-day]="dayKey(day)"
+                        [day]="day.getDate()"
+                        [weekday]="weekdayNarrow(day)"
+                        [active]="isSelected(day)"
+                        [dot]="hasEvents(day)"
+                        [ariaLabel]="longDate(day)"
+                        (pressed)="openDay(day)"
+                      />
+                    </div>
                   }
                 </div>
               </div>
             }
 
             <div class="sirem-agenda__grid">
-              @if (mode() === 'week') {
-                <div
-                  class="sirem-agenda__corner"
-                  [class.sirem-agenda__corner--sticky]="stickyDays()"
-                  aria-hidden="true"
-                ></div>
-                @for (day of visibleDays(); track day.getTime()) {
-                  <div
-                    class="sirem-agenda__head"
-                    [class.sirem-agenda__head--sticky]="stickyDays()"
-                  >
-                    <sirem-date-chip
-                      [day]="day.getDate()"
-                      [weekday]="weekdayNarrow(day)"
-                      [active]="isSelected(day)"
-                      [dot]="hasEvents(day)"
-                      [ariaLabel]="longDate(day)"
-                      (pressed)="openDay(day)"
-                    />
-                  </div>
-                }
+              @if (allDaySegments().length) {
+                <div class="sirem-agenda__allday">
+                  <span class="sirem-agenda__allday-label">Todo el día</span>
+                  @for (seg of allDaySegments(); track seg.key) {
+                    <button
+                      type="button"
+                      [class]="'sirem-agenda__allday-chip sirem-agenda__tone--' + seg.item.tone"
+                      [style.grid-column]="seg.gridColumn"
+                      [style.grid-row]="seg.gridRow"
+                      (click)="pressEvent(seg.item, $event)"
+                    >
+                      <span class="sirem-agenda__dot" aria-hidden="true"></span>
+                      <span class="sirem-agenda__allday-chip-text">{{ seg.item.title }}</span>
+                    </button>
+                  }
+                </div>
               }
 
               <div class="sirem-agenda__hours" [style.height.px]="bodyHeight()" aria-hidden="true">
@@ -398,9 +424,12 @@ export class SiremAgendaBody {
   /** Notificación de scroll próximo al tope. */
   readonly scrollNearTop = output<void>();
 
+  protected readonly dayKey = dayKey;
   private readonly bodyRef = viewChild<ElementRef<HTMLElement>>('bodyContainer');
+  private readonly railRef = viewChild<ElementRef<HTMLElement>>('rail');
   private readonly formatters = new Map<string, Intl.DateTimeFormat>();
   private readonly clock = signal(new Date());
+  private railPrepending = false;
 
   /** Días dinámicos que abarca la lista (crece con lazy loading). */
   readonly extendedDays = signal(0);
@@ -423,6 +452,17 @@ export class SiremAgendaBody {
   private readonly nowValue = computed(() => this.now() ?? this.clock());
   readonly today = computed(() => startOfDay(this.nowValue()));
   readonly selected = computed(() => startOfDay(this.date()));
+  /**
+   * Días cargados en el riel de la vista de día. Se inicializa con una ventana
+   * alrededor del día seleccionado y se amplía al hacer scroll horizontal.
+   */
+  readonly railDays = linkedSignal<Date, Date[]>({
+    source: () => this.selected(),
+    computation: (selected, previous) =>
+      previous?.value.some((day) => sameDay(day, selected))
+        ? previous.value
+        : railWindowAround(selected),
+  });
   readonly weekDays = computed(() =>
     rangeDays(startOfWeek(this.selected(), this.weekStartsOn()), 7),
   );
@@ -487,17 +527,66 @@ export class SiremAgendaBody {
     return map;
   });
 
-  readonly allDayItems = computed<SiremAgendaItem[]>(() => {
-    const seen = new Set<string | number>();
-    const out: SiremAgendaItem[] = [];
-    for (const day of this.visibleDays()) {
-      for (const item of this.byDay().get(dayKey(day)) ?? []) {
-        if (!item.allDay || seen.has(item.id)) continue;
-        seen.add(item.id);
-        out.push(item);
+  /**
+   * Segmentos de eventos de todo el día alineados con las columnas visibles:
+   * ocupan solo su día o se extienden por las columnas de días consecutivos.
+   * Los segmentos que se solapan se apilan en filas (`row`).
+   */
+  readonly allDaySegments = computed<AllDaySegment[]>(() => {
+    const days = this.visibleDays();
+    if (!days.length) return [];
+    const firstVisible = days[0].getTime();
+    const lastVisible = days[days.length - 1].getTime();
+    const packed: { item: SiremAgendaItem; start: number; span: number }[] = [];
+
+    for (const item of this.items()) {
+      if (!item.allDay) continue;
+      const firstMs = startOfDay(item.start).getTime();
+      const lastMs = startOfDay(new Date(item.end.getTime() - 1)).getTime();
+      if (lastMs < firstVisible || firstMs > lastVisible) continue;
+      let start = -1;
+      let end = -1;
+      for (let i = 0; i < days.length; i++) {
+        const time = days[i].getTime();
+        if (time >= firstMs && time <= lastMs) {
+          if (start === -1) start = i;
+          end = i;
+        }
       }
+      if (start === -1 || end === -1) continue;
+      packed.push({ item, start, span: end - start + 1 });
     }
-    return out;
+
+    packed.sort(
+      (a, b) =>
+        a.start - b.start ||
+        a.item.start.getTime() - b.item.start.getTime() ||
+        b.span - a.span,
+    );
+
+    const rows: { start: number; end: number }[][] = [];
+    const segments: AllDaySegment[] = [];
+    for (const seg of packed) {
+      const segStart = seg.start;
+      const segEnd = seg.start + seg.span;
+      let row = 0;
+      while ((rows[row] ?? []).some((r) => segStart < r.end && segEnd > r.start)) {
+        row++;
+      }
+      if (!rows[row]) rows[row] = [];
+      rows[row].push({ start: segStart, end: segEnd });
+      segments.push({
+        key: `${seg.item.id}-${seg.item.start.getTime()}-${seg.start}`,
+        item: seg.item,
+        start: seg.start,
+        span: seg.span,
+        row,
+        // La columna 1 es la caja de horas/etiquetas; los días empiezan en la 2.
+        gridColumn: `${seg.start + 2} / span ${seg.span}`,
+        gridRow: row + 1,
+      });
+    }
+    return segments;
   });
 
   readonly monthCells = computed<SiremAgendaMonthCell[]>(() => {
@@ -556,6 +645,15 @@ export class SiremAgendaBody {
     return ((minutes - from) / 60) * this.effectiveHourHeight();
   });
 
+  constructor() {
+    // Mantiene el día seleccionado visible/centrado en el riel al cambiar de día o de vista.
+    effect(() => {
+      if (this.mode() !== 'day' || !this.showRail()) return;
+      const selected = this.selected();
+      setTimeout(() => this.centerRailDay(selected), 0);
+    });
+  }
+
   onContainerScroll(event: Event): void {
     if (!this.infiniteScroll()) return;
     const el = event.target as HTMLElement;
@@ -578,13 +676,71 @@ export class SiremAgendaBody {
     }
   }
 
-  pickDay(day: Date): void {
+  /** Scroll horizontal infinito del riel de días (vista de día). */
+  onRailScroll(): void {
+    if (!this.infiniteScroll() || this.railPrepending) return;
+    const rail = this.railRef()?.nativeElement;
+    if (!rail) return;
+    const { scrollLeft, scrollWidth, clientWidth } = rail;
+    const threshold = this.threshold();
+    if (scrollLeft <= threshold) {
+      this.prependRailDays();
+    } else if (scrollLeft + clientWidth >= scrollWidth - threshold) {
+      this.appendRailDays();
+    }
+  }
+
+  private prependRailDays(): void {
+    const current = this.railDays();
+    if (!current.length) return;
+    const first = current[0];
+    const newDays: Date[] = [];
+    for (let i = RAIL_PAGE_SIZE; i >= 1; i--) newDays.push(addDays(first, -i));
+
+    const rail = this.railRef()?.nativeElement;
+    const prevScrollWidth = rail ? rail.scrollWidth : 0;
+    const prevScrollLeft = rail ? rail.scrollLeft : 0;
+
+    this.railPrepending = true;
+    this.railDays.update((list) => [...newDays, ...list]);
+    this.reachStart.emit({ date: newDays[0] });
+    this.lazyLoad.emit({
+      direction: 'prev',
+      date: newDays[0],
+      count: newDays.length,
+    });
+
+    // Mantiene el día visible: compensa el ancho añadido a la izquierda.
+    setTimeout(() => {
+      const el = this.railRef()?.nativeElement;
+      if (el) el.scrollLeft = prevScrollLeft + (el.scrollWidth - prevScrollWidth);
+      this.railPrepending = false;
+    }, 0);
+  }
+
+  private appendRailDays(): void {
+    const current = this.railDays();
+    if (!current.length) return;
+    const last = current[current.length - 1];
+    const newDays: Date[] = [];
+    for (let i = 1; i <= RAIL_PAGE_SIZE; i++) newDays.push(addDays(last, i));
+    this.railDays.update((list) => [...list, ...newDays]);
+    this.reachEnd.emit({ date: newDays[newDays.length - 1] });
+    this.lazyLoad.emit({
+      direction: 'next',
+      date: last,
+      count: newDays.length,
+    });
+  }
+
+  pickDay(day: Date, focus = false): void {
     const next = startOfDay(day);
     this.dayPressed.emit(next);
+    if (focus) this.focusDay(next);
   }
 
   openDay(day: Date): void {
-    this.pickDay(day);
+    this.pickDay(day, true);
     this.modeChange.emit('day');
   }
 
@@ -596,12 +752,44 @@ export class SiremAgendaBody {
     const { from, to } = this.window();
     const raw = from + (offset / Math.max(1, this.effectiveHourHeight())) * 60;
     const snapped = Math.min(to, Math.max(from, Math.round(raw / 15) * 15));
-    this.pickDay(day);
+    this.pickDay(day, true);
     this.slotPressed.emit({
       date: startOfDay(day),
       hour: Math.floor(snapped / 60),
       minute: snapped % 60,
     });
+  }
+
+  /** Enfoca (autofocus) el chip/botón del día recién pulsado y lo deja visible. */
+  private focusDay(day: Date): void {
+    const key = dayKey(day);
+    setTimeout(() => {
+      const root = this.bodyRef()?.nativeElement;
+      if (!root) return;
+      const target =
+        (root.querySelector(`sirem-date-chip[data-day="${key}"] button`) as HTMLElement | null) ??
+        (root.querySelector(
+          `button.sirem-agenda__mday[data-day="${key}"]`,
+        ) as HTMLElement | null);
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    }, 0);
+  }
+
+  /** Centra horizontalmente el chip del día seleccionado en el riel. */
+  private centerRailDay(day: Date): void {
+    const rail = this.railRef()?.nativeElement;
+    if (!rail) return;
+    const chip = rail.querySelector(
+      `sirem-date-chip[data-day="${dayKey(day)}"]`,
+    ) as HTMLElement | null;
+    if (!chip) return;
+    const railRect = rail.getBoundingClientRect();
+    const chipRect = chip.getBoundingClientRect();
+    if (!railRect.width || !chipRect.width) return;
+    const delta = chipRect.left - railRect.left - (railRect.width - chipRect.width) / 2;
+    rail.scrollLeft = Math.max(0, rail.scrollLeft + delta);
   }
 
   pressEvent(item: SiremAgendaItem, event?: Event): void {

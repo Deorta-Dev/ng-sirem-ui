@@ -19,6 +19,7 @@
   z-index: 40;
   display: flex;
   width: 15rem;
+  max-width: 85vw;
   flex-direction: column;
   border-right: 1px solid var(--sirem-border-soft);
   background: var(--sirem-surface);
@@ -26,6 +27,14 @@
   transition:
     transform var(--sirem-duration, 200ms) var(--sirem-ease, ease),
     width var(--sirem-duration, 200ms) var(--sirem-ease, ease);
+}
+
+.sirem-sidebar:focus {
+  outline: none;
+}
+
+.sirem-sidebar[inert] {
+  pointer-events: none;
 }
 
 .sirem-sidebar--open {
@@ -44,6 +53,11 @@
   border-radius: var(--sirem-radius-lg, 1.5rem);
   background: var(--sirem-surface-panel);
   box-shadow: var(--sirem-shadow-md);
+}
+
+/* Flotante cerrado en móvil: se aparta también su margen izquierdo. */
+.sirem-sidebar--floating:not(.sirem-sidebar--open) {
+  transform: translateX(calc(-100% - 1rem));
 }
 
 .sirem-sidebar__brand {
@@ -78,6 +92,36 @@
 .sirem-sidebar__header-actions .sirem-btn--ghost:hover {
   background: var(--sirem-surface-hover);
   color: var(--sirem-text);
+}
+
+/* Botón de cierre del drawer móvil. */
+.sirem-sidebar__close {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--sirem-radius-pill, 999px);
+  background: none;
+  padding: 0;
+  font-size: 1.125rem;
+  color: var(--sirem-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-sidebar__close:hover {
+  background: var(--sirem-surface-hover);
+  color: var(--sirem-text);
+}
+
+.sirem-sidebar__close:focus-visible {
+  outline: 2px solid var(--sirem-focus-ring);
+  outline-offset: 2px;
 }
 
 /* Marca: cuadro lima (acento) con el inicial en tinta. */
@@ -253,97 +297,106 @@ span.sirem-sidebar__label {
     display: none;
   }
 
-  .sirem-sidebar {
+  /* En escritorio el sidebar entra en el flujo; el modo móvil forzado
+     (`.sirem-sidebar--mobile`) conserva el drawer fixed off-canvas. */
+  .sirem-sidebar:not(.sirem-sidebar--mobile) {
     position: static;
     z-index: auto;
     transform: none;
+    max-width: none;
   }
 
   /* Panel flotante en flujo: sticky a altura de ventana con sus márgenes,
      para que el pie (avatar de usuario) no se pierda al hacer scroll. La
      columna principal queda a su derecha, sin offsets manuales. */
-  .sirem-sidebar--floating:not(.sirem-sidebar--pinned) {
+  .sirem-sidebar--floating:not(.sirem-sidebar--pinned):not(.sirem-sidebar--mobile) {
     position: sticky;
     top: 0;
     height: calc(100dvh - 1.5rem);
     margin: 0.75rem 0 0 0.75rem;
   }
 
-  .sirem-sidebar--pinned {
+  .sirem-sidebar--pinned:not(.sirem-sidebar--mobile) {
     position: fixed;
     z-index: 40;
     height: 100dvh;
   }
 
   /* El panel flotante manda sobre la altura a pantalla completa. */
-  .sirem-sidebar--floating.sirem-sidebar--pinned {
+  .sirem-sidebar--floating.sirem-sidebar--pinned:not(.sirem-sidebar--mobile) {
     height: auto;
-  }
-
-  .sirem-sidebar--collapsed {
-    width: 4rem;
-  }
-
-  /* Colapsado: marca y acciones arriba, navegación al centro y usuario abajo. */
-  .sirem-sidebar--collapsed .sirem-sidebar__brand {
-    min-height: 8.5rem;
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__header {
-    flex: none;
-    justify-content: center;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__header-actions {
-    width: 2rem;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 0.125rem;
-    margin-left: 0;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__header-actions > * {
-    width: 2rem;
-    min-width: 2rem;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__collapse {
-    width: 2rem;
-    padding: 0.375rem;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__user {
-    padding: 0.5rem 0.375rem 0.625rem;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__user > * {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__nav {
-    padding: 0.75rem 0.5rem;
-  }
-
-  .sirem-sidebar--collapsed .sirem-sidebar__link {
-    justify-content: center;
-    gap: 0;
-    padding: 0.625rem 0;
   }
 
   .sirem-sidebar__collapse {
     display: block;
   }
+}
 
-  :host(.is-collapsed) .sirem-sidebar__label {
-    display: none;
-  }
+/* Backdrop visible también con el modo móvil forzado en escritorio. */
+.sirem-sidebar__backdrop--mobile {
+  display: block;
+}
+
+/* Colapsado (riel mini): aplica en escritorio y también en móvil/forzado. */
+.sirem-sidebar--collapsed {
+  width: 4rem;
+}
+
+/* Colapsado: marca y acciones arriba, navegación al centro y usuario abajo. */
+.sirem-sidebar--collapsed .sirem-sidebar__brand {
+  min-height: 8.5rem;
+  height: auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__header {
+  flex: none;
+  justify-content: center;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__header-actions {
+  width: 2rem;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.125rem;
+  margin-left: 0;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__header-actions > * {
+  width: 2rem;
+  min-width: 2rem;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__collapse {
+  width: 2rem;
+  padding: 0.375rem;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__user {
+  padding: 0.5rem 0.375rem 0.625rem;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__user > * {
+  width: 100%;
+  justify-content: center;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__nav {
+  padding: 0.75rem 0.5rem;
+}
+
+.sirem-sidebar--collapsed .sirem-sidebar__link {
+  justify-content: center;
+  gap: 0;
+  padding: 0.625rem 0;
+}
+
+:host(.is-collapsed) .sirem-sidebar__label {
+  display: none;
 }
 
 /* Icono SVG inline (duotone / streamline): hereda currentColor. */
@@ -404,6 +457,13 @@ span.sirem-sidebar__label {
   position: sticky;
   top: 0;
   z-index: 30;
+}
+
+/* En modo móvil el drawer siempre es fixed aunque reciba fixed/pinned. */
+.sirem-sidebar--mobile.sirem-sidebar--fixed,
+.sirem-sidebar--mobile.sirem-sidebar--pinned {
+  position: fixed;
+  z-index: 40;
 }
 
 /* Fondo translúcido con desenfoque. */

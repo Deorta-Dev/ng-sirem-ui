@@ -42,10 +42,18 @@ export type {
   SiremAgendaTone,
 };
 
+/** Variante visual del contenedor de la agenda. */
+export type SiremAgendaVariant = 'card' | 'plain';
+
 const PASSIVE: AddEventListenerOptions = { capture: true, passive: true };
 
 function blurFilter(px: number | null): string | null {
   return px && px > 0 ? `blur(${px}px)` : null;
+}
+
+function cssLength(value: number | string | null | undefined): string | null {
+  if (value === null || value === undefined || value === '') return null;
+  return typeof value === 'number' ? `${value}px` : value;
 }
 
 function startOfDay(date: Date): Date {
@@ -113,6 +121,7 @@ function capitalize(value: string): string {
  *   (eventPressed)="abrir($event)"
  *   (slotPressed)="nuevaCita($event)"
  * />
+ * <sirem-agenda variant="plain" [events]="citas" />
  * ```
  */
 @Component({
@@ -124,16 +133,24 @@ function capitalize(value: string): string {
     <div
       class="sirem-agenda"
       [class.sirem-agenda--compact]="compact()"
+      [class.sirem-agenda--plain]="variant() === 'plain'"
       [style.--sirem-agenda-hour]="effectiveHourHeight() + 'px'"
       [style.--sirem-agenda-cell-h]="cellHeightCss()"
       [style.--sirem-agenda-cols]="visibleDays().length"
       [style.--sirem-agenda-top]="stickyOffset()"
+      [style.--sirem-agenda-pad]="paddingCss()"
+      [style.--sirem-agenda-grid-px]="gridPaddingXCss()"
+      [style.--sirem-agenda-grid-py]="gridPaddingYCss()"
       [style.--sirem-agenda-days-top]="daysTop()"
       [style.--sirem-agenda-bar-bg]="barSurface()"
       [style.--sirem-agenda-bar-filter]="barFilter()"
+      [style.--sirem-agenda-bar-shadow]="barShadow()"
+      [style.--sirem-agenda-bar-radius]="barRadius()"
       [style.--sirem-agenda-bar-h]="barStuck() ? pxOrNull(toolbarStickyHeight()) : null"
       [style.--sirem-agenda-days-bg]="daysSurface()"
       [style.--sirem-agenda-days-filter]="daysFilter()"
+      [style.--sirem-agenda-days-shadow]="daysShadowCss()"
+      [style.--sirem-agenda-days-radius]="daysRadiusCss()"
       [style.--sirem-agenda-days-h]="daysStuck() ? pxOrNull(daysStickyHeight()) : null"
     >
       <header class="sirem-agenda__bar" #bar [class.sirem-agenda__bar--sticky]="stickyToolbar()">
@@ -241,6 +258,14 @@ export class SiremAgenda {
   readonly toolbarBlurStuck = input<number | null>(null);
   /** Alto de la barra mientras está pegada, en px (`0` = alto natural). */
   readonly toolbarStickyHeight = input(0);
+  /** Sombra CSS (`box-shadow`) de la barra en reposo. */
+  readonly toolbarShadow = input('');
+  /** Sombra CSS de la barra cuando está pegada; si falta usa `toolbarShadow`. */
+  readonly toolbarShadowStuck = input('');
+  /** Radio (`border-radius`) de la barra en reposo (cualquier longitud CSS). */
+  readonly toolbarRadius = input('');
+  /** Radio de la barra cuando está pegada; si falta usa `toolbarRadius`. */
+  readonly toolbarRadiusStuck = input('');
   /** Fondo de la fila de días en reposo (cualquier color CSS). */
   readonly daysBackground = input('');
   /** Fondo de la fila de días pegada; si falta, usa `daysBackground`. */
@@ -251,8 +276,38 @@ export class SiremAgenda {
   readonly daysBlurStuck = input<number | null>(null);
   /** Alto de la fila de días mientras está pegada, en px (`0` = natural). */
   readonly daysStickyHeight = input(0);
+  /** Sombra CSS (`box-shadow`) de la fila de días en reposo. */
+  readonly daysShadow = input('');
+  /** Sombra CSS de la fila de días pegada; si falta usa `daysShadow`. */
+  readonly daysShadowStuck = input('');
+  /** Radio (`border-radius`) de la fila de días en reposo (longitud CSS). */
+  readonly daysRadius = input('');
+  /** Radio de la fila de días pegada; si falta usa `daysRadius`. */
+  readonly daysRadiusStuck = input('');
   /** Activa la carga perezosa y scroll infinito. */
   readonly infiniteScroll = input(true);
+  /**
+   * Padding interior respecto al borde externo (número en px o longitud CSS,
+   * ej. `20`, `'1.5rem'`). `null` usa el valor por defecto (1rem; 0.75rem en
+   * modo compacto; 0 en `variant="plain"`).
+   */
+  readonly padding = input<number | string | null>(null);
+  /**
+   * Padding horizontal interno de la rejilla de contenido (número en px o
+   * longitud CSS, ej. `10`, `'0.625rem'`). `null` usa 0.
+   */
+  readonly gridPaddingX = input<number | string | null>(null);
+  /**
+   * Padding vertical interno de la rejilla de contenido (número en px o
+   * longitud CSS, ej. `10`, `'0.625rem'`). `null` usa 0.
+   */
+  readonly gridPaddingY = input<number | string | null>(null);
+  /**
+   * Variante visual: `card` (defecto) dibuja el marco de tarjeta (fondo,
+   * borde, radio, sombra y padding); `plain` deja el contenedor transparente
+   * y sin marco para incrustar la agenda en una tarjeta o panel propio.
+   */
+  readonly variant = input<SiremAgendaVariant>('card');
 
   /** Evento pulsado (original, sin normalizar). */
   readonly eventPressed = output<SiremAgendaEvent>();
@@ -270,7 +325,6 @@ export class SiremAgenda {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly barRef = viewChild<ElementRef<HTMLElement>>('bar');
-  private readonly daysRef = viewChild<ElementRef<HTMLElement>>('daysHead');
   private readonly barHeight = signal(0);
   private readonly barStuckState = signal(false);
   private readonly daysStuckState = signal(false);
@@ -307,6 +361,14 @@ export class SiremAgenda {
     blurFilter(this.pickBlur(this.toolbarBlur(), this.toolbarBlurStuck(), this.barStuck())),
   );
 
+  readonly barShadow = computed(() =>
+    this.pickCss(this.toolbarShadow(), this.toolbarShadowStuck(), this.barStuck()),
+  );
+
+  readonly barRadius = computed(() =>
+    this.pickCss(this.toolbarRadius(), this.toolbarRadiusStuck(), this.barStuck()),
+  );
+
   readonly daysSurface = computed(() =>
     this.pickSurface(this.daysBackground(), this.daysBackgroundStuck(), this.daysStuck()),
   );
@@ -314,6 +376,23 @@ export class SiremAgenda {
   readonly daysFilter = computed(() =>
     blurFilter(this.pickBlur(this.daysBlur(), this.daysBlurStuck(), this.daysStuck())),
   );
+
+  readonly daysShadowCss = computed(() =>
+    this.pickCss(this.daysShadow(), this.daysShadowStuck(), this.daysStuck()),
+  );
+
+  readonly daysRadiusCss = computed(() =>
+    this.pickCss(this.daysRadius(), this.daysRadiusStuck(), this.daysStuck()),
+  );
+
+  /** Padding efectivo para el CSS (`20` → `20px`; string se respeta). */
+  readonly paddingCss = computed<string | null>(() => cssLength(this.padding()));
+
+  /** Padding horizontal interno de la rejilla como longitud CSS. */
+  readonly gridPaddingXCss = computed<string | null>(() => cssLength(this.gridPaddingX()));
+
+  /** Padding vertical interno de la rejilla como longitud CSS. */
+  readonly gridPaddingYCss = computed<string | null>(() => cssLength(this.gridPaddingY()));
 
   readonly compact = computed(() => this.responsive() && this.narrow());
   readonly selected = computed(() => startOfDay(this.date()));
@@ -419,7 +498,7 @@ export class SiremAgenda {
       this.toolbarStickyHeight();
       this.daysStickyHeight();
       this.barRef();
-      this.daysRef();
+      this.mode();
       this.onViewportChange();
     });
 
@@ -435,11 +514,19 @@ export class SiremAgenda {
 
   private pickSurface(normal: string, stuck: string, isStuck: boolean): string | null {
     const value = isStuck ? stuck || normal : normal;
-    return value || null;
+    if (value) return value;
+    // En reposo el fondo por defecto es transparente (se ve la tarjeta o el
+    // contenedor); al quedar pegada recupera la superficie para dar contraste.
+    return isStuck ? 'var(--sirem-surface)' : null;
   }
 
   private pickBlur(normal: number | null, stuck: number | null, isStuck: boolean): number | null {
     return isStuck ? (stuck ?? normal) : normal;
+  }
+
+  private pickCss(normal: string, stuck: string, isStuck: boolean): string | null {
+    const value = isStuck ? stuck || normal : normal;
+    return value || null;
   }
 
   private readonly onViewportChange = (): void => {
@@ -462,7 +549,13 @@ export class SiremAgenda {
 
   private detectStuck(): void {
     const bar = this.stickyToolbar() ? this.barRef()?.nativeElement : null;
-    const days = this.stickyDays() ? this.daysRef()?.nativeElement : null;
+    // La cabecera de días real es el primer elemento sticky que haya en la vista activa.
+    const days = this.stickyDays()
+      ? (this.host.nativeElement.querySelector(
+          '.sirem-agenda__daysrow--sticky, .sirem-agenda__rail--sticky, ' +
+            '.sirem-agenda__weekhead--sticky, .sirem-agenda__group-head--sticky',
+        ) as HTMLElement | null)
+      : null;
     const barStuck = this.isStuck(bar);
     const daysStuck = this.isStuck(days);
     if (barStuck !== this.barStuckState()) this.barStuckState.set(barStuck);

@@ -25,6 +25,8 @@ export const SIREM_I18N_ES: SiremI18nDictionary = {
   'form.submit': 'Guardar',
   'form.cancel': 'Cancelar',
   'form.searchPlaceholder': 'Buscar…',
+  'form.showPassword': 'Mostrar contraseña',
+  'form.hidePassword': 'Ocultar contraseña',
 
   // Overlays y accesibilidad
   'overlay.closeDialog': 'Cerrar diálogo',
@@ -85,6 +87,8 @@ export const SIREM_I18N_EN: SiremI18nDictionary = {
   'form.submit': 'Submit',
   'form.cancel': 'Cancel',
   'form.searchPlaceholder': 'Search…',
+  'form.showPassword': 'Show password',
+  'form.hidePassword': 'Hide password',
 
   // Overlays y accesibilidad
   'overlay.closeDialog': 'Close dialog',

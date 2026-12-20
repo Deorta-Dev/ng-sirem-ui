@@ -11,6 +11,88 @@ const DUO_USERS = '<svg viewBox="0 0 256 256" fill="currentColor"><path opacity=
   imports: [DemoPageLayout, DemoVariantCard, SiremSidebar],
   template: `
     <app-demo-page-layout title="Sidebar" category="Layout" subtitle="sirem-sidebar — vertical/horizontal, submenús en overlay por breakpoint, colapsable con restauración, iconos fi/svg, fixed+blur y floating (panel redondeado para dashboards, ver /demo/page-admin).">
+      <app-demo-variant-card
+        title="Modo móvil (drawer con mini / normal)"
+        description="mobile fuerza el comportamiento de pantalla estrecha: se puede contraer a riel mini o volver a normal, ocultar con la X, el backdrop, Escape o deslizando a la izquierda, y conserva el estado al reabrir."
+        [htmlCode]="hMobile"
+        [tsCode]="tMobile"
+      >
+        <div class="flex w-full flex-col items-center gap-3">
+          <div
+            class="relative h-[27rem] w-full max-w-[19rem] overflow-hidden rounded-[1.75rem] border border-slate-300 bg-slate-100 shadow-inner dark:border-slate-700 dark:bg-slate-900"
+            style="transform: translateZ(0)"
+          >
+            <div class="flex h-full flex-col">
+              <header
+                class="flex items-center gap-2 border-b border-slate-200 px-3 py-2.5 dark:border-slate-700"
+              >
+                <button
+                  type="button"
+                  (click)="mobileOpen.set(true)"
+                  aria-label="Abrir menú"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <i class="fi fi-rr-menu-burger" aria-hidden="true"></i>
+                </button>
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Mi aplicación
+                </span>
+              </header>
+              <div class="flex-1 space-y-2 p-4" aria-hidden="true">
+                <div class="h-3 w-2/3 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                <div class="h-3 w-1/2 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                <div class="h-24 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700"></div>
+              </div>
+            </div>
+            <sirem-sidebar
+              mobile
+              layout="vertical"
+              brand="SIREM"
+              [items]="itemsMenu"
+              [(collapsed)]="mobileCol"
+              [(mobileOpen)]="mobileOpen"
+              [submenu]="submenuCfg"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              (click)="mobileOpen.set(true)"
+              [disabled]="mobileOpen()"
+              class="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+            >
+              Abrir
+            </button>
+            <button
+              type="button"
+              (click)="mobileCol.set(false)"
+              [disabled]="!mobileCol()"
+              class="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+            >
+              Normal
+            </button>
+            <button
+              type="button"
+              (click)="mobileCol.set(true)"
+              [disabled]="mobileCol()"
+              class="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+            >
+              Mini
+            </button>
+            <button
+              type="button"
+              (click)="mobileOpen.set(false)"
+              [disabled]="!mobileOpen()"
+              class="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+            >
+              Ocultar
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Estado: {{ mobileOpen() ? (mobileCol() ? 'abierto · mini' : 'abierto · normal') : 'oculto' }}
+          </p>
+        </div>
+      </app-demo-variant-card>
       <app-demo-variant-card title="Expandida con submenús" description="Configuración principal: submenu con breakpoint 1024 (hover en escritorio, click en móvil) y panel en la capa de overlays." [htmlCode]="h1" [tsCode]="t4">
         <div class="w-64"><sirem-sidebar [items]="itemsMenu" brand="SIREM" [submenu]="submenuCfg" /></div>
       </app-demo-variant-card>
@@ -55,6 +137,8 @@ const DUO_USERS = '<svg viewBox="0 0 256 256" fill="currentColor"><path opacity=
 export class SidebarDemoPage {
   readonly col = signal(false);
   readonly railCol = signal(true);
+  readonly mobileOpen = signal(true);
+  readonly mobileCol = signal(false);
   readonly itemsRail = [
     { label: 'Inicio', icon: 'fi fi-rr-home', route: '/demo/page-admin' },
     { label: 'Explorar', icon: 'fi fi-rr-compass', route: '/demo/chart' },
@@ -85,6 +169,23 @@ export class SidebarDemoPage {
     { label: 'Pacientes', icon: 'fi fi-rr-users', permission: 'ver-pacientes' },
     { label: 'Nómina', icon: 'fi fi-rr-wallet', permission: 'ver-nomina' },
   ];
+  readonly hMobile = `<div class="relative h-[27rem] w-[19rem] overflow-hidden rounded-[1.75rem]"
+  style="transform: translateZ(0)">
+  <button type="button" (click)="menuOpen.set(true)">Abrir menú</button>
+  <sirem-sidebar
+    mobile
+    brand="SIREM"
+    [items]="itemsMenu"
+    [(collapsed)]="mini"
+    [(mobileOpen)]="menuOpen"
+    [submenu]="submenuCfg"
+  />
+</div>`;
+  readonly tMobile = `import { signal } from '@angular/core';
+import { SiremSidebar } from '@deorta-dev/ng-sirem-ui';
+
+readonly menuOpen = signal(true);
+readonly mini = signal(false); // true = riel mini de iconos`;
   readonly h1 = '<div class="w-64"><sirem-sidebar [items]="itemsMenu"\n  brand="SIREM" [submenu]="submenuCfg" /></div>';
   readonly h2 = '<div class="w-64"><sirem-sidebar [items]="itemsMenu"\n  brand="SIREM" [(collapsed)]="col" /></div>  <!-- ⇤/⇥ siempre visible -->';
   readonly h3 = '<div class="w-64"><sirem-sidebar [items]="itemsPerm"\n  [permissions]="permisos" /></div>';

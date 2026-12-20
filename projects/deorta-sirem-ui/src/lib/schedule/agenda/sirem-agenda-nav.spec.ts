@@ -74,4 +74,18 @@ describe('SiremAgendaNav', () => {
     expect(fixture.componentInstance.reachStartEvent()).toBeTruthy();
     expect(fixture.componentInstance.lazyLoadEvent()?.direction).toBe('prev');
   });
+
+  it('should autofocus the day chip clicked in the nav rail', async () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+
+    const chip = fixture.nativeElement.querySelectorAll(
+      '.sirem-agenda-nav__rail sirem-date-chip button',
+    )[1] as HTMLButtonElement;
+    chip.click();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.activeElement).toBe(chip);
+  });
 });

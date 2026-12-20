@@ -12,6 +12,20 @@ import { DemoPageLayout } from '../../shared/demo-page-layout/demo-page-layout';
       <app-demo-variant-card title="Texto simple" description="Label + placeholder." [htmlCode]="h1" [tsCode]="t1">
         <sirem-input-field label="Nombres" placeholder="Ej. María Torres" [(value)]="nombre" />
       </app-demo-variant-card>
+      <app-demo-variant-card
+        title="Contraseña (mostrar / ocultar)"
+        description='type="password" habilita el botón de ojo dentro del campo para alternar entre valor oculto y visible.'
+        [htmlCode]="hPassword"
+        [tsCode]="tPassword"
+      >
+        <sirem-input-field
+          label="Contraseña"
+          type="password"
+          placeholder="Mínimo 8 caracteres"
+          hint="Pulsa el ojo para mostrar u ocultar el valor."
+          [(value)]="password"
+        />
+      </app-demo-variant-card>
       <app-demo-variant-card title="Con iconos y ayuda" description="prefix/suffix + hint y error." [htmlCode]="h2" [tsCode]="t1">
         <sirem-input-field label="Correo" type="email" prefixIcon="fi fi-rr-envelope" hint="Te enviaremos la fórmula." [(value)]="correo" />
         <sirem-input-field label="Documento" error="Campo requerido." [(value)]="doc" />
@@ -60,6 +74,7 @@ import { DemoPageLayout } from '../../shared/demo-page-layout/demo-page-layout';
 })
 export class InputDemoPage {
   readonly nombre = signal('');
+  readonly password = signal('');
   readonly correo = signal('');
   readonly doc = signal('');
   readonly dxSel = signal('');
@@ -110,6 +125,11 @@ export class InputDemoPage {
     { value: 'EG', label: 'Egipto' },
   ];
   readonly h1 = '<sirem-input-field label="Nombres" placeholder="Ej. María Torres" [(value)]="nombre" />';
+  readonly hPassword = '<sirem-input-field label="Contraseña" type="password"\n  placeholder="Mínimo 8 caracteres"\n  hint="Pulsa el ojo para mostrar u ocultar el valor."\n  [(value)]="password" />';
+  readonly tPassword = `import { signal } from '@angular/core';
+import { SiremInput } from '@deorta-dev/ng-sirem-ui';
+
+readonly password = signal('');`;
   readonly h2 = '<sirem-input-field label="Correo" type="email"\n  prefixIcon="fi fi-rr-envelope" hint="Te enviaremos la fórmula."\n  [(value)]="correo" />\n<sirem-input-field label="Documento" error="Campo requerido." [(value)]="doc" />';
   readonly h3 = '<sirem-input-field label="Diagnóstico" [options]="dx"\n  placeholder="Buscar o escribir…" hint="Pulsa Enter para usar un valor que no esté en la lista."\n  [(value)]="dxSel" />';
   readonly h7 = '<sirem-input-field label="EPS" [options]="eps" [strictOptions]="true"\n  placeholder="Seleccionar…" hint="Equivale a sirem-select-field, con filtrado al escribir."\n  [(value)]="epsSel" />';

@@ -6,6 +6,7 @@ import {
   type SiremAgendaMode,
   type SiremAgendaSlot,
   type SiremAgendaSticky,
+  type SiremAgendaVariant,
 } from './sirem-agenda';
 
 @Component({
@@ -28,6 +29,10 @@ import {
       [toolbarBackground]="toolbarBackground()"
       [toolbarBackgroundStuck]="toolbarBackgroundStuck()"
       [daysBlur]="daysBlur()"
+      [variant]="variant()"
+      [padding]="padding()"
+      [gridPaddingX]="gridPaddingX()"
+      [gridPaddingY]="gridPaddingY()"
       (eventPressed)="pressed.set($event)"
       (slotPressed)="slot.set($event)"
     />
@@ -38,6 +43,10 @@ class Host {
   readonly modes = signal<SiremAgendaMode[]>(['day', 'week', 'month', 'list']);
   readonly mode = signal<SiremAgendaMode>('week');
   readonly sticky = signal<SiremAgendaSticky>('none');
+  readonly variant = signal<SiremAgendaVariant>('card');
+  readonly padding = signal<number | string | null>(null);
+  readonly gridPaddingX = signal<number | string | null>(null);
+  readonly gridPaddingY = signal<number | string | null>(null);
   readonly toolbarStickyHeight = signal(0);
   readonly toolbarBlur = signal<number | null>(null);
   readonly toolbarBackground = signal('');
@@ -73,7 +82,8 @@ describe('SiremAgenda', () => {
     fixture.componentInstance.mode.set('day');
     fixture.detectChanges();
 
-    expect(element(fixture).querySelectorAll('.sirem-agenda__rail sirem-date-chip').length).toBe(7);
+    // Riel con ventana amplia alrededor del día (se extiende con scroll infinito).
+    expect(element(fixture).querySelectorAll('.sirem-agenda__rail sirem-date-chip').length).toBe(28);
     expect(element(fixture).querySelectorAll('.sirem-agenda__col').length).toBe(1);
   });
 
@@ -204,13 +214,13 @@ describe('SiremAgenda', () => {
     // Sin scroll interno ni cabeceras fijas por defecto.
     expect(element(fixture).querySelector('.sirem-agenda__scroll')).toBeNull();
     expect(element(fixture).querySelector('.sirem-agenda__bar--sticky')).toBeNull();
-    expect(element(fixture).querySelector('.sirem-agenda__head--sticky')).toBeNull();
+    expect(element(fixture).querySelector('.sirem-agenda__daysrow--sticky')).toBeNull();
 
     fixture.componentInstance.sticky.set('both');
     fixture.detectChanges();
 
     expect(element(fixture).querySelector('.sirem-agenda__bar--sticky')).not.toBeNull();
-    expect(element(fixture).querySelector('.sirem-agenda__head--sticky')).not.toBeNull();
+    expect(element(fixture).querySelector('.sirem-agenda__daysrow--sticky')).not.toBeNull();
 
     const root = element(fixture).querySelector('.sirem-agenda') as HTMLElement;
     expect(root.style.getPropertyValue('--sirem-agenda-top')).toBe('4rem');
@@ -242,5 +252,101 @@ describe('SiremAgenda', () => {
     fixture.componentInstance.sticky.set('days');
     fixture.detectChanges();
     expect(root.style.getPropertyValue('--sirem-agenda-days-top')).toBe('4rem');
+  });
+
+  it('should apply the plain variant without the card frame', () => {
+    const fixture = setup();
+    const root = element(fixture).querySelector('.sirem-agenda') as HTMLElement;
+    expect(root.classList.contains('sirem-agenda--plain')).toBe(false);
+
+    fixture.componentInstance.variant.set('plain');
+    fixture.detectChanges();
+
+    expect(root.classList.contains('sirem-agenda--plain')).toBe(true);
+  });
+
+  it('should autofocus the selected day chip after picking a day in the week header', async () => {
+    const fixture = setup();
+    const headChip = element(fixture).querySelectorAll(
+      '.sirem-agenda__head sirem-date-chip button',
+    )[3] as HTMLButtonElement;
+    headChip.click();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(fixture.componentInstance.mode()).toBe('day');
+    const active = element(fixture).querySelector(
+      '.sirem-agenda__rail .sirem-date-chip--active',
+    ) as HTMLElement;
+    expect(active).toBeTruthy();
+    expect(document.activeElement).toBe(active);
+  });
+
+  it('should apply the configurable padding to the outer padding variable', () => {
+    const fixture = setup();
+    const root = element(fixture).querySelector('.sirem-agenda') as HTMLElement;
+    expect(root.style.getPropertyValue('--sirem-agenda-pad')).toBe('');
+
+    fixture.componentInstance.padding.set(20);
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-pad')).toBe('20px');
+
+    fixture.componentInstance.padding.set('1.5rem');
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-pad')).toBe('1.5rem');
+
+    fixture.componentInstance.padding.set(null);
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-pad')).toBe('');
+  });
+
+  it('should apply independent horizontal and vertical grid padding', () => {
+    const fixture = setup();
+    const root = element(fixture).querySelector('.sirem-agenda') as HTMLElement;
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-px')).toBe('');
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-py')).toBe('');
+
+    fixture.componentInstance.gridPaddingX.set(10);
+    fixture.componentInstance.gridPaddingY.set('0.75rem');
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-px')).toBe('10px');
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-py')).toBe('0.75rem');
+
+    fixture.componentInstance.gridPaddingX.set(null);
+    fixture.componentInstance.gridPaddingY.set(null);
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-px')).toBe('');
+    expect(root.style.getPropertyValue('--sirem-agenda-grid-py')).toBe('');
+  });
+
+  it('should expose custom shadow and radius styles for toolbar and days headers', () => {
+    const fixture = TestBed.createComponent(SiremAgenda);
+    fixture.detectChanges();
+    const root = (fixture.nativeElement as HTMLElement).querySelector(
+      '.sirem-agenda',
+    ) as HTMLElement;
+
+    fixture.componentRef.setInput('toolbarShadow', '0 2px 6px rgb(0 0 0 / 0.1)');
+    fixture.componentRef.setInput('toolbarRadius', '0.75rem');
+    fixture.componentRef.setInput('daysShadow', '0 3px 8px rgb(0 0 0 / 0.08)');
+    fixture.componentRef.setInput('daysRadius', '0.5rem');
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-bar-shadow')).toBe(
+      '0 2px 6px rgb(0 0 0 / 0.1)',
+    );
+    expect(root.style.getPropertyValue('--sirem-agenda-bar-radius')).toBe('0.75rem');
+    expect(root.style.getPropertyValue('--sirem-agenda-days-shadow')).toBe(
+      '0 3px 8px rgb(0 0 0 / 0.08)',
+    );
+    expect(root.style.getPropertyValue('--sirem-agenda-days-radius')).toBe('0.5rem');
+
+    // Estilos solo de sticky: no se aplican hasta que la cabecera está pegada.
+    fixture.componentRef.setInput('toolbarShadow', '');
+    fixture.componentRef.setInput('toolbarShadowStuck', '0 4px 12px rgb(0 0 0 / 0.2)');
+    fixture.componentRef.setInput('daysRadius', '');
+    fixture.componentRef.setInput('daysRadiusStuck', '0 0 1rem 1rem');
+    fixture.detectChanges();
+    expect(root.style.getPropertyValue('--sirem-agenda-bar-shadow')).toBe('');
+    expect(root.style.getPropertyValue('--sirem-agenda-days-radius')).toBe('');
   });
 });
