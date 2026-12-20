@@ -109,7 +109,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Search Palette',
     selector: 'sirem-search-palette',
     category: 'Navegación',
-    description: 'Paleta Ctrl+K con grupos.',
+    description: 'Paleta Ctrl+K con grupos, badges accionables, descripción/mensajes y reglas de cierre por contenido.',
   },
   {
     slug: 'navbar',

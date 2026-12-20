@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -29,6 +30,18 @@ export interface SiremPaletteSubItem {
   data?: unknown;
 }
 
+/** Acción opcional adjunta a un badge de la paleta (máximo 3 por badge). */
+export interface SiremPaletteBadgeAction {
+  /** Texto accesible/tooltip y visible si la acción no tiene `icon`. */
+  label: string;
+  /** Icono opcional (clase de Flaticon UIcons, ej. 'fi fi-rr-trash'). */
+  icon?: string;
+  /** Datos arbitrarios asociados a la acción. */
+  data?: unknown;
+  /** Deshabilita el botón de la acción. */
+  disabled?: boolean;
+}
+
 /** Configuración de badges para la paleta. */
 export interface SiremPaletteBadge {
   /** Texto del badge. */
@@ -39,7 +52,40 @@ export interface SiremPaletteBadge {
   variant?: 'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent';
   /** Datos adicionales. */
   data?: unknown;
+  /** Botones de acción al lado del badge (se muestran como máximo 3). */
+  actions?: SiremPaletteBadgeAction[];
 }
+
+/** Evento emitido al pulsar una acción de un badge. */
+export interface SiremPaletteBadgeActionEvent {
+  /** Badge que contiene la acción. */
+  badge: SiremPaletteBadge;
+  /** Acción pulsada. */
+  action: SiremPaletteBadgeAction;
+  /** Índice de la acción dentro del badge. */
+  actionIndex: number;
+  /** Índice del badge dentro de `badges`. */
+  badgeIndex: number;
+  /** Evento de clic original. */
+  event: MouseEvent;
+}
+
+/** Mensaje o aviso mostrado debajo del buscador de la paleta. */
+export interface SiremPaletteMessage {
+  /** Texto del mensaje. */
+  text: string;
+  /** Tono visual. */
+  variant?: 'info' | 'success' | 'warning' | 'danger' | 'neutral';
+  /** Icono opcional (clase de Flaticon UIcons). */
+  icon?: string;
+  /** Datos adicionales del mensaje. */
+  data?: unknown;
+}
+
+/** Regla de cierre al seleccionar: booleano global o función según el contenido. */
+export type SiremPaletteCloseOnSelect =
+  | boolean
+  | ((item: SiremPaletteItem, subItem?: SiremPaletteSubItem) => boolean);
 
 /** Disposición de los badges dentro de la paleta. */
 export type SiremPaletteBadgePosition = 'above-title' | 'above-input' | 'below-input';
@@ -95,7 +141,7 @@ export interface SiremPaletteItem {
 @Component({
   selector: 'sirem-search-palette',
   standalone: true,
-  imports: [SiremAutofocusDirective],
+  imports: [SiremAutofocusDirective, NgTemplateOutlet],
   styleUrl: './sirem-search-palette.scss',
   template: `
     @if (open()) {
@@ -113,13 +159,10 @@ export interface SiremPaletteItem {
         >
           @if (badges() && badges().length && badgePosition() === 'above-title') {
             <div class="sirem-palette__badges sirem-palette__badges--above-title">
-              @for (badge of badges(); track badge.label + $index) {
-                <span class="sirem-palette__badge" [class]="'sirem-palette__badge--' + (badge.variant ?? 'neutral')">
-                  @if (badge.icon) {
-                    <i [class]="badge.icon" aria-hidden="true"></i>
-                  }
-                  <span>{{ badge.label }}</span>
-                </span>
+              @for (badge of badges(); track badge.label + $index; let bi = $index) {
+                <ng-container
+                  *ngTemplateOutlet="badgeTpl; context: { $implicit: badge, index: bi }"
+                />
               }
             </div>
           }
@@ -132,13 +175,10 @@ export interface SiremPaletteItem {
 
           @if (badges() && badges().length && badgePosition() === 'above-input') {
             <div class="sirem-palette__badges sirem-palette__badges--above-input">
-              @for (badge of badges(); track badge.label + $index) {
-                <span class="sirem-palette__badge" [class]="'sirem-palette__badge--' + (badge.variant ?? 'neutral')">
-                  @if (badge.icon) {
-                    <i [class]="badge.icon" aria-hidden="true"></i>
-                  }
-                  <span>{{ badge.label }}</span>
-                </span>
+              @for (badge of badges(); track badge.label + $index; let bi = $index) {
+                <ng-container
+                  *ngTemplateOutlet="badgeTpl; context: { $implicit: badge, index: bi }"
+                />
               }
             </div>
           }
@@ -159,15 +199,35 @@ export interface SiremPaletteItem {
             <kbd class="sirem-palette__kbd">ESC</kbd>
           </div>
 
+          @if (description() || resolvedMessages().length) {
+            <div class="sirem-palette__search-info">
+              @if (description()) {
+                <p class="sirem-palette__search-description">{{ description() }}</p>
+              }
+              @if (resolvedMessages().length) {
+                <div class="sirem-palette__messages">
+                  @for (msg of resolvedMessages(); track msg.text + $index) {
+                    <div
+                      [class]="'sirem-palette__message sirem-palette__message--' + (msg.variant ?? 'neutral')"
+                      [attr.role]="msg.variant === 'danger' ? 'alert' : null"
+                    >
+                      @if (msg.icon) {
+                        <i [class]="msg.icon" aria-hidden="true"></i>
+                      }
+                      <span>{{ msg.text }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
           @if (badges() && badges().length && badgePosition() === 'below-input') {
             <div class="sirem-palette__badges sirem-palette__badges--below-input">
-              @for (badge of badges(); track badge.label + $index) {
-                <span class="sirem-palette__badge" [class]="'sirem-palette__badge--' + (badge.variant ?? 'neutral')">
-                  @if (badge.icon) {
-                    <i [class]="badge.icon" aria-hidden="true"></i>
-                  }
-                  <span>{{ badge.label }}</span>
-                </span>
+              @for (badge of badges(); track badge.label + $index; let bi = $index) {
+                <ng-container
+                  *ngTemplateOutlet="badgeTpl; context: { $implicit: badge, index: bi }"
+                />
               }
             </div>
           }
@@ -252,6 +312,31 @@ export interface SiremPaletteItem {
         </div>
       </div>
     }
+
+    <ng-template #badgeTpl let-badge let-badgeIndex="index">
+      <span [class]="'sirem-palette__badge sirem-palette__badge--' + (badge.variant ?? 'neutral')">
+        @if (badge.icon) {
+          <i [class]="badge.icon" aria-hidden="true"></i>
+        }
+        <span class="sirem-palette__badge-label">{{ badge.label }}</span>
+        @for (action of badgeActions(badge); track action.label + $index; let ai = $index) {
+          <button
+            type="button"
+            class="sirem-palette__badge-action"
+            [disabled]="!!action.disabled"
+            [attr.aria-label]="action.label"
+            [attr.title]="action.label"
+            (click)="onBadgeAction($event, badge, action, ai, badgeIndex)"
+          >
+            @if (action.icon) {
+              <i [class]="action.icon" aria-hidden="true"></i>
+            } @else {
+              <span class="sirem-palette__badge-action-text">{{ action.label }}</span>
+            }
+          </button>
+        }
+      </span>
+    </ng-template>
   `,
 })
 export class SiremSearchPalette {
@@ -269,6 +354,16 @@ export class SiremSearchPalette {
   readonly badges = input<SiremPaletteBadge[]>([]);
   /** Posición de los badges ('above-title' | 'above-input' | 'below-input'). */
   readonly badgePosition = input<SiremPaletteBadgePosition>('above-input');
+  /** Descripción opcional mostrada justo debajo del buscador. */
+  readonly description = input<string>('');
+  /** Mensajes o avisos opcionales bajo el buscador (texto simple o SiremPaletteMessage). */
+  readonly messages = input<Array<string | SiremPaletteMessage>>([]);
+  /**
+   * Controla si la paleta se cierra al elegir un ítem o sub-ítem (clic o Enter).
+   * `true` (defecto) cierra, `false` la mantiene abierta o una función
+   * `(item, subItem?) => boolean` decide según el contenido seleccionado.
+   */
+  readonly closeOnSelect = input<SiremPaletteCloseOnSelect>(true);
 
   protected readonly resolvedPlaceholder = computed(() => {
     const custom = this.placeholder();
@@ -279,6 +374,11 @@ export class SiremSearchPalette {
   protected readonly resolvedSearchAria = computed(() => {
     return this.i18n ? this.i18n.t('searchPalette.searchAria') : 'Buscar';
   });
+
+  /** Normaliza descripciones y mensajes bajo el buscador. */
+  protected readonly resolvedMessages = computed<SiremPaletteMessage[]>(() =>
+    this.messages().map((message) => (typeof message === 'string' ? { text: message } : message)),
+  );
 
   protected readonly resolvedEmptyText = computed(() => {
     const q = this.query();
@@ -291,6 +391,8 @@ export class SiremSearchPalette {
   readonly selected = output<SiremPaletteItem>();
   /** Se emite cuando se elige específicamente un sub-ítem. */
   readonly subItemSelected = output<{ item: SiremPaletteItem; subItem: SiremPaletteSubItem }>();
+  /** Se emite al pulsar una acción asociada a un badge. */
+  readonly badgeActionPressed = output<SiremPaletteBadgeActionEvent>();
   /** Se emite cada vez que se presiona o suelta una tecla en el buscador, junto con el query actual. */
   readonly keyAction = output<{ action: 'keydown' | 'keyup'; event: KeyboardEvent; query: string }>();
 
@@ -445,16 +547,39 @@ export class SiremSearchPalette {
     }, 0);
   }
 
+  /** Acciones visibles de un badge (máximo 3 botones). */
+  badgeActions(badge: SiremPaletteBadge): SiremPaletteBadgeAction[] {
+    return (badge.actions ?? []).slice(0, 3);
+  }
+
+  /** Gestiona el clic en una acción de badge y emite el evento. */
+  onBadgeAction(
+    event: MouseEvent,
+    badge: SiremPaletteBadge,
+    action: SiremPaletteBadgeAction,
+    actionIndex: number,
+    badgeIndex: number,
+  ): void {
+    event.stopPropagation();
+    if (action.disabled) return;
+    this.badgeActionPressed.emit({ badge, action, actionIndex, badgeIndex, event });
+  }
+
   choose(item: SiremPaletteItem): void {
     this.selected.emit(item);
-    this.close();
+    if (this.shouldClose(item)) this.close();
   }
 
   chooseSubItem(item: SiremPaletteItem, subItem: SiremPaletteSubItem, event?: Event): void {
     event?.stopPropagation();
     this.subItemSelected.emit({ item, subItem });
     this.selected.emit({ ...item, selectedSubItem: subItem });
-    this.close();
+    if (this.shouldClose(item, subItem)) this.close();
+  }
+
+  private shouldClose(item: SiremPaletteItem, subItem?: SiremPaletteSubItem): boolean {
+    const rule = this.closeOnSelect();
+    return typeof rule === 'function' ? rule(item, subItem) : rule;
   }
 
   close(): void {

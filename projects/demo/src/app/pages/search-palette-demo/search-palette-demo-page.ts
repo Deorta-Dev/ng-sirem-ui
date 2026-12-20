@@ -2,7 +2,10 @@ import { Component, signal } from '@angular/core';
 import {
   SiremButton,
   SiremSearchPalette,
+  type SiremPaletteBadgeActionEvent,
+  type SiremPaletteCloseOnSelect,
   type SiremPaletteItem,
+  type SiremPaletteMessage,
   type SiremPaletteSubItem,
   type SiremPaletteBadge,
   type SiremPaletteBadgePosition,
@@ -95,6 +98,72 @@ import { DemoVariantCard } from '../../shared/demo-variant-card/demo-variant-car
           </p>
         </div>
       </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Badges con botones de acción (0 a 3)"
+        description="Cada badge admite acciones opcionales al lado: una, varias o ninguna (máximo 3). Al pulsar una acción se emite badgeActionPressed sin cerrar la paleta."
+        [htmlCode]="hBadgeActions"
+        [tsCode]="tBadgeActions"
+      >
+        <div class="flex flex-col gap-2">
+          <sirem-button size="sm" (pressed)="badgesAccionesAbierta.set(true)">
+            Abrir paleta con badges accionables
+          </sirem-button>
+          <sirem-search-palette
+            [items]="items"
+            [(open)]="badgesAccionesAbierta"
+            [title]="'Acciones de badges'"
+            [badges]="actionBadges"
+            badgePosition="below-input"
+            (badgeActionPressed)="onBadgeAction($event)"
+          />
+          <p class="text-xs text-slate-600 dark:text-zinc-400">
+            Última acción de badge: <b>{{ badgeActionLog() || '—' }}</b>
+          </p>
+        </div>
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Descripción y mensajes bajo el buscador"
+        description="description muestra una línea de ayuda; messages acepta textos simples u objetos con variante e icono para avisos informativos, de éxito, advertencia o peligro."
+        [htmlCode]="hMessages"
+        [tsCode]="tMessages"
+      >
+        <div class="flex flex-col gap-2">
+          <sirem-button size="sm" variant="secondary" (pressed)="mensajesAbierta.set(true)">
+            Abrir paleta con mensajes
+          </sirem-button>
+          <sirem-search-palette
+            [items]="items"
+            [(open)]="mensajesAbierta"
+            description="Busca pacientes, facturas o acciones del sistema."
+            [messages]="paletteMessages"
+          />
+        </div>
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Mantener abierta o cerrar según el contenido"
+        description="closeOnSelect acepta un booleano o una función (item, subItem?) => boolean. Los ítems con data.keepOpen se ejecutan sin cerrar; Enter y clic respetan la misma regla."
+        [htmlCode]="hCloseRule"
+        [tsCode]="tCloseRule"
+      >
+        <div class="flex flex-col gap-2">
+          <sirem-button size="sm" (pressed)="reglaAbierta.set(true)">
+            Abrir paleta con regla por contenido
+          </sirem-button>
+          <sirem-search-palette
+            [items]="reglaItems"
+            [(open)]="reglaAbierta"
+            [closeOnSelect]="reglaCierre"
+            (selected)="onReglaSelect($event)"
+          />
+          <p class="text-xs text-slate-600 dark:text-zinc-400">
+            Último resultado: <b>{{ reglaLog() || '—' }}</b> · Paleta:
+            <b>{{ reglaAbierta() ? 'abierta' : 'cerrada' }}</b>
+          </p>
+        </div>
+      </app-demo-variant-card>
     </app-demo-page-layout>
   `,
 })
@@ -103,9 +172,14 @@ export class SearchPaletteDemoPage {
   readonly gAbierta = signal(false);
   readonly customAbierta = signal(false);
   readonly avanzadaAbierta = signal(false);
+  readonly badgesAccionesAbierta = signal(false);
+  readonly mensajesAbierta = signal(false);
+  readonly reglaAbierta = signal(false);
   readonly sel = signal('');
   readonly log = signal('');
   readonly lastKeyInfo = signal('');
+  readonly badgeActionLog = signal('');
+  readonly reglaLog = signal('');
   readonly badgePos = signal<SiremPaletteBadgePosition>('above-input');
 
   readonly items = [{ label: 'María Torres' }, { label: 'FAC-1042' }, { label: 'Agenda hoy' }];
@@ -120,6 +194,66 @@ export class SearchPaletteDemoPage {
     { label: 'Online', variant: 'success', icon: 'fi fi-rr-check' },
     { label: 'Prioridad Alta', variant: 'danger' },
   ];
+
+  readonly actionBadges: SiremPaletteBadge[] = [
+    {
+      label: 'Sede Central',
+      variant: 'primary',
+      icon: 'fi fi-rr-building',
+      actions: [
+        { label: 'Editar sede', icon: 'fi fi-rr-pencil' },
+        { label: 'Ocultar sede', icon: 'fi fi-rr-eye-crossed' },
+        { label: 'Eliminar sede', icon: 'fi fi-rr-trash' },
+      ],
+    },
+    {
+      label: 'Online',
+      variant: 'success',
+      icon: 'fi fi-rr-check',
+      actions: [{ label: 'Desconectar', icon: 'fi fi-rr-power' }],
+    },
+    { label: 'Prioridad Alta', variant: 'danger' },
+  ];
+
+  readonly paletteMessages: Array<string | SiremPaletteMessage> = [
+    {
+      text: 'Los resultados se filtran mientras escribes.',
+      variant: 'info',
+      icon: 'fi fi-rr-info',
+    },
+    {
+      text: 'Hay 2 facturas pendientes de sincronizar.',
+      variant: 'warning',
+      icon: 'fi fi-rr-triangle-warning',
+    },
+    'Puedes navegar con ↑ ↓ y confirmar con Enter.',
+  ];
+
+  readonly reglaItems: SiremPaletteItem[] = [
+    {
+      label: 'Filtrar: Pendientes',
+      group: 'Filtros',
+      icon: 'fi fi-rr-filter',
+      description: 'Mantiene la paleta abierta para seguir filtrando',
+      data: { keepOpen: true },
+    },
+    {
+      label: 'Copiar ID HC-2045',
+      group: 'Acciones',
+      icon: 'fi fi-rr-copy',
+      description: 'También mantiene la paleta abierta',
+      data: { keepOpen: true },
+    },
+    {
+      label: 'Abrir paciente Ana Gómez',
+      group: 'Pacientes',
+      icon: 'fi fi-rr-user',
+      description: 'Cierra la paleta al abrir',
+    },
+  ];
+
+  readonly reglaCierre: SiremPaletteCloseOnSelect = (item: SiremPaletteItem) =>
+    !(item.data as { keepOpen?: boolean } | undefined)?.keepOpen;
 
   readonly avanzados: SiremPaletteItem[] = [
     {
@@ -178,6 +312,17 @@ export class SearchPaletteDemoPage {
     this.lastKeyInfo.set(`[${ev.action.toUpperCase()}] Tecla: "${ev.event.key}" | Query: "${ev.query}"`);
   }
 
+  onBadgeAction(ev: SiremPaletteBadgeActionEvent): void {
+    this.badgeActionLog.set(
+      `${ev.badge.label}: ${ev.action.label} (acción ${ev.actionIndex + 1})`,
+    );
+  }
+
+  onReglaSelect(item: SiremPaletteItem): void {
+    const keepOpen = !!(item.data as { keepOpen?: boolean } | undefined)?.keepOpen;
+    this.reglaLog.set(`${item.label} · ${keepOpen ? 'sigue abierta' : 'cierra'}`);
+  }
+
   readonly h1 = '<sirem-button size="sm" (pressed)="abierta.set(true)">Abrir (Ctrl+K)</sirem-button>\n<sirem-search-palette [items]="items"\n  [(open)]="abierta" (selected)="sel.set($event.label)" />\n<span class="text-sm text-slate-600">Seleccionado: {{ sel() }}</span>';
   readonly h2 = '<sirem-search-palette [items]="grupos"\n  [(open)]="gAbierta" placeholder="Buscar…" />\n<sirem-button size="sm" variant="secondary" (pressed)="gAbierta.set(true)">Ver grupos</sirem-button>';
   readonly h4 = `<sirem-search-palette
@@ -188,12 +333,64 @@ export class SearchPaletteDemoPage {
   [badgePosition]="badgePos()"
   (keyAction)="onKeyAction($event)"
 />`;
+  readonly hBadgeActions = `<sirem-search-palette
+  [items]="items"
+  [(open)]="badgesAbierta"
+  [title]="'Acciones de badges'"
+  [badges]="actionBadges"
+  badgePosition="below-input"
+  (badgeActionPressed)="onBadgeAction($event)"
+/>`;
+
+  readonly hMessages = `<sirem-search-palette
+  [items]="items"
+  [(open)]="abierta"
+  description="Busca pacientes, facturas o acciones del sistema."
+  [messages]="paletteMessages"
+/>`;
+
   readonly h3 = `<sirem-search-palette
   [items]="avanzados"
   [(open)]="abierta"
   (selected)="onSelected($event)"
   (subItemSelected)="onSubSelected($event)"
 />`;
+
+  readonly hCloseRule = `<sirem-search-palette
+  [items]="items"
+  [(open)]="abierta"
+  [closeOnSelect]="reglaCierre"
+  (selected)="onSelect($event)"
+/>`;
+
+  readonly tBadgeActions = `import { SiremSearchPalette, type SiremPaletteBadge } from '@deorta-dev/ng-sirem-ui';
+
+readonly badges: SiremPaletteBadge[] = [
+  {
+    label: 'Sede Central',
+    variant: 'primary',
+    actions: [
+      { label: 'Editar sede', icon: 'fi fi-rr-pencil' },
+      { label: 'Eliminar sede', icon: 'fi fi-rr-trash' },
+    ],
+  },
+  { label: 'Online', variant: 'success' },
+];
+// (badgeActionPressed)="onBadgeAction($event)" recibe { badge, action, actionIndex, badgeIndex, event }`;
+
+  readonly tMessages = `import { SiremSearchPalette, type SiremPaletteMessage } from '@deorta-dev/ng-sirem-ui';
+
+readonly messages: Array<string | SiremPaletteMessage> = [
+  { text: 'Los resultados se filtran mientras escribes.', variant: 'info', icon: 'fi fi-rr-info' },
+  { text: 'Hay 2 facturas pendientes.', variant: 'warning', icon: 'fi fi-rr-triangle-warning' },
+  'Puedes navegar con ↑ ↓ y confirmar con Enter.',
+];`;
+
+  readonly tCloseRule = `import { SiremSearchPalette, type SiremPaletteCloseOnSelect } from '@deorta-dev/ng-sirem-ui';
+
+// true (defecto) cierra siempre; false mantiene abierta; función decide por contenido.
+readonly reglaCierre: SiremPaletteCloseOnSelect = (item, subItem) =>
+  !(item.data as { keepOpen?: boolean } | undefined)?.keepOpen;`;
 
   readonly t = `import { signal } from '@angular/core';
 import { SiremSearchPalette, SiremButton } from '@deorta-dev/ng-sirem-ui';

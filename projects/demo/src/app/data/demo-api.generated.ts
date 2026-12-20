@@ -4920,6 +4920,12 @@ export const API_SECTIONS: GlossarySection[] = [
             optional: true,
             description: 'Datos adicionales.',
           },
+          {
+            name: 'actions',
+            type: 'SiremPaletteBadgeAction[]',
+            optional: true,
+            description: 'Botones de acción al lado del badge (se muestran como máximo 3).',
+          },
         ],
       },
       {
@@ -4932,6 +4938,42 @@ export const API_SECTIONS: GlossarySection[] = [
           { value: 'above-input', description: '' },
           { value: 'below-input', description: '' },
         ],
+      },
+      {
+        name: 'SiremPaletteMessage',
+        kind: 'interface',
+        description: 'Mensaje o aviso mostrado debajo del buscador de la paleta.',
+        fields: [
+          {
+            name: 'text',
+            type: 'string',
+            description: 'Texto del mensaje.',
+          },
+          {
+            name: 'variant',
+            type: '\'info\' | \'success\' | \'warning\' | \'danger\' | \'neutral\'',
+            optional: true,
+            description: 'Tono visual.',
+          },
+          {
+            name: 'icon',
+            type: 'string',
+            optional: true,
+            description: 'Icono opcional (clase de Flaticon UIcons).',
+          },
+          {
+            name: 'data',
+            type: 'unknown',
+            optional: true,
+            description: 'Datos adicionales del mensaje.',
+          },
+        ],
+      },
+      {
+        name: 'SiremPaletteCloseOnSelect',
+        kind: 'alias',
+        description: 'Regla de cierre al seleccionar: booleano global o función según el contenido.',
+        definition: 'boolean | ((item: SiremPaletteItem, subItem?: SiremPaletteSubItem) => boolean)',
       },
       {
         name: 'SiremPaletteSubItem',
@@ -4985,6 +5027,68 @@ export const API_SECTIONS: GlossarySection[] = [
           { value: 'vertical', description: '' },
         ],
       },
+      {
+        name: 'SiremPaletteBadgeActionEvent',
+        kind: 'interface',
+        description: 'Evento emitido al pulsar una acción de un badge.',
+        fields: [
+          {
+            name: 'badge',
+            type: 'SiremPaletteBadge',
+            description: 'Badge que contiene la acción.',
+          },
+          {
+            name: 'action',
+            type: 'SiremPaletteBadgeAction',
+            description: 'Acción pulsada.',
+          },
+          {
+            name: 'actionIndex',
+            type: 'number',
+            description: 'Índice de la acción dentro del badge.',
+          },
+          {
+            name: 'badgeIndex',
+            type: 'number',
+            description: 'Índice del badge dentro de `badges`.',
+          },
+          {
+            name: 'event',
+            type: 'MouseEvent',
+            description: 'Evento de clic original.',
+          },
+        ],
+      },
+      {
+        name: 'SiremPaletteBadgeAction',
+        kind: 'interface',
+        description: 'Acción opcional adjunta a un badge de la paleta (máximo 3 por badge).',
+        fields: [
+          {
+            name: 'label',
+            type: 'string',
+            description: 'Texto accesible/tooltip y visible si la acción no tiene `icon`.',
+          },
+          {
+            name: 'icon',
+            type: 'string',
+            optional: true,
+            description: 'Icono opcional (clase de Flaticon UIcons, ej. \'fi fi-rr-trash\').',
+          },
+          {
+            name: 'data',
+            type: 'unknown',
+            optional: true,
+            description: 'Datos arbitrarios asociados a la acción.',
+          },
+          {
+            name: 'disabled',
+            type: 'boolean',
+            optional: true,
+            description: 'Deshabilita el botón de la acción.',
+          },
+        ],
+      },
     ],
     entries: [
       {
@@ -5027,6 +5131,27 @@ export const API_SECTIONS: GlossarySection[] = [
         type: 'SiremPaletteBadgePosition',
         default: '\'above-input\'',
         description: 'Posición de los badges (\'above-title\' | \'above-input\' | \'below-input\').',
+      },
+      {
+        name: 'description',
+        kind: 'Input',
+        type: 'string',
+        default: '\'\'',
+        description: 'Descripción opcional mostrada justo debajo del buscador.',
+      },
+      {
+        name: 'messages',
+        kind: 'Input',
+        type: 'Array<string | SiremPaletteMessage>',
+        default: '[]',
+        description: 'Mensajes o avisos opcionales bajo el buscador (texto simple o SiremPaletteMessage).',
+      },
+      {
+        name: 'closeOnSelect',
+        kind: 'Input',
+        type: 'SiremPaletteCloseOnSelect',
+        default: 'true',
+        description: 'Controla si la paleta se cierra al elegir un ítem o sub-ítem (clic o Enter). `true` (defecto) cierra, `false` la mantiene abierta o una función `(item, subItem?) => boolean` decide según el contenido seleccionado.',
       },
       {
         name: 'selected',
@@ -5094,6 +5219,39 @@ export const API_SECTIONS: GlossarySection[] = [
         kind: 'Output',
         type: 'unknown',
         description: 'Se emite cuando se elige específicamente un sub-ítem.',
+      },
+      {
+        name: 'badgeActionPressed',
+        kind: 'Output',
+        type: 'SiremPaletteBadgeActionEvent',
+        description: 'Se emite al pulsar una acción asociada a un badge.',
+        returns: [
+          {
+            name: 'badge',
+            type: 'SiremPaletteBadge',
+            description: 'Badge que contiene la acción.',
+          },
+          {
+            name: 'action',
+            type: 'SiremPaletteBadgeAction',
+            description: 'Acción pulsada.',
+          },
+          {
+            name: 'actionIndex',
+            type: 'number',
+            description: 'Índice de la acción dentro del badge.',
+          },
+          {
+            name: 'badgeIndex',
+            type: 'number',
+            description: 'Índice del badge dentro de `badges`.',
+          },
+          {
+            name: 'event',
+            type: 'MouseEvent',
+            description: 'Evento de clic original.',
+          },
+        ],
       },
       {
         name: 'keyAction',

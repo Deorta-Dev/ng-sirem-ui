@@ -15,6 +15,15 @@ duotone y registro de Streamline Ultimate Duotone.
 
 Documentación completa y código: https://github.com/Deorta-Dev/ng-sirem-ui
 
+## Novedades 0.4.0
+
+- **Search palette con badges accionables:** `badges[].actions` añade hasta 3 botones por badge y emite `badgeActionPressed` sin cerrar la paleta.
+- **Descripción y mensajes bajo el buscador:** inputs `description` y `messages` con variantes `info`, `success`, `warning`, `danger` y `neutral`, icono opcional y accesibilidad.
+- **Cierre configurable en clic/Enter:** `closeOnSelect` admite booleano o función `(item, subItem?) => boolean` para decidir según el contenido; si no cierra, conserva el estado.
+- **Demos nuevas en `/demo/search-palette`** para badges con acciones, mensajes y reglas de cierre por contenido.
+
+Detalle completo en el [CHANGELOG](https://github.com/Deorta-Dev/ng-sirem-ui/blob/main/CHANGELOG.md).
+
 ## Novedades 0.3.0
 
 - **Input con contraseña:** `type="password"` habilita el botón de ojo para mostrar u ocultar el valor, accesible e internacionalizado.

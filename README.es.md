@@ -8,16 +8,13 @@ Librería de componentes **Angular 21 standalone** con **Tailwind CSS v4**, icon
 
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
 
-## Novedades 0.3.0
+## Novedades 0.4.0
 
-- **Input con contraseña:** `type="password"` habilita el botón de ojo para mostrar u ocultar el valor (con `aria-pressed` y textos i18n).
-- **Fecha con calendario en overlay:** `sirem-date-field` monta el calendario en la capa de overlays; se reposiciona al hacer scroll y cierra con Escape, backdrop o al elegir un día.
-- **Agenda configurable:**
-  - `variant="plain"` transparente y cabeceras que adoptan fondo/estilo solo al quedar `sticky` (`toolbarBackground*`, `toolbarBlur*`, `toolbarShadow*`, `toolbarRadius*`, `toolbarStickyHeight` y sus equivalentes `days*`).
-  - `padding` general y `gridPaddingX` / `gridPaddingY` independientes para la rejilla interna; la fila de días permanece a ancho completo.
-  - Eventos de «Todo el día» alineados a las columnas de días y extendidos por días consecutivos, con apilado si se solapan.
-  - Riel de días en una sola línea con scroll infinito horizontal, autofocus del día pulsado y centrado automático del día seleccionado.
-- **Sidebar móvil:** input `mobile`, modo mini/normal, ocultar con X, backdrop, Escape o deslizando a la izquierda, foco accesible y estado conservado al reabrir.
+- **Badges accionables en `sirem-search-palette`:** `badges[].actions` admite hasta 3 botones por badge (`label`, `icon?`, `data?`, `disabled?`) al lado del texto y emite `badgeActionPressed` sin cerrar la paleta.
+- **Descripción y mensajes bajo el buscador:** nuevos inputs `description` y `messages` (`string | SiremPaletteMessage`) con variantes `info`, `success`, `warning`, `danger` y `neutral`, icono opcional y `role="alert"` para peligro.
+- **Cierre configurable en clic/Enter:** `closeOnSelect` acepta un booleano o una función `(item, subItem?) => boolean` para mantener abierta la paleta o decidir si cerrar según el contenido seleccionado.
+- **Demo:** nuevas variantes en `/demo/search-palette` para badges con acciones, descripción/mensajes y reglas de cierre por contenido.
+- Incluye las novedades de `0.3.0`: input con contraseña, calendario de fecha en overlay, agenda transparente/sticky configurable, padding de rejilla, sidebar móvil con modo mini/normal y más.
 
 Detalle completo en [CHANGELOG.md](./CHANGELOG.md).
 
@@ -2406,6 +2403,12 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
     Badges opcionales a mostrar.
 - **`badgePosition`** · `SiremPaletteBadgePosition` · _por defecto `'above-input'`_
     Posición de los badges ('above-title' | 'above-input' | 'below-input').
+- **`description`** · `string` · _por defecto `''`_
+    Descripción opcional mostrada justo debajo del buscador.
+- **`messages`** · `Array<string | SiremPaletteMessage>` · _por defecto `[]`_
+    Mensajes o avisos opcionales bajo el buscador (texto simple o SiremPaletteMessage).
+- **`closeOnSelect`** · `SiremPaletteCloseOnSelect` · _por defecto `true`_
+    Controla si la paleta se cierra al elegir un ítem o sub-ítem (clic o Enter). `true` (defecto) cierra, `false` la mantiene abierta o una función `(item, subItem?) => boolean` decide según el contenido seleccionado.
 
 #### Salidas
 
@@ -2423,6 +2426,14 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
       - `data?` · `unknown` — Datos arbitrarios asociados al ítem.
 - **`subItemSelected`** · `unknown`
     Se emite cuando se elige específicamente un sub-ítem.
+- **`badgeActionPressed`** · `SiremPaletteBadgeActionEvent`
+    Se emite al pulsar una acción asociada a un badge.
+    - **Devuelve:**
+      - `badge` · `SiremPaletteBadge` — Badge que contiene la acción.
+      - `action` · `SiremPaletteBadgeAction` — Acción pulsada.
+      - `actionIndex` · `number` — Índice de la acción dentro del badge.
+      - `badgeIndex` · `number` — Índice del badge dentro de `badges`.
+      - `event` · `MouseEvent` — Evento de clic original.
 - **`keyAction`** · `unknown`
     Se emite cada vez que se presiona o suelta una tecla en el buscador, junto con el query actual.
 
@@ -2447,12 +2458,23 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
         - `icon?` · `string` — Icono opcional.
         - `variant?` · `'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent'` — Variante o estilo del badge.
         - `data?` · `unknown` — Datos adicionales.
+        - `actions?` · `SiremPaletteBadgeAction[]` — Botones de acción al lado del badge (se muestran como máximo 3).
 - **`SiremPaletteBadgePosition`** · _unión_
     Disposición de los badges dentro de la paleta.
     - **Definición:** `'above-title' | 'above-input' | 'below-input'`
     - `above-title`
     - `above-input`
     - `below-input`
+- **`SiremPaletteMessage`** · _interfaz_
+    Mensaje o aviso mostrado debajo del buscador de la paleta.
+    - **Campos:**
+        - `text` · `string` — Texto del mensaje.
+        - `variant?` · `'info' | 'success' | 'warning' | 'danger' | 'neutral'` — Tono visual.
+        - `icon?` · `string` — Icono opcional (clase de Flaticon UIcons).
+        - `data?` · `unknown` — Datos adicionales del mensaje.
+- **`SiremPaletteCloseOnSelect`** · _alias_
+    Regla de cierre al seleccionar: booleano global o función según el contenido.
+    - **Definición:** `boolean | ((item: SiremPaletteItem, subItem?: SiremPaletteSubItem) => boolean)`
 - **`SiremPaletteSubItem`** · _interfaz_
     Sub-ítem o acción secundaria dentro de un resultado de la paleta.
     - **Campos:**
@@ -2467,6 +2489,21 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
     - **Definición:** `'horizontal' | 'vertical'`
     - `horizontal`
     - `vertical`
+- **`SiremPaletteBadgeActionEvent`** · _interfaz_
+    Evento emitido al pulsar una acción de un badge.
+    - **Campos:**
+        - `badge` · `SiremPaletteBadge` — Badge que contiene la acción.
+        - `action` · `SiremPaletteBadgeAction` — Acción pulsada.
+        - `actionIndex` · `number` — Índice de la acción dentro del badge.
+        - `badgeIndex` · `number` — Índice del badge dentro de `badges`.
+        - `event` · `MouseEvent` — Evento de clic original.
+- **`SiremPaletteBadgeAction`** · _interfaz_
+    Acción opcional adjunta a un badge de la paleta (máximo 3 por badge).
+    - **Campos:**
+        - `label` · `string` — Texto accesible/tooltip y visible si la acción no tiene `icon`.
+        - `icon?` · `string` — Icono opcional (clase de Flaticon UIcons, ej. 'fi fi-rr-trash').
+        - `data?` · `unknown` — Datos arbitrarios asociados a la acción.
+        - `disabled?` · `boolean` — Deshabilita el botón de la acción.
 
 ### `SiremSegmented`
 

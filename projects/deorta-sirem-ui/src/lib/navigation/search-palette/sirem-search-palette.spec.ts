@@ -139,4 +139,114 @@ describe('SiremSearchPalette', () => {
     c.setActive(15);
     expect(c.active()).toBe(15);
   });
+
+  it('should render up to three badge actions and emit badgeActionPressed without closing', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    fixture.componentRef.setInput('items', [{ label: 'Paciente' }]);
+    fixture.componentRef.setInput('badges', [
+      {
+        label: 'Sede Central',
+        variant: 'primary',
+        icon: 'fi fi-rr-building',
+        actions: [
+          { label: 'Editar sede', icon: 'fi fi-rr-pencil' },
+          { label: 'Quitar sede', icon: 'fi fi-rr-trash' },
+          { label: 'Ver sede', icon: 'fi fi-rr-eye' },
+          { label: 'Cuarta acción', icon: 'fi fi-rr-cross' },
+        ],
+      },
+      { label: 'Online', variant: 'success' },
+    ]);
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll(
+      '.sirem-palette__badge-action',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(buttons.length).toBe(3);
+    expect(buttons[0].getAttribute('aria-label')).toBe('Editar sede');
+
+    let emitted: unknown = null;
+    c.badgeActionPressed.subscribe((ev) => (emitted = ev));
+    buttons[1].click();
+    fixture.detectChanges();
+
+    expect(emitted).toBeTruthy();
+    expect((emitted as { action: { label: string } }).action.label).toBe('Quitar sede');
+    expect((emitted as { actionIndex: number }).actionIndex).toBe(1);
+    expect((emitted as { badgeIndex: number }).badgeIndex).toBe(0);
+    expect(c.open()).toBe(true);
+  });
+
+  it('should render description and messages below the search bar', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    fixture.componentRef.setInput('items', [{ label: 'Paciente' }]);
+    fixture.componentRef.setInput('description', 'Escribe para filtrar resultados.');
+    fixture.componentRef.setInput('messages', [
+      'Mensaje simple',
+      { text: 'Operación completada', variant: 'success', icon: 'fi fi-rr-check' },
+    ]);
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    const info = fixture.nativeElement.querySelector(
+      '.sirem-palette__search-info',
+    ) as HTMLElement | null;
+    expect(info).toBeTruthy();
+    expect(info?.textContent).toContain('Escribe para filtrar resultados.');
+    expect(info?.textContent).toContain('Mensaje simple');
+    expect(info?.textContent).toContain('Operación completada');
+    expect(info?.querySelectorAll('.sirem-palette__message').length).toBe(2);
+    expect(info?.querySelector('.sirem-palette__message--success')).toBeTruthy();
+  });
+
+  it('should keep the palette open when closeOnSelect is false', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    const items: SiremPaletteItem[] = [{ label: 'Acción rápida' }];
+    fixture.componentRef.setInput('items', items);
+    fixture.componentRef.setInput('closeOnSelect', false);
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    c.choose(items[0]);
+    expect(c.open()).toBe(true);
+
+    c.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(c.open()).toBe(true);
+  });
+
+  it('should decide whether to close on select/Enter from the item content', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    const items: SiremPaletteItem[] = [
+      {
+        label: 'Aplicar filtro',
+        data: { keepOpen: true },
+        subItems: [{ label: 'Filtro pendientes' }],
+      },
+      { label: 'Ir al paciente' },
+    ];
+    fixture.componentRef.setInput('items', items);
+    fixture.componentRef.setInput(
+      'closeOnSelect',
+      (item: SiremPaletteItem) => !(item.data as { keepOpen?: boolean } | undefined)?.keepOpen,
+    );
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    // Enter sobre el primer ítem: se queda abierta.
+    c.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(c.open()).toBe(true);
+
+    // Su sub-ítem también respeta la regla del contenido.
+    c.chooseSubItem(items[0], items[0].subItems![0]);
+    expect(c.open()).toBe(true);
+
+    // Un ítem cuyo contenido no pide quedarse abierto sí cierra.
+    c.choose(items[1]);
+    expect(c.open()).toBe(false);
+  });
 });

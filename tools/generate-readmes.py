@@ -88,25 +88,22 @@ PROSE = {
         ),
         "install": "Instalación",
         "demo_live": "🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/",
-        "release_title": "Novedades 0.3.0",
+        "release_title": "Novedades 0.4.0",
         "release_body": (
-            "- **Input con contraseña:** `type=\"password\"` habilita el botón de ojo para "
-            "mostrar u ocultar el valor (con `aria-pressed` y textos i18n).\n"
-            "- **Fecha con calendario en overlay:** `sirem-date-field` monta el calendario en "
-            "la capa de overlays; se reposiciona al hacer scroll y cierra con Escape, backdrop "
-            "o al elegir un día.\n"
-            "- **Agenda configurable:**\n"
-            "  - `variant=\"plain\"` transparente y cabeceras que adoptan fondo/estilo solo al "
-            "quedar `sticky` (`toolbarBackground*`, `toolbarBlur*`, `toolbarShadow*`, "
-            "`toolbarRadius*`, `toolbarStickyHeight` y sus equivalentes `days*`).\n"
-            "  - `padding` general y `gridPaddingX` / `gridPaddingY` independientes para la "
-            "rejilla interna; la fila de días permanece a ancho completo.\n"
-            "  - Eventos de «Todo el día» alineados a las columnas de días y extendidos por "
-            "días consecutivos, con apilado si se solapan.\n"
-            "  - Riel de días en una sola línea con scroll infinito horizontal, autofocus del "
-            "día pulsado y centrado automático del día seleccionado.\n"
-            "- **Sidebar móvil:** input `mobile`, modo mini/normal, ocultar con X, backdrop, "
-            "Escape o deslizando a la izquierda, foco accesible y estado conservado al reabrir.\n\n"
+            "- **Badges accionables en `sirem-search-palette`:** `badges[].actions` admite "
+            "hasta 3 botones por badge (`label`, `icon?`, `data?`, `disabled?`) al lado del "
+            "texto y emite `badgeActionPressed` sin cerrar la paleta.\n"
+            "- **Descripción y mensajes bajo el buscador:** nuevos inputs `description` y "
+            "`messages` (`string | SiremPaletteMessage`) con variantes `info`, `success`, "
+            "`warning`, `danger` y `neutral`, icono opcional y `role=\"alert\"` para peligro.\n"
+            "- **Cierre configurable en clic/Enter:** `closeOnSelect` acepta un booleano o "
+            "una función `(item, subItem?) => boolean` para mantener abierta la paleta o "
+            "decidir si cerrar según el contenido seleccionado.\n"
+            "- **Demo:** nuevas variantes en `/demo/search-palette` para badges con acciones, "
+            "descripción/mensajes y reglas de cierre por contenido.\n"
+            "- Incluye las novedades de `0.3.0`: input con contraseña, calendario de fecha en "
+            "overlay, agenda transparente/sticky configurable, padding de rejilla, sidebar "
+            "móvil con modo mini/normal y más.\n\n"
             "Detalle completo en [CHANGELOG.md](./CHANGELOG.md)."
         ),
         "consume": "Consumir en otro proyecto",
@@ -285,25 +282,23 @@ providers: [
         ),
         "install": "Install",
         "demo_live": "🌐 **Live demo:** https://deorta-dev.github.io/ng-sirem-ui/",
-        "release_title": "What's new in 0.3.0",
+        "release_title": "What's new in 0.4.0",
         "release_body": (
-            "- **Password input:** `type=\"password\"` enables the eye button to show or hide "
-            "the value (with `aria-pressed` and i18n labels).\n"
-            "- **Date field with overlay calendar:** `sirem-date-field` mounts the calendar in "
-            "the overlay layer; it repositions on scroll and closes with Escape, the backdrop "
-            "or by picking a day.\n"
-            "- **Configurable agenda:**\n"
-            "  - Transparent `variant=\"plain\"` and headers that adopt background/style only "
-            "when actually `sticky` (`toolbarBackground*`, `toolbarBlur*`, `toolbarShadow*`, "
-            "`toolbarRadius*`, `toolbarStickyHeight` and the matching `days*` inputs).\n"
-            "  - General `padding` plus independent `gridPaddingX` / `gridPaddingY` for the "
-            "inner grid; the days row stays full width.\n"
-            "  - \"All day\" events aligned to the day columns and spanning consecutive days, "
-            "stacking when they overlap.\n"
-            "  - Single-line day rail with horizontal infinite scroll, auto-focus on the "
-            "clicked day and automatic centering of the selected day.\n"
-            "- **Mobile sidebar:** `mobile` input, mini/normal modes, hide via X, backdrop, "
-            "Escape or swipe left, accessible focus management and state kept when reopening.\n\n"
+            "- **Actionable badges in `sirem-search-palette`:** `badges[].actions` accepts up "
+            "to 3 buttons per badge (`label`, `icon?`, `data?`, `disabled?`) beside the label "
+            "and emits `badgeActionPressed` without closing the palette.\n"
+            "- **Description and messages below the search bar:** new `description` and "
+            "`messages` (`string | SiremPaletteMessage`) inputs with `info`, `success`, "
+            "`warning`, `danger` and `neutral` variants, optional icon and `role=\"alert\"` "
+            "for danger.\n"
+            "- **Configurable click/Enter close behavior:** `closeOnSelect` accepts a boolean "
+            "or a function `(item, subItem?) => boolean` to keep the palette open or decide "
+            "whether to close based on the selected content.\n"
+            "- **Demo:** new variants in `/demo/search-palette` for badge actions, "
+            "description/messages and content-based close rules.\n"
+            "- Includes the `0.3.0` highlights: password input, overlay date calendar, "
+            "transparent/configurable sticky agenda, grid padding, mobile sidebar mini/normal "
+            "modes and more.\n\n"
             "Full details in [CHANGELOG.md](./CHANGELOG.md)."
         ),
         "consume": "Using it in another project",

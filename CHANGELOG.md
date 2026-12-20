@@ -2,6 +2,24 @@
 
 Todos los cambios relevantes de `@deorta-dev/ng-sirem-ui`.
 
+## [0.4.0] — 2026-12-20
+
+### Español
+
+- **Search palette (`sirem-search-palette`)**
+  - Badges con acciones: `badges[].actions` admite hasta 3 botones por badge (`label`, `icon?`, `data?`, `disabled?`) junto al texto; emite `badgeActionPressed` sin cerrar la paleta.
+  - `description` y `messages` (`string | SiremPaletteMessage`) bajo el buscador, con variantes `info`, `success`, `warning`, `danger` y `neutral`, icono opcional y `role="alert"` para peligro.
+  - `closeOnSelect` (`boolean | (item, subItem?) => boolean`): permite mantener abierta la paleta o decidir si cerrar al hacer clic/Enter según el contenido seleccionado.
+  - Nuevas variantes demo en `/demo/search-palette`.
+
+### English
+
+- **Search palette (`sirem-search-palette`)**
+  - Badge actions: `badges[].actions` accepts up to 3 buttons per badge (`label`, `icon?`, `data?`, `disabled?`) beside the label and emits `badgeActionPressed` without closing the palette.
+  - `description` and `messages` (`string | SiremPaletteMessage`) below the search bar, with `info`, `success`, `warning`, `danger` and `neutral` variants, optional icon and `role="alert"` for danger.
+  - `closeOnSelect` (`boolean | (item, subItem?) => boolean`): keep the palette open or decide whether to close on click/Enter based on the selected content.
+  - New demo variants in `/demo/search-palette`.
+
 ## [0.3.0] — 2026-12-20
 
 Versión con nuevas variantes de input, fecha, agenda y sidebar móvil. Sin cambios
