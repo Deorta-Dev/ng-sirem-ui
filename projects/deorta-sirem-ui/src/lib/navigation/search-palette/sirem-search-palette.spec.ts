@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { SiremSearchPalette, type SiremPaletteItem } from './sirem-search-palette';
+import {
+  SiremSearchPalette,
+  type SiremPaletteActionEvent,
+  type SiremPaletteItem,
+} from './sirem-search-palette';
 
 describe('SiremSearchPalette', () => {
   it('should create closed by default', () => {
@@ -200,6 +204,156 @@ describe('SiremSearchPalette', () => {
     expect(info?.textContent).toContain('Operación completada');
     expect(info?.querySelectorAll('.sirem-palette__message').length).toBe(2);
     expect(info?.querySelector('.sirem-palette__message--success')).toBeTruthy();
+  });
+
+  it('should hide the action button by default and allow enabling/configuring it', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sirem-palette__action')).toBeNull();
+
+    fixture.componentRef.setInput('actionButton', {
+      label: 'Buscar',
+      icon: 'fi fi-rr-search',
+      iconOnly: true,
+      variant: 'ghost',
+      ariaLabel: 'Buscar ahora',
+    });
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector(
+      '.sirem-palette__action',
+    ) as HTMLButtonElement | null;
+    expect(button).toBeTruthy();
+    expect(button?.getAttribute('aria-label')).toBe('Buscar ahora');
+    expect(button?.classList.contains('sirem-palette__action--ghost')).toBe(true);
+    expect(button?.classList.contains('sirem-palette__action--icon-only')).toBe(true);
+    expect(button?.querySelector('.sirem-palette__action-label')).toBeNull();
+    expect(button?.querySelector('i.fi.fi-rr-search')).toBeTruthy();
+
+    fixture.componentRef.setInput('actionButton', null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sirem-palette__action')).toBeNull();
+  });
+
+  it('should emit actionPressed with the current query and filtered items', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    fixture.componentRef.setInput('items', [
+      { label: 'Ana Pérez', group: 'Pacientes' },
+      { label: 'Factura FV-001', group: 'Facturación' },
+    ]);
+    fixture.componentRef.setInput('actionButton', {
+      label: 'Aplicar',
+      icon: 'fi fi-rr-check',
+      variant: 'primary',
+    });
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    c.query.set('factura');
+    fixture.detectChanges();
+
+    let emitted: SiremPaletteActionEvent | null = null;
+    c.actionPressed.subscribe((ev) => (emitted = ev));
+
+    const button = fixture.nativeElement.querySelector(
+      '.sirem-palette__action',
+    ) as HTMLButtonElement;
+    expect(button.textContent).toContain('Aplicar');
+    expect(button.classList.contains('sirem-palette__action--primary')).toBe(true);
+    button.click();
+    fixture.detectChanges();
+
+    expect(emitted).toBeTruthy();
+    expect(emitted!.query).toBe('factura');
+    expect(emitted!.items.map((item) => item.label)).toEqual(['Factura FV-001']);
+    expect(emitted!.button.label).toBe('Aplicar');
+    expect(c.open()).toBe(true);
+  });
+
+  it('should not emit actionPressed when the action button is disabled', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    fixture.componentRef.setInput('items', [{ label: 'Paciente' }]);
+    fixture.componentRef.setInput('actionButton', {
+      label: 'Aplicar',
+      disabled: true,
+    });
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    let emitted: SiremPaletteActionEvent | null = null;
+    c.actionPressed.subscribe((ev) => (emitted = ev));
+    const button = fixture.nativeElement.querySelector(
+      '.sirem-palette__action',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    button.click();
+    c.onActionClick(new MouseEvent('click'));
+    fixture.detectChanges();
+    expect(emitted).toBeNull();
+  });
+
+  it('should let Enter on the action button trigger the button without selecting an item', () => {
+    const fixture = TestBed.createComponent(SiremSearchPalette);
+    fixture.componentRef.setInput('items', [{ label: 'Acción rápida' }]);
+    fixture.componentRef.setInput('actionButton', { label: 'Aplicar' });
+    const c = fixture.componentInstance;
+    c.open.set(true);
+    fixture.detectChanges();
+
+    let selected: unknown = null;
+    c.selected.subscribe((item) => (selected = item));
+    const button = fixture.nativeElement.querySelector(
+      '.sirem-palette__action',
+    ) as HTMLButtonElement;
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    button.dispatchEvent(event);
+
+    expect(selected).toBeNull();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('should fit the palette to the mobile visual viewport when the keyboard opens', () => {
+    const visual = Object.assign(new EventTarget(), {
+      width: 360,
+      height: 420,
+      offsetLeft: 0,
+      offsetTop: 80,
+      scale: 1,
+    });
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: visual,
+    });
+    try {
+      const fixture = TestBed.createComponent(SiremSearchPalette);
+      fixture.componentRef.setInput('items', [{ label: 'Paciente' }]);
+      const c = fixture.componentInstance;
+      c.open.set(true);
+      fixture.detectChanges();
+
+      const palette = fixture.nativeElement.querySelector(
+        '.sirem-palette',
+      ) as HTMLElement;
+      expect(palette.style.width).toBe('360px');
+      expect(palette.style.height).toBe('420px');
+      expect(palette.style.transform).toBe('translate3d(0px, 80px, 0)');
+      expect(palette.classList.contains('sirem-palette--compact')).toBe(true);
+
+      // El teclado crece (menos alto visible) y la página se desplaza más.
+      visual.height = 300;
+      visual.offsetTop = 120;
+      visual.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+      expect(palette.style.height).toBe('300px');
+      expect(palette.style.transform).toBe('translate3d(0px, 120px, 0)');
+    } finally {
+      delete (window as unknown as { visualViewport?: unknown }).visualViewport;
+    }
   });
 
   it('should keep the palette open when closeOnSelect is false', () => {

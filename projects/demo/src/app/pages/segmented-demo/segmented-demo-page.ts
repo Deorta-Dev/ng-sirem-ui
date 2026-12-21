@@ -73,6 +73,23 @@ import { DemoPageLayout } from '../../shared/demo-page-layout/demo-page-layout';
           <sirem-segmented [items]="periodos" [(value)]="periodo" [stretch]="true" ariaLabel="Periodo" />
         </div>
       </app-demo-variant-card>
+
+      <app-demo-variant-card
+        title="Desbordamiento con scroll horizontal"
+        description="Cuando las opciones superan el ancho disponible, el carril no desborda la página: hace scroll horizontal (gesto táctil, trackpad o rueda) y mantiene visible la opción activa. Funciona también con stretch."
+        [htmlCode]="hScroll"
+        [tsCode]="tScroll"
+      >
+        <div class="flex w-full max-w-[320px] flex-col gap-3">
+          <sirem-segmented [items]="meses" [(value)]="mes" ariaLabel="Mes" />
+          <sirem-segmented
+            [items]="meses"
+            [(value)]="mesStretch"
+            [stretch]="true"
+            ariaLabel="Mes ancho completo"
+          />
+        </div>
+      </app-demo-variant-card>
     </app-demo-page-layout>
   `,
 })
@@ -84,6 +101,8 @@ export class SegmentedDemoPage {
   readonly periodoSm = signal<string | null>('semana');
   readonly periodoMd = signal<string | null>('mes');
   readonly periodoLg = signal<string | null>('año');
+  readonly mes = signal<string | null>('enero');
+  readonly mesStretch = signal<string | null>('julio');
 
   readonly divisas: SiremSegmentedItem[] = [
     { value: 'bnb', label: '0.34 BNB' },
@@ -102,6 +121,21 @@ export class SegmentedDemoPage {
     { value: 'semana', label: 'Semana' },
     { value: 'mes', label: 'Mes' },
     { value: 'año', label: 'Año' },
+  ];
+
+  readonly meses: SiremSegmentedItem[] = [
+    { value: 'enero', label: 'Enero' },
+    { value: 'febrero', label: 'Febrero' },
+    { value: 'marzo', label: 'Marzo' },
+    { value: 'abril', label: 'Abril' },
+    { value: 'mayo', label: 'Mayo' },
+    { value: 'junio', label: 'Junio' },
+    { value: 'julio', label: 'Julio' },
+    { value: 'agosto', label: 'Agosto' },
+    { value: 'septiembre', label: 'Septiembre' },
+    { value: 'octubre', label: 'Octubre' },
+    { value: 'noviembre', label: 'Noviembre' },
+    { value: 'diciembre', label: 'Diciembre' },
   ];
 
   readonly t0 = `import { signal } from '@angular/core';
@@ -149,4 +183,16 @@ readonly periodoLg = signal<string | null>('año');`;
   readonly h4 = `<sirem-segmented size="sm" [items]="periodos" [(value)]="periodoSm" ariaLabel="Periodo sm" />
 <sirem-segmented [items]="periodos" [(value)]="periodoMd" ariaLabel="Periodo md" />
 <sirem-segmented size="lg" [items]="periodos" [(value)]="periodoLg" ariaLabel="Periodo lg" />`;
+
+  readonly hScroll = `<div style="width: min(320px, 100%)">
+  <sirem-segmented [items]="meses" [(value)]="mes" ariaLabel="Mes" />
+</div>`;
+
+  readonly tScroll = `readonly mes = signal<string | null>('enero');
+readonly meses: SiremSegmentedItem[] = [
+  { value: 'enero', label: 'Enero' },
+  { value: 'febrero', label: 'Febrero' },
+  // …hasta diciembre
+];
+// Si no cabe, el carril hace scroll horizontal y mantiene visible la opción activa.`;
 }

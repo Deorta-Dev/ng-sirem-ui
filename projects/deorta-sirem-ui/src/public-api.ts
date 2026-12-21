@@ -36,6 +36,7 @@ export * from './lib/data-display/avatar/sirem-avatar';
 export * from './lib/data-display/badge/sirem-badge';
 export * from './lib/data-display/stat-card/sirem-stat-card';
 export * from './lib/data-display/timeline/sirem-timeline';
+export * from './lib/data-display/countdown/sirem-countdown';
 export * from './lib/data-display/empty-state/sirem-empty-state';
 export * from './lib/data-display/chart/sirem-chart';
 export * from './lib/data-display/list/sirem-list';
@@ -43,9 +44,15 @@ export * from './lib/data-display/card-list/sirem-card-list';
 export * from './lib/data-display/sparkline/sirem-sparkline';
 export * from './lib/data-display/date-chip/sirem-date-chip';
 
+// Feedback de carga (esqueletos e indicadores)
+export * from './lib/feedback/skeleton/sirem-skeleton';
+export * from './lib/feedback/spinner/sirem-spinner';
+
 // Campos de formulario (doble vía con [(value)] / [(checked)])
 export * from './lib/form/field-box';
 export * from './lib/form/input/sirem-input';
+export * from './lib/form/phone/sirem-phone';
+export * from './lib/form/phone/sirem-phone-countries';
 export * from './lib/form/textarea/sirem-textarea';
 export * from './lib/form/select/sirem-select';
 export * from './lib/form/datepicker/sirem-datepicker';

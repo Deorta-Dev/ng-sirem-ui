@@ -20,7 +20,11 @@ const STYLE_ID = 'sirem-overlay-styles';
 const CSS = `
 .sirem-overlay-layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: top left;
   /* La capa no intercepta clics; solo los paneles con contenido lo hacen. */
   pointer-events: none;
   overflow: visible;
@@ -34,6 +38,7 @@ const CSS = `
   /* Si el panel es más alto que el hueco disponible, scrollea él mismo. */
   overflow: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   /* La directiva recalcula el alto maximo con la medicion real; este es
      el respaldo inicial, para que un panel alto nunca desborde la pantalla. */
   max-width: 100vw;
@@ -134,4 +139,21 @@ export function siremOverlayLayer(): HTMLElement {
 /** Fija el `z-index` de la capa (lo usa `sirem-overlay-viewport`). */
 export function setSiremOverlayZIndex(value: number): void {
   siremOverlayLayer().style.zIndex = String(value);
+}
+
+/**
+ * Ajusta la capa de overlays al viewport visible: en móvil con teclado, la
+ * capa se traslada y se acota al área por encima del teclado para que los
+ * paneles se posicionen y hagan scroll dentro de lo realmente visible.
+ */
+export function syncSiremOverlayLayerViewport(metrics: {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}): void {
+  if (!layer) return;
+  layer.style.width = `${metrics.width}px`;
+  layer.style.height = `${metrics.height}px`;
+  layer.style.transform = `translate3d(${metrics.left}px, ${metrics.top}px, 0)`;
 }

@@ -8,13 +8,16 @@ Librería de componentes **Angular 21 standalone** con **Tailwind CSS v4**, icon
 
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
 
-## Novedades 0.4.0
+## Novedades 0.5.0
 
-- **Badges accionables en `sirem-search-palette`:** `badges[].actions` admite hasta 3 botones por badge (`label`, `icon?`, `data?`, `disabled?`) al lado del texto y emite `badgeActionPressed` sin cerrar la paleta.
-- **Descripción y mensajes bajo el buscador:** nuevos inputs `description` y `messages` (`string | SiremPaletteMessage`) con variantes `info`, `success`, `warning`, `danger` y `neutral`, icono opcional y `role="alert"` para peligro.
-- **Cierre configurable en clic/Enter:** `closeOnSelect` acepta un booleano o una función `(item, subItem?) => boolean` para mantener abierta la paleta o decidir si cerrar según el contenido seleccionado.
-- **Demo:** nuevas variantes en `/demo/search-palette` para badges con acciones, descripción/mensajes y reglas de cierre por contenido.
-- Incluye las novedades de `0.3.0`: input con contraseña, calendario de fecha en overlay, agenda transparente/sticky configurable, padding de rejilla, sidebar móvil con modo mini/normal y más.
+- **Phone field (`sirem-phone-field`):** campo de teléfono internacional con 245 países e indicativos, búsqueda por nombre/ISO/indicativo, i18n y valor E.164.
+- **Search palette (`sirem-search-palette`):** botón de acción multipropósito opcional y deshabilitable (`actionButton` / `actionPressed`) y adaptación al viewport móvil con teclado.
+- **Overlays y teclado móvil:** `sirem-overlay-*` y los paneles de inputs/menús siguen `visualViewport`, se reubican y hacen scroll dentro del área visible.
+- **Segmented (`sirem-segmented`):** scroll horizontal cuando las opciones no caben, con rueda/trackpad/gesto táctil y `stretch` adaptativo.
+- **Countdown (`sirem-countdown`):** cuenta regresiva por duración o fecha objetivo con indicador lineal, circular o solo dígitos y estado crítico.
+- **Skeleton y Spinner:** `sirem-skeleton` (`text`, `title`, `rect`, `circle`, `card`; shimmer/pulse) y `sirem-spinner` (`ring`, `dots`, `bars`, `pulse`).
+- **Timeline (`sirem-timeline`):** nuevas variantes `alternating`, `horizontal`, `compact` y `cards`, con iconos y badges.
+- Incluye las novedades de `0.4.0`: badges accionables, mensajes y cierre configurable en la paleta.
 
 Detalle completo en [CHANGELOG.md](./CHANGELOG.md).
 
@@ -135,6 +138,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremCollapsible`](#siremcollapsible)
     - [`SiremCollapsibleGroup`](#siremcollapsiblegroup)
     - [`SiremConfirmDialog`](#siremconfirmdialog)
+    - [`SiremCountdown`](#siremcountdown)
     - [`SiremDataTable`](#siremdatatable)
     - [`SiremDate`](#siremdate)
     - [`SiremDateChip`](#siremdatechip)
@@ -155,6 +159,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremNavbar`](#siremnavbar)
     - [`SiremOverlayViewport`](#siremoverlayviewport)
     - [`SiremPageHeader`](#sirempageheader)
+    - [`SiremPhone`](#siremphone)
     - [`SiremPopupCard`](#sirempopupcard)
     - [`SiremRadioGroup`](#siremradiogroup)
     - [`SiremRichText`](#siremrichtext)
@@ -164,7 +169,9 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremSelect`](#siremselect)
     - [`SiremSheet`](#siremsheet)
     - [`SiremSidebar`](#siremsidebar)
+    - [`SiremSkeleton`](#siremskeleton)
     - [`SiremSparkline`](#siremsparkline)
+    - [`SiremSpinner`](#siremspinner)
     - [`SiremStatCard`](#siremstatcard)
     - [`SiremStreamlineIcon`](#siremstreamlineicon)
     - [`SiremSwitch`](#siremswitch)
@@ -1339,6 +1346,66 @@ Diálogo de confirmación sí/no (equivale a `BoolModalFormDynamicComponent`): e
     Se emite al cancelar o cerrar sin confirmar.
     - **Devuelve:** No emite datos: el evento no lleva carga útil.
 
+### `SiremCountdown`
+
+Selector: `sirem-countdown` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/countdown)
+
+Contador regresivo con dos modos y varios indicadores de tiempo restante. - **Por duración**: `[duration]="300"` (segundos) inicia la cuenta desde ese tiempo. Es el modo por defecto (300 s = 05:00)…
+
+#### Entradas
+
+- **`duration`** · `number` · _por defecto `300`_
+    Duración inicial en segundos para el modo cuenta regresiva normal. Se ignora si `target` es una fecha/hora válida.
+- **`target`** · `Date | string | number | null`
+    Fecha/hora objetivo para la cuenta regresiva por tiempo (`Date`, timestamp en milisegundos o texto parseable por `Date`). Si es válida, tiene prioridad sobre `duration`.
+- **`indicator`** · `SiremCountdownIndicator` · _por defecto `'linear'`_
+    Indicador visual del tiempo restante: sin indicador, barra lineal o anillo circular.
+- **`size`** · `SiremCountdownSize` · _por defecto `'md'`_
+    Tamaño del contador (`sm`, `md` o `lg`).
+- **`tone`** · `SiremCountdownTone` · _por defecto `'default'`_
+    Tono de color del indicador y los dígitos.
+- **`format`** · `SiremCountdownFormat` · _por defecto `'auto'`_
+    Formato de los dígitos: automático (hh:mm:ss si hay horas), mm:ss o hh:mm:ss.
+- **`label`** · `string` · _por defecto `''`_
+    Etiqueta opcional visible (p. ej. «La oferta termina en»).
+- **`criticalThreshold`** · `number` · _por defecto `0.2`_
+    Proporción restante (0–1) a partir de la cual se marca el estado crítico («se está acabando»). `0` desactiva el aviso automático.
+
+#### Salidas
+
+- **`finished`** · `void`
+    Se emite una sola vez cuando la cuenta llega a cero.
+    - **Devuelve:** No emite datos: el evento no lleva carga útil.
+
+#### Tipos y esquemas
+
+- **`SiremCountdownIndicator`** · _unión_
+    Indicador visual de avance del contador.
+    - **Definición:** `'none' | 'linear' | 'circular'`
+    - `none`
+    - `linear`
+    - `circular`
+- **`SiremCountdownSize`** · _unión_
+    Tamaño del contador.
+    - **Definición:** `'sm' | 'md' | 'lg'`
+    - `sm`
+    - `md`
+    - `lg`
+- **`SiremCountdownTone`** · _unión_
+    Tono de color del indicador y los dígitos.
+    - **Definición:** `'default' | 'accent' | 'success' | 'warning' | 'danger'`
+    - `default`
+    - `accent`
+    - `success`
+    - `warning`
+    - `danger`
+- **`SiremCountdownFormat`** · _unión_
+    Formato de los dígitos del tiempo restante.
+    - **Definición:** `'auto' | 'mm:ss' | 'hh:mm:ss'`
+    - `auto`
+    - `mm:ss`
+    - `hh:mm:ss`
+
 ### `SiremDataTable`
 
 Selector: `sirem-data-table` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/data-table)
@@ -2268,6 +2335,39 @@ Cabecera estandarizada de listados (`lo-resource-set-list`): título + subtítul
     - `glass` — Superficie translúcida con desenfoque (efecto cristal).
     - `flat` — Sin fondo, borde ni sombra: se funde con la página.
 
+### `SiremPhone`
+
+Selector: `sirem-phone-field` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/phone-field)
+
+Campo de teléfono internacional con selector de país e indicativo. - Incluye los 245 países y territorios con su indicativo telefónico…
+
+#### Entradas
+
+- **`value`** · `string | null`
+    Teléfono internacional en formato `+<indicativo><número>` (doble vía).
+- **`country`** · `string | null`
+    Código ISO del país seleccionado (doble vía). Si es `null` usa el predeterminado.
+- **`label`** · `string` · _por defecto `''`_
+    Etiqueta visible sobre el control.
+- **`placeholder`** · `string` · _por defecto `''`_
+    Texto de ejemplo del número nacional.
+- **`hint`** · `string` · _por defecto `''`_
+    Nota de ayuda bajo el campo; la sustituye `error` cuando lo hay.
+- **`error`** · `string` · _por defecto `''`_
+    Mensaje de error. Con texto, el campo se marca en rojo y se anuncia.
+- **`required`** · `boolean` · _por defecto `false`_
+    Marca el campo como obligatorio (`aria-required` e indicador visual).
+- **`disabled`** · `boolean` · _por defecto `false`_
+    Deshabilita el control: no se puede enfocar ni editar.
+- **`readonly`** · `boolean` · _por defecto `false`_
+    Solo lectura: se puede enfocar y copiar, pero no editar ni cambiar de país.
+- **`defaultDialCode`** · `string | number` · _por defecto `'57'`_
+    Indicativo predeterminado (acepta `57`, `'+57'` o `57`). Se usa mientras `country` no tenga un país seleccionado explícitamente.
+- **`defaultCountry`** · `string | null`
+    País predeterminado (ISO 3166-1 alpha-2, p. ej. `CA`) para desempatar países que comparten indicativo. Tiene prioridad sobre `defaultDialCode`.
+- **`searchPlaceholder`** · `string`
+    Placeholder del buscador de países. Si se omite, usa i18n `form.phoneSearchCountry`.
+
 ### `SiremPopupCard`
 
 Selector: `sirem-popup-card` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/popup-card)
@@ -2409,6 +2509,8 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
     Mensajes o avisos opcionales bajo el buscador (texto simple o SiremPaletteMessage).
 - **`closeOnSelect`** · `SiremPaletteCloseOnSelect` · _por defecto `true`_
     Controla si la paleta se cierra al elegir un ítem o sub-ítem (clic o Enter). `true` (defecto) cierra, `false` la mantiene abierta o una función `(item, subItem?) => boolean` decide según el contenido seleccionado.
+- **`actionButton`** · `SiremPaletteActionButton | null`
+    Botón de acción opcional junto al buscador. Si se omite o es `null` no se muestra. Configura `label`, `icon`, `variant`, `disabled`, etc.
 
 #### Salidas
 
@@ -2433,6 +2535,13 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
       - `action` · `SiremPaletteBadgeAction` — Acción pulsada.
       - `actionIndex` · `number` — Índice de la acción dentro del badge.
       - `badgeIndex` · `number` — Índice del badge dentro de `badges`.
+      - `event` · `MouseEvent` — Evento de clic original.
+- **`actionPressed`** · `SiremPaletteActionEvent`
+    Se emite al pulsar el botón de acción del buscador.
+    - **Devuelve:**
+      - `button` · `SiremPaletteActionButton` — Configuración del botón pulsado.
+      - `query` · `string` — Texto actual del buscador.
+      - `items` · `SiremPaletteItem[]` — Resultados filtrados visibles en el momento de la pulsación.
       - `event` · `MouseEvent` — Evento de clic original.
 - **`keyAction`** · `unknown`
     Se emite cada vez que se presiona o suelta una tecla en el buscador, junto con el query actual.
@@ -2475,6 +2584,16 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
 - **`SiremPaletteCloseOnSelect`** · _alias_
     Regla de cierre al seleccionar: booleano global o función según el contenido.
     - **Definición:** `boolean | ((item: SiremPaletteItem, subItem?: SiremPaletteSubItem) => boolean)`
+- **`SiremPaletteActionButton`** · _interfaz_
+    Configuración del botón multipropósito junto al buscador de la paleta. Permite mostrarlo u ocultarlo (omitir `actionButton` o pasar `null`), cambiar su texto, icono, variante y estado deshabilitado. Al pulsarlo se emite `actionPressed` con el query actual y los resultados filtrados para que el consumidor decida si aplica filtros, busca, ejecuta una acción u otra.
+    - **Campos:**
+        - `label` · `string` — Texto visible del botón (y accesible si no se define `ariaLabel`).
+        - `icon?` · `string` — Icono opcional (clase de Flaticon UIcons, ej. 'fi fi-rr-search').
+        - `ariaLabel?` · `string` — Texto accesible/tooltip; si se omite usa `label`.
+        - `iconOnly?` · `boolean` — Muestra solo el icono (si hay icono); el texto sigue disponible vía `label`/`ariaLabel`.
+        - `variant?` · `SiremPaletteActionVariant` — Variante visual del botón ('secondary' por defecto).
+        - `disabled?` · `boolean` — Deshabilita el botón: no recibe clics ni emite `actionPressed`.
+        - `data?` · `unknown` — Datos adicionales asociados al botón.
 - **`SiremPaletteSubItem`** · _interfaz_
     Sub-ítem o acción secundaria dentro de un resultado de la paleta.
     - **Campos:**
@@ -2504,6 +2623,19 @@ Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con 
         - `icon?` · `string` — Icono opcional (clase de Flaticon UIcons, ej. 'fi fi-rr-trash').
         - `data?` · `unknown` — Datos arbitrarios asociados a la acción.
         - `disabled?` · `boolean` — Deshabilita el botón de la acción.
+- **`SiremPaletteActionEvent`** · _interfaz_
+    Evento emitido al pulsar el botón de acción de la paleta.
+    - **Campos:**
+        - `button` · `SiremPaletteActionButton` — Configuración del botón pulsado.
+        - `query` · `string` — Texto actual del buscador.
+        - `items` · `SiremPaletteItem[]` — Resultados filtrados visibles en el momento de la pulsación.
+        - `event` · `MouseEvent` — Evento de clic original.
+- **`SiremPaletteActionVariant`** · _unión_
+    Variante visual del botón de acción de la paleta.
+    - **Definición:** `'primary' | 'secondary' | 'ghost'`
+    - `primary`
+    - `secondary`
+    - `ghost`
 
 ### `SiremSegmented`
 
@@ -2757,6 +2889,50 @@ Menú lateral jerárquico, colapsable y responsivo…
     - `inline-start`
     - `inline-end`
 
+### `SiremSkeleton`
+
+Selector: `sirem-skeleton` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/skeleton)
+
+Esqueleto de carga (`sirem-skeleton`) para sustituir contenido mientras llega de forma asíncrona. - `text`: varias líneas de texto (`lines`, por defecto 3; la última más corta)…
+
+#### Entradas
+
+- **`variant`** · `SiremSkeletonVariant` · _por defecto `'text'`_
+    Forma del esqueleto: `text` (defecto), `title`, `rect`, `circle` o `card`.
+- **`width`** · `string | null`
+    Ancho CSS opcional (p. ej. `'100%'`, `'12rem'`, `'3rem'`).
+- **`height`** · `string | null`
+    Alto CSS opcional para `rect`, `circle` y `card`.
+- **`lines`** · `number` · _por defecto `3`_
+    Número de líneas para `text` y `card`.
+- **`radius`** · `string | null`
+    Radio CSS opcional; por defecto lo define cada variante.
+- **`avatar`** · `boolean` · _por defecto `true`_
+    Muestra el avatar circular en la variante `card`.
+- **`animation`** · `SiremSkeletonAnimation` · _por defecto `'shimmer'`_
+    Animación: `shimmer` (defecto), `pulse` u `none`.
+- **`label`** · `string` · _por defecto `''`_
+    Etiqueta accesible; si se omite usa i18n `common.loading`.
+- **`decorative`** · `boolean` · _por defecto `false`_
+    Oculta la semántica de estado (para esqueletos decorativos agrupados).
+
+#### Tipos y esquemas
+
+- **`SiremSkeletonVariant`** · _unión_
+    Forma del esqueleto de carga.
+    - **Definición:** `'text' | 'title' | 'rect' | 'circle' | 'card'`
+    - `text`
+    - `title`
+    - `rect`
+    - `circle`
+    - `card`
+- **`SiremSkeletonAnimation`** · _unión_
+    Animación del esqueleto.
+    - **Definición:** `'shimmer' | 'pulse' | 'none'`
+    - `shimmer`
+    - `pulse`
+    - `none`
+
 ### `SiremSparkline`
 
 Selector: `sirem-sparkline` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/sparkline)
@@ -2800,6 +2976,47 @@ Minigráfico sin ejes (sparkline) para KPIs dentro de una tarjeta. - `variant="b
     - `accent` — Acento de marca (lima).
     - `sage` — Verde salvia, para tendencias tranquilas.
     - `danger` — Rojo, para caídas o alertas.
+
+### `SiremSpinner`
+
+Selector: `sirem-spinner` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/spinner)
+
+Indicador de carga (`sirem-spinner`) con variantes visuales y etiqueta opcional. - `variant`: `ring` (anillo giratorio, por defecto), `dots` (puntos que rebotan), `bars` (barras que laten) o `pulse` (punto pulsante)…
+
+#### Entradas
+
+- **`variant`** · `SiremSpinnerVariant` · _por defecto `'ring'`_
+    Variante visual: `ring` (defecto), `dots`, `bars` o `pulse`.
+- **`size`** · `SiremSpinnerSize` · _por defecto `'md'`_
+    Tamaño: `sm`, `md` (defecto) o `lg`.
+- **`tone`** · `SiremSpinnerTone` · _por defecto `'default'`_
+    Tono de color del indicador.
+- **`label`** · `string` · _por defecto `''`_
+    Texto visible junto al indicador; si se omite solo se anuncia «Cargando…».
+
+#### Tipos y esquemas
+
+- **`SiremSpinnerVariant`** · _unión_
+    Tipo de indicador de carga.
+    - **Definición:** `'ring' | 'dots' | 'bars' | 'pulse'`
+    - `ring`
+    - `dots`
+    - `bars`
+    - `pulse`
+- **`SiremSpinnerSize`** · _unión_
+    Tamaño del indicador de carga.
+    - **Definición:** `'sm' | 'md' | 'lg'`
+    - `sm`
+    - `md`
+    - `lg`
+- **`SiremSpinnerTone`** · _unión_
+    Tono de color del indicador de carga.
+    - **Definición:** `'default' | 'accent' | 'success' | 'warning' | 'danger'`
+    - `default`
+    - `accent`
+    - `success`
+    - `warning`
+    - `danger`
 
 ### `SiremStatCard`
 
@@ -2906,22 +3123,37 @@ Selector: `sirem-textarea-field` · [Demo](https://deorta-dev.github.io/ng-sirem
 
 Selector: `sirem-timeline` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/timeline)
 
-Línea de tiempo vertical (histórico del paciente, trazabilidad de documentos, eventos de un dispositivo GPS…).
+Línea de tiempo (`sirem-timeline`) para históricos, trazabilidad y pasos. Variantes: - `vertical` (defecto): línea vertical a la izquierda con puntos por tono…
 
 #### Entradas
 
 - **`items`** · `SiremTimelineItem[]` · _por defecto `[]`_
-    Hitos a mostrar (título, descripción, hora y tono).
+    Hitos a mostrar (título, descripción, hora, tono, icono y badge).
+- **`variant`** · `SiremTimelineVariant` · _por defecto `'vertical'`_
+    Variante visual: `vertical` (defecto), `alternating`, `horizontal`, `compact` o `cards`.
+- **`ariaLabel`** · `string | null`
+    Nombre accesible opcional de la lista de hitos.
 
 #### Tipos y esquemas
 
 - **`SiremTimelineItem`** · _interfaz_
     Un hito de la línea de tiempo.
     - **Campos:**
-        - `title` · `string`
-        - `description?` · `string`
-        - `time?` · `string`
-        - `tone?` · `SiremBadgeTone`
+        - `title` · `string` — Título del hito.
+        - `description?` · `string` — Descripción opcional bajo el título.
+        - `time?` · `string` — Fecha u hora del hito (texto libre).
+        - `tone?` · `SiremBadgeTone` — Semántica de color del punto y del badge.
+        - `icon?` · `string` — Icono opcional dentro del punto (clase Flaticon UIcons, ej. `fi fi-rr-check`).
+        - `badge?` · `string` — Texto de badge/estado opcional a la derecha del título.
+        - `badgeTone?` · `SiremBadgeTone` — Semántica de color del badge; si se omite hereda `tone`.
+- **`SiremTimelineVariant`** · _unión_
+    Variante visual y disposición de la línea de tiempo.
+    - **Definición:** `'vertical' | 'alternating' | 'horizontal' | 'compact' | 'cards'`
+    - `vertical`
+    - `alternating`
+    - `horizontal`
+    - `compact`
+    - `cards`
 - **`SiremBadgeTone`** · _unión_
     Semántica de color del badge.
     - **Definición:** `'neutral' | 'info' | 'accent' | 'success' | 'warning' | 'danger'`

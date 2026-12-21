@@ -6,7 +6,7 @@ Componentes **Angular 21 standalone** para SIREM: design system con
 **Tailwind CSS v4**, tokens de diseño (claro/oscuro), iconos Flaticon UIcons,
 duotone y registro de Streamline Ultimate Duotone.
 
-- **65+ componentes, directivas y pipes** listos para usar.
+- **70+ componentes, directivas y pipes** listos para usar.
 - Tema por tokens: modo claro y oscuro sin duplicar estilos.
 - Animaciones con `prefers-reduced-motion` respetado.
 - Estilos encapsulados: la app consumidora solo aporta Tailwind y los tokens.
@@ -14,6 +14,18 @@ duotone y registro de Streamline Ultimate Duotone.
 🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/
 
 Documentación completa y código: https://github.com/Deorta-Dev/ng-sirem-ui
+
+## Novedades 0.5.0
+
+- **Phone field (`sirem-phone-field`):** campo de teléfono internacional con 245 países e indicativos, búsqueda por nombre/ISO/indicativo, i18n y valor E.164.
+- **Search palette (`sirem-search-palette`):** botón de acción multipropósito opcional y deshabilitable (`actionButton` / `actionPressed`) y adaptación al viewport móvil con teclado.
+- **Overlays y teclado móvil:** `sirem-overlay-*` y los paneles de inputs/menús siguen `visualViewport`, se reubican y hacen scroll dentro del área visible.
+- **Segmented (`sirem-segmented`):** scroll horizontal cuando las opciones no caben, con rueda/trackpad/gesto táctil y `stretch` adaptativo.
+- **Countdown (`sirem-countdown`):** cuenta regresiva por duración o fecha objetivo con indicador lineal, circular o solo dígitos y estado crítico.
+- **Skeleton y Spinner:** `sirem-skeleton` (`text`, `title`, `rect`, `circle`, `card`; shimmer/pulse) y `sirem-spinner` (`ring`, `dots`, `bars`, `pulse`).
+- **Timeline (`sirem-timeline`):** nuevas variantes `alternating`, `horizontal`, `compact` y `cards`, con iconos y badges.
+
+Detalle completo en el [CHANGELOG](https://github.com/Deorta-Dev/ng-sirem-ui/blob/main/CHANGELOG.md).
 
 ## Novedades 0.4.0
 
@@ -182,6 +194,7 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremCollapsible`](https://deorta-dev.github.io/ng-sirem-ui/demo/collapsible) | `sirem-collapsible` | Sección plegable con cabecera pulsable y contenido proyectado… |
 | [`SiremCollapsibleGroup`](https://deorta-dev.github.io/ng-sirem-ui/demo/collapsible) | `sirem-collapsible-group` | Agrupador de secciones `sirem-collapsible`… |
 | [`SiremConfirmDialog`](https://deorta-dev.github.io/ng-sirem-ui/demo/confirm-dialog) | `sirem-confirm-dialog` | Diálogo de confirmación sí/no (equivale a `BoolModalFormDynamicComponent`): eliminar paciente, anular factura, confirmar envío masivo…… |
+| [`SiremCountdown`](https://deorta-dev.github.io/ng-sirem-ui/demo/countdown) | `sirem-countdown` | Contador regresivo con dos modos y varios indicadores de tiempo restante… |
 | [`SiremDataTable`](https://deorta-dev.github.io/ng-sirem-ui/demo/data-table) | `sirem-data-table` | Tabla estandarizada de listados (pacientes, terceros, facturas, productos, amortizaciones…). Ordenable, con selección opcional, scroll horizontal en móvil y celdas tipadas… |
 | [`SiremDate`](https://deorta-dev.github.io/ng-sirem-ui/demo/date) | `sirem-date-field` | Campo de fecha con calendario emergente en overlay (valor ISO `yyyy-MM-dd`)… |
 | [`SiremDateChip`](https://deorta-dev.github.io/ng-sirem-ui/demo/date-chip) | `sirem-date-chip` | Chip de fecha grande (referencia Bento): inicial del día de la semana arriba y el número destacado debajo. Se usa en fila, como selector rápido de días… |
@@ -202,6 +215,7 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremNavbar`](https://deorta-dev.github.io/ng-sirem-ui/demo/navbar) | `sirem-navbar` | Barra de navegación con cuatro disposiciones… |
 | [`SiremOverlayViewport`](https://deorta-dev.github.io/ng-sirem-ui/demo/overlay) | `sirem-overlay-viewport` | Configurador opcional de la capa de overlays. **No hace falta montarlo**: `[siremOverlay]` crea la capa por sí sola la primera vez que se usa, con estilos y `z-index` por defecto… |
 | [`SiremPageHeader`](https://deorta-dev.github.io/ng-sirem-ui/demo/page-header) | `sirem-page-header` | Cabecera estandarizada de listados (`lo-resource-set-list`): título + subtítulo descriptivo + acciones proyectadas |
+| [`SiremPhone`](https://deorta-dev.github.io/ng-sirem-ui/demo/phone-field) | `sirem-phone-field` | Campo de teléfono internacional con selector de país e indicativo… |
 | [`SiremPopupCard`](https://deorta-dev.github.io/ng-sirem-ui/demo/popup-card) | `sirem-popup-card` | Tarjeta flotante ligera para ventanas emergentes de mapa (telemetría GPS: velocidad, batería, última posición…)… |
 | [`SiremRadioGroup`](https://deorta-dev.github.io/ng-sirem-ui/demo/radio-group) | `sirem-radio-group-field` | Grupo de opciones excluyentes (tipo de persona, régimen…) |
 | [`SiremRichText`](https://deorta-dev.github.io/ng-sirem-ui/demo/rich-text) | `sirem-rich-text` | Editor de texto enriquecido liviano (contenteditable + barra de formato). Devuelve HTML en doble vía; sin dependencias externas… |
@@ -211,12 +225,14 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremSelect`](https://deorta-dev.github.io/ng-sirem-ui/demo/select) | `sirem-select-field` | Selector desplegable (especialidad, estado civil, tipo de documento…) sobre un `<select>` nativo… |
 | [`SiremSheet`](https://deorta-dev.github.io/ng-sirem-ui/demo/sheet) | `sirem-sheet` | Hoja inferior (bottom sheet) redimensionable con presets y pantalla completa |
 | [`SiremSidebar`](https://deorta-dev.github.io/ng-sirem-ui/demo/sidebar) | `sirem-sidebar` | Menú lateral jerárquico, colapsable y responsivo… |
+| [`SiremSkeleton`](https://deorta-dev.github.io/ng-sirem-ui/demo/skeleton) | `sirem-skeleton` | Esqueleto de carga (`sirem-skeleton`) para sustituir contenido mientras llega de forma asíncrona… |
 | [`SiremSparkline`](https://deorta-dev.github.io/ng-sirem-ui/demo/sparkline) | `sirem-sparkline` | Minigráfico sin ejes (sparkline) para KPIs dentro de una tarjeta… |
+| [`SiremSpinner`](https://deorta-dev.github.io/ng-sirem-ui/demo/spinner) | `sirem-spinner` | Indicador de carga (`sirem-spinner`) con variantes visuales y etiqueta opcional… |
 | [`SiremStatCard`](https://deorta-dev.github.io/ng-sirem-ui/demo/stat-card) | `sirem-stat-card` | Tarjeta KPI (total pacientes, facturado del mes, cartera vencida…)… |
 | [`SiremStreamlineIcon`](https://deorta-dev.github.io/ng-sirem-ui/demo/streamline-icon) | `sirem-streamline-icon` | Icono Streamline (SVG inline registrado por nombre). Diseñado para Streamline Ultimate Duotone: respeta las dos capas del SVG (relleno `opacity="0.2"` + forma sólida) y hereda… |
 | [`SiremSwitch`](https://deorta-dev.github.io/ng-sirem-ui/demo/switch) | `sirem-switch-field` | Interruptor booleano (sincronización Xubio, estado activo…) |
 | [`SiremTextarea`](https://deorta-dev.github.io/ng-sirem-ui/demo/textarea) | `sirem-textarea-field` | Área de texto multilínea (observaciones, notas clínicas…) |
-| [`SiremTimeline`](https://deorta-dev.github.io/ng-sirem-ui/demo/timeline) | `sirem-timeline` | Línea de tiempo vertical (histórico del paciente, trazabilidad de documentos, eventos de un dispositivo GPS…) |
+| [`SiremTimeline`](https://deorta-dev.github.io/ng-sirem-ui/demo/timeline) | `sirem-timeline` | Línea de tiempo (`sirem-timeline`) para históricos, trazabilidad y pasos. Variantes… |
 | [`SiremTopbar`](https://deorta-dev.github.io/ng-sirem-ui/demo/topbar) | `sirem-topbar` | Barra superior: hamburguesa (móvil), workspace a la izquierda, buscador global (Ctrl+K), acciones especiales y pantalla completa. El menú de usuario se proyecta en `slot="user"` |
 | [`SiremUserMenu`](https://deorta-dev.github.io/ng-sirem-ui/demo/user-menu) | `sirem-user-menu` | Menú desplegable del perfil (datos del usuario + acciones). Las acciones pueden declararse con `groups` (agrupadas y con iconos) o proyectarse libremente; cualquier clic dentro… |
 

@@ -54,6 +54,9 @@ interface SiremSegmentedThumb {
  * - `tone="accent"` pinta la ficha con el acento lima.
  * - `size` (`sm` / `md` / `lg`) ajusta alto y tipografía.
  * - `stretch` reparte las opciones a lo ancho del contenedor.
+ * - Si las opciones superan el ancho disponible, el carril hace scroll
+ *   horizontal (gesto táctil, trackpad o rueda) sin desbordar la página y
+ *   mantiene visible la opción activa.
  * - Doble vía con `[(value)]`; la primera opción queda activa si `value` es
  *   `null` o no está entre las opciones (el grupo nunca queda sin estado).
  *
@@ -71,6 +74,9 @@ interface SiremSegmentedThumb {
   selector: 'sirem-segmented',
   standalone: true,
   styleUrl: './sirem-segmented.scss',
+  host: {
+    '[class.sirem-segmented--stretch]': 'stretch()',
+  },
   template: `
     <div
       #group
@@ -81,6 +87,7 @@ interface SiremSegmentedThumb {
       [class.sirem-seg--stretch]="stretch()"
       role="group"
       [attr.aria-label]="resolvedLabel()"
+      (wheel)="onWheel($event)"
     >
       @if (thumb(); as box) {
         <span
@@ -194,6 +201,31 @@ export class SiremSegmented implements AfterViewInit {
     this.schedule();
   }
 
+  /**
+   * Convierte la rueda vertical en desplazamiento horizontal cuando el carril
+   * tiene desbordamiento. En los extremos deja pasar el scroll de la página.
+   */
+  onWheel(event: WheelEvent): void {
+    const group = this.group()?.nativeElement;
+    if (!group) return;
+    const maxScroll = group.scrollWidth - group.clientWidth;
+    if (maxScroll <= 1) return;
+
+    const delta =
+      Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    if (!delta) return;
+
+    const unit =
+      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? group.clientWidth : 1;
+    const step = delta * unit;
+    const current = group.scrollLeft;
+    const canMove = step > 0 ? current < maxScroll - 1 : current > 1;
+    if (!canMove) return;
+
+    event.preventDefault();
+    group.scrollLeft = Math.min(maxScroll, Math.max(0, current + step));
+  }
+
   private schedule(): void {
     if (typeof requestAnimationFrame !== 'function') return;
     if (this.frame) cancelAnimationFrame(this.frame);
@@ -216,12 +248,16 @@ export class SiremSegmented implements AfterViewInit {
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
+    // La ficha vive dentro del carril desplazable: su x es la posición en el
+    // contenido (incluye el scroll actual), no la posición visual del viewport.
+    const contentX = rect.left - groupRect.left + group.scrollLeft;
     const next: SiremSegmentedThumb = {
-      x: rect.left - groupRect.left,
+      x: contentX,
       y: rect.top - groupRect.top,
       width: rect.width,
       height: rect.height,
     };
+    this.scrollItemIntoView(group, contentX, rect.width);
     const current = this.box();
     if (
       current &&
@@ -233,5 +269,28 @@ export class SiremSegmented implements AfterViewInit {
       return;
     }
     this.box.set(next);
+  }
+
+  /** Desplaza el carril lo justo para que la opción activa quede visible. */
+  private scrollItemIntoView(group: HTMLElement, contentLeft: number, width: number): void {
+    const viewportWidth = group.clientWidth;
+    if (viewportWidth <= 0 || group.scrollWidth <= viewportWidth + 1 || width <= 0) return;
+
+    const viewLeft = group.scrollLeft;
+    const viewRight = viewLeft + viewportWidth;
+    const itemRight = contentLeft + width;
+    const gutter = 4;
+    let target: number | null = null;
+
+    if (contentLeft < viewLeft + gutter || width > viewportWidth - gutter * 2) {
+      target = contentLeft - gutter;
+    } else if (itemRight > viewRight - gutter) {
+      target = itemRight - viewportWidth + gutter;
+    }
+    if (target === null) return;
+
+    const max = Math.max(0, group.scrollWidth - viewportWidth);
+    const next = Math.min(max, Math.max(0, target));
+    if (Math.abs(next - viewLeft) > 0.5) group.scrollLeft = next;
   }
 }

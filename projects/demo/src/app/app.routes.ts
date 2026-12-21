@@ -20,11 +20,15 @@ import { AvatarDemoPage } from './pages/avatar-demo/avatar-demo-page';
 import { BadgeDemoPage } from './pages/badge-demo/badge-demo-page';
 import { StatCardDemoPage } from './pages/stat-card-demo/stat-card-demo-page';
 import { TimelineDemoPage } from './pages/timeline-demo/timeline-demo-page';
+import { CountdownDemoPage } from './pages/countdown-demo/countdown-demo-page';
+import { SkeletonDemoPage } from './pages/skeleton-demo/skeleton-demo-page';
+import { SpinnerDemoPage } from './pages/spinner-demo/spinner-demo-page';
 import { EmptyStateDemoPage } from './pages/empty-state-demo/empty-state-demo-page';
 import { ListDemoPage } from './pages/list-demo/list-demo-page';
 import { CardListDemoPage } from './pages/card-list-demo/card-list-demo-page';
 import { ChartDemoPage } from './pages/chart-demo/chart-demo-page';
 import { InputDemoPage } from './pages/input-demo/input-demo-page';
+import { PhoneFieldDemoPage } from './pages/phone-field-demo/phone-field-demo-page';
 import { TextareaDemoPage } from './pages/textarea-demo/textarea-demo-page';
 import { SelectDemoPage } from './pages/select-demo/select-demo-page';
 import { DatepickerDemoPage } from './pages/datepicker-demo/datepicker-demo-page';
@@ -126,6 +130,9 @@ export const routes: Routes = [
   { path: 'demo/badge', component: BadgeDemoPage },
   { path: 'demo/stat-card', component: StatCardDemoPage },
   { path: 'demo/timeline', component: TimelineDemoPage },
+  { path: 'demo/countdown', component: CountdownDemoPage },
+  { path: 'demo/skeleton', component: SkeletonDemoPage },
+  { path: 'demo/spinner', component: SpinnerDemoPage },
   { path: 'demo/empty-state', component: EmptyStateDemoPage },
   { path: 'demo/list', component: ListDemoPage },
   { path: 'demo/card-list', component: CardListDemoPage },
@@ -134,6 +141,7 @@ export const routes: Routes = [
   { path: 'demo/date-chip', component: DateChipDemoPage },
   { path: 'demo/segmented', component: SegmentedDemoPage },
   { path: 'demo/input', component: InputDemoPage },
+  { path: 'demo/phone-field', component: PhoneFieldDemoPage },
   { path: 'demo/textarea', component: TextareaDemoPage },
   { path: 'demo/select', component: SelectDemoPage },
   { path: 'demo/datepicker', component: DatepickerDemoPage },

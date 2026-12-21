@@ -2,6 +2,104 @@
 
 Todos los cambios relevantes de `@deorta-dev/ng-sirem-ui`.
 
+## [0.5.0] — 2026-12-21
+
+### Español
+
+- **Phone field (`sirem-phone-field`)**
+  - Nuevo campo de teléfono internacional con los 245 países y territorios y sus indicativos telefónicos.
+  - Selector de país en overlay con búsqueda por nombre (sin distinguir tildes ni mayúsculas), código ISO o indicativo (`+57`, `57`, `colombia`, `CO`…), navegación con teclado y foco automático en el buscador.
+  - `value` en formato internacional `+<indicativo><número>` (E.164); los valores externos con `+` infieren automáticamente el país.
+  - `defaultDialCode` configurable (acepta `57`, `'+57'` o `57`) y `defaultCountry` opcional para desempatar indicativos compartidos (`+1` → `CA`, etc.).
+  - `country` en doble vía (ISO), `readonly`, `disabled`, `required`, `hint` y `error`.
+  - Nombres de países localizados con `Intl.DisplayNames` según el idioma de `SiremI18nService` y sobrescribibles con claves i18n `country.<ISO>` (p. ej. `'country.CO'`).
+  - Nueva demo en `/demo/phone-field` y claves i18n `form.phone*`.
+
+- **Search palette (`sirem-search-palette`)**
+  - Botón de acción opcional junto al buscador mediante `actionButton` (`SiremPaletteActionButton`): `label`, `icon?`, `ariaLabel?`, `iconOnly?`, `variant?`, `disabled?` y `data?`. Se oculta si se omite o es `null`.
+  - Emite `actionPressed` (`SiremPaletteActionEvent`) con `button`, `query`, `items` filtrados y `event`; el consumidor decide si aplica filtros, busca, ejecuta otra acción o cierra la paleta.
+  - Estado `disabled` con estilo y bloqueo de clic; Enter/Espacio sobre el botón no selecciona el ítem activo.
+  - Nueva variante demo en `/demo/search-palette`.
+
+- **Viewport móvil / teclado (`sirem-overlay-*`, `sirem-search-palette`)**
+  - La capa de overlays y `sirem-search-palette` siguen `visualViewport`: se ajustan al ancho, alto y desplazamiento visible cuando aparece el teclado móvil o cambia el zoom.
+  - Los paneles de opciones/menús de inputs y overlays se reposicionan dentro del área visible, voltean al lado con más hueco, limitan su altura y hacen scroll interno; la paleta compacta su marco y desplaza las opciones dentro del espacio disponible.
+
+- **Segmented (`sirem-segmented`)**
+  - El carril ahora hace scroll horizontal cuando las opciones superan el ancho disponible: no desborda la página y mantiene visible la opción activa.
+  - Soporta gesto táctil, trackpad y rueda (convierte la rueda vertical en desplazamiento horizontal; en los extremos deja pasar el scroll de la página).
+  - `stretch` reparte el espacio cuando caben las opciones y conserva el ancho natural con scroll cuando no caben.
+  - Nueva variante demo en `/demo/segmented`.
+
+- **Countdown (`sirem-countdown`)**
+  - Nuevo contador regresivo con dos modos: por duración (`[duration]="300"` segundos) y por fecha/hora objetivo (`[target]="Date | string | number"`).
+  - Indicadores: `linear` (defecto), anillo `circular` SVG o `none` para solo dígitos; tamaños `sm`/`md`/`lg`, tonos, `format` y estado crítico automático (`criticalThreshold`).
+  - API de control: `playing`, `remainingMs`, `progress`, `formatted`, métodos `start()`, `pause()`, `toggle()`, `reset()` y salida `(finished)`.
+  - Nueva demo en `/demo/countdown`.
+- **Skeleton (`sirem-skeleton`)**
+  - Esqueletos de carga con variantes `text`, `title`, `rect`, `circle` y `card`; configurables `lines`, `width`, `height`, `radius`, `avatar`, `animation` (`shimmer`, `pulse`, `none`), `label` y `decorative`.
+  - Semántica accesible de estado con i18n `common.loading`; respeta `prefers-reduced-motion`.
+  - Nueva demo en `/demo/skeleton`.
+- **Spinner (`sirem-spinner`)**
+  - Indicadores de carga con variantes `ring`, `dots`, `bars` y `pulse`, tamaños `sm`/`md`/`lg`, tonos y `label` visible opcional.
+  - `role="status"` accesible con etiqueta de respaldo desde i18n `common.loading`.
+  - Nueva demo en `/demo/spinner`.
+- **Timeline (`sirem-timeline`)**
+  - Nuevas variantes `alternating`, `horizontal`, `compact` y `cards` además de la vertical por defecto.
+  - Cada hito admite `icon` dentro del punto, `badge`/`badgeTone` y `ariaLabel` opcional en la lista.
+  - La variante horizontal hace scroll si no caben los pasos; `alternating` colapsa a vertical en móvil.
+  - Nueva demo en `/demo/timeline`.
+- **Demo y documentación**
+  - Nuevas páginas `/demo/countdown`, `/demo/skeleton` y `/demo/spinner`; catálogo, glosario, READMEs y `CHANGELOG.md` regenerados.
+
+### English
+
+- **Phone field (`sirem-phone-field`)**
+  - New international phone field covering all 245 countries and territories with their calling codes.
+  - Overlay country selector with search by name (accent/case-insensitive), ISO code or dial code (`+57`, `57`, `colombia`, `CO`…), keyboard navigation and automatic focus on the search box.
+  - `value` in full international format `+<dial><number>` (E.164); external values starting with `+` infer the country automatically.
+  - Configurable `defaultDialCode` (`57`, `'+57'` or `57`) and optional `defaultCountry` to disambiguate shared dial codes (`+1` → `CA`, etc.).
+  - Two-way `country` (ISO), plus `readonly`, `disabled`, `required`, `hint` and `error`.
+  - Country names localized with `Intl.DisplayNames` from the active `SiremI18nService` language and overridable through i18n keys `country.<ISO>` (e.g. `'country.CO'`).
+  - New demo at `/demo/phone-field` and `form.phone*` i18n keys.
+
+- **Search palette (`sirem-search-palette`)**
+  - Optional action button next to the search input via `actionButton` (`SiremPaletteActionButton`): `label`, `icon?`, `ariaLabel?`, `iconOnly?`, `variant?`, `disabled?` and `data?`. Hidden when omitted or `null`.
+  - Emits `actionPressed` (`SiremPaletteActionEvent`) with `button`, `query`, filtered `items` and `event`; the consumer decides whether to apply filters, search, run another action or close the palette.
+  - `disabled` state with styling and click blocking; Enter/Space on the button does not select the active item.
+  - New demo variant at `/demo/search-palette`.
+
+- **Mobile viewport / keyboard (`sirem-overlay-*`, `sirem-search-palette`)**
+  - The overlay layer and `sirem-search-palette` follow `visualViewport`: width, height and offset adapt to the visible area when the mobile keyboard opens or zoom changes.
+  - Input option/menu panels and overlays reposition inside the visible area, flip to the side with more room, constrain their height and scroll internally; the palette compacts its frame and scrolls options within the available space.
+
+- **Segmented (`sirem-segmented`)**
+  - The track now scrolls horizontally when options exceed the available width: it no longer overflows the page and keeps the active option visible.
+  - Supports touch gestures, trackpad and mouse wheel (vertical wheel becomes horizontal scrolling; at the edges the page scroll is left untouched).
+  - `stretch` distributes available space when options fit and keeps natural widths with scrolling when they do not.
+  - New demo variant at `/demo/segmented`.
+
+- **Countdown (`sirem-countdown`)**
+  - New countdown component with two modes: by duration (`[duration]="300"` seconds) and by target date/time (`[target]="Date | string | number"`).
+  - Indicators: `linear` (default), `circular` SVG ring or `none`; sizes `sm`/`md`/`lg`, tones, `format` and automatic critical state (`criticalThreshold`).
+  - Playback API: `playing`, `remainingMs`, `progress`, `formatted`, methods `start()`, `pause()`, `toggle()`, `reset()` and `(finished)` output.
+  - New demo at `/demo/countdown`.
+- **Skeleton (`sirem-skeleton`)**
+  - Loading skeletons with `text`, `title`, `rect`, `circle` and `card` variants; configurable `lines`, `width`, `height`, `radius`, `avatar`, `animation` (`shimmer`, `pulse`, `none`), `label` and `decorative`.
+  - Accessible status semantics with i18n `common.loading`; respects `prefers-reduced-motion`.
+  - New demo at `/demo/skeleton`.
+- **Spinner (`sirem-spinner`)**
+  - Loading indicators with `ring`, `dots`, `bars` and `pulse` variants, sizes `sm`/`md`/`lg`, tones and optional visible `label`.
+  - Accessible `role="status"` with fallback label from i18n `common.loading`.
+  - New demo at `/demo/spinner`.
+- **Timeline (`sirem-timeline`)**
+  - New variants `alternating`, `horizontal`, `compact` and `cards` in addition to the default vertical one.
+  - Each milestone supports an `icon` inside the dot, `badge`/`badgeTone` and an optional list `ariaLabel`.
+  - The horizontal variant scrolls when steps do not fit; `alternating` collapses to vertical on mobile.
+  - New demo at `/demo/timeline`.
+- **Demo and documentation**
+  - New pages `/demo/countdown`, `/demo/skeleton` and `/demo/spinner`; catalog, glossary, READMEs and `CHANGELOG.md` regenerated.
+
 ## [0.4.0] — 2026-12-20
 
 ### Español

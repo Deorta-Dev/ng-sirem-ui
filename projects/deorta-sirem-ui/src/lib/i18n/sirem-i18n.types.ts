@@ -30,6 +30,11 @@ export interface SiremI18nDictionary {
   'form.searchPlaceholder': string;
   'form.showPassword': string;
   'form.hidePassword': string;
+  'form.phoneCountry': string;
+  'form.phoneCountryList': string;
+  'form.phoneSearchCountry': string;
+  'form.phoneNoCountries': string;
+  'form.phoneNumber': string;
 
   // Overlays y accesibilidad
   'overlay.closeDialog': string;
@@ -64,7 +69,11 @@ export interface SiremI18nDictionary {
   'invoice.save': string;
   'invoice.deleteItem': string;
 
+  'countdown.aria': string;
+  'countdown.remaining': string;
+
   // Claves dinámicas adicionales
+  // Nombres de países para `sirem-phone-field`: `country.<ISO>` (p. ej. `country.CO`).
   [key: string]: string | undefined;
 }
 

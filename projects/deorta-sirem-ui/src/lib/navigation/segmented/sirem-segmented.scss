@@ -1,6 +1,14 @@
 /* Estilos de sirem-segmented: carril con una ficha deslizante. */
 :host {
   display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Con `stretch` ocupa el ancho disponible del contenedor padre. */
+:host(.sirem-segmented--stretch) {
+  display: flex;
+  width: 100%;
 }
 
 .sirem-seg {
@@ -8,9 +16,23 @@
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: var(--sirem-radius-pill, 999px);
   background: var(--sirem-surface-hover);
   padding: 0.25rem;
+  /* Si las opciones superan el ancho, el carril hace scroll horizontal sin
+     desbordar la página. La barra nativa se oculta para mantener la píldora. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sirem-seg::-webkit-scrollbar {
+  display: none;
 }
 
 .sirem-seg--stretch {
@@ -68,9 +90,10 @@
   transform: scale(0.96);
 }
 
+/* Reparte el espacio sobrante cuando caben; si no caben, conserva su ancho
+   natural y el carril hace scroll en vez de aplastar las etiquetas. */
 .sirem-seg--stretch .sirem-seg__item {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 auto;
 }
 
 /* Tamaños. El carril y la ficha se ajustan solos: la ficha se mide. */

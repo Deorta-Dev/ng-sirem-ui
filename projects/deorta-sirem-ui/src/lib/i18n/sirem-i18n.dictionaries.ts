@@ -27,6 +27,13 @@ export const SIREM_I18N_ES: SiremI18nDictionary = {
   'form.searchPlaceholder': 'Buscar…',
   'form.showPassword': 'Mostrar contraseña',
   'form.hidePassword': 'Ocultar contraseña',
+  'form.phoneCountry': 'País e indicativo',
+  'form.phoneCountryList': 'Países e indicativos',
+  'form.phoneSearchCountry': 'Buscar país o indicativo…',
+  'form.phoneNoCountries': 'Sin países para “{query}”.',
+  'form.phoneNumber': 'Número de teléfono',
+  'countdown.aria': 'Cuenta regresiva',
+  'countdown.remaining': 'Tiempo restante',
 
   // Overlays y accesibilidad
   'overlay.closeDialog': 'Cerrar diálogo',
@@ -89,6 +96,13 @@ export const SIREM_I18N_EN: SiremI18nDictionary = {
   'form.searchPlaceholder': 'Search…',
   'form.showPassword': 'Show password',
   'form.hidePassword': 'Hide password',
+  'form.phoneCountry': 'Country and dial code',
+  'form.phoneCountryList': 'Countries and dial codes',
+  'form.phoneSearchCountry': 'Search country or dial code…',
+  'form.phoneNoCountries': 'No countries for “{query}”.',
+  'form.phoneNumber': 'Phone number',
+  'countdown.aria': 'Countdown',
+  'countdown.remaining': 'Time remaining',
 
   // Overlays y accesibilidad
   'overlay.closeDialog': 'Close dialog',

@@ -271,5 +271,18 @@ describe('computeOverlayPosition', () => {
       expect(r.maxHeight).toBe(320);
       expect(r.y).toBe(100 + 40 + 8);
     });
+
+    it('acota maxHeight al alto visible aunque el disparador quede fuera del viewport', () => {
+      const r = computeOverlayPosition(
+        {
+          trigger: { top: 700, left: 20, width: 200, height: 40 },
+          overlay: { width: 220, height: 320 },
+          viewport: { width: 390, height: 300 },
+        },
+        opts({ placement: 'bottom-start', preventOverlap: true, maxHeight: 320 }),
+      );
+      expect(r.maxHeight).toBe(300 - 16);
+      expect(r.maxHeight).toBeLessThanOrEqual(300 - 16);
+    });
   });
 });

@@ -1,7 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import {
   SiremButton,
   SiremSearchPalette,
+  type SiremPaletteActionButton,
+  type SiremPaletteActionEvent,
   type SiremPaletteBadgeActionEvent,
   type SiremPaletteCloseOnSelect,
   type SiremPaletteItem,
@@ -143,6 +145,56 @@ import { DemoVariantCard } from '../../shared/demo-variant-card/demo-variant-car
       </app-demo-variant-card>
 
       <app-demo-variant-card
+        title="Botón de acción multipropósito (opcional)"
+        description="actionButton habilita un botón personalizable junto al buscador (texto, icono, variante y estado deshabilitado). Si se omite o es null, no se muestra. actionPressed recibe el query actual y los resultados filtrados para aplicar, buscar o ejecutar cualquier acción."
+        [htmlCode]="hActionButton"
+        [tsCode]="tActionButton"
+      >
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <sirem-button size="sm" (pressed)="accionAbierta.set(true)">Abrir paleta</sirem-button>
+            <label class="flex items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                [checked]="accionVisible()"
+                (change)="accionVisible.set($any($event.target).checked)"
+              />
+              Mostrar botón
+            </label>
+            <label class="flex items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                [checked]="accionDisabled()"
+                (change)="accionDisabled.set($any($event.target).checked)"
+              />
+              Deshabilitar botón
+            </label>
+            <label class="flex items-center gap-1 text-xs">
+              <span>Acción:</span>
+              <select
+                class="rounded border p-1"
+                [value]="accionPreset()"
+                (change)="accionPreset.set($any($event.target).value)"
+              >
+                <option value="apply">Aplicar</option>
+                <option value="search">Buscar</option>
+                <option value="export">Exportar</option>
+              </select>
+            </label>
+          </div>
+          <sirem-search-palette
+            [items]="items"
+            [(open)]="accionAbierta"
+            [actionButton]="actionButtonConfig()"
+            (actionPressed)="onActionPressed($event)"
+          />
+          <p class="text-xs text-slate-600 dark:text-zinc-400">
+            Botón: <b>{{ actionButtonState() }}</b> · Última acción: <b>{{ actionLog() || '—' }}</b>
+          </p>
+        </div>
+      </app-demo-variant-card>
+
+      <app-demo-variant-card
         title="Mantener abierta o cerrar según el contenido"
         description="closeOnSelect acepta un booleano o una función (item, subItem?) => boolean. Los ítems con data.keepOpen se ejecutan sin cerrar; Enter y clic respetan la misma regla."
         [htmlCode]="hCloseRule"
@@ -174,13 +226,35 @@ export class SearchPaletteDemoPage {
   readonly avanzadaAbierta = signal(false);
   readonly badgesAccionesAbierta = signal(false);
   readonly mensajesAbierta = signal(false);
+  readonly accionAbierta = signal(false);
+  readonly accionVisible = signal(true);
+  readonly accionDisabled = signal(false);
+  readonly accionPreset = signal<'apply' | 'search' | 'export'>('apply');
   readonly reglaAbierta = signal(false);
   readonly sel = signal('');
   readonly log = signal('');
   readonly lastKeyInfo = signal('');
   readonly badgeActionLog = signal('');
+  readonly actionLog = signal('');
   readonly reglaLog = signal('');
   readonly badgePos = signal<SiremPaletteBadgePosition>('above-input');
+
+  readonly actionButtonConfig = computed<SiremPaletteActionButton | null>(() => {
+    if (!this.accionVisible()) return null;
+    const preset = this.accionPreset();
+    const base: SiremPaletteActionButton =
+      preset === 'apply'
+        ? { label: 'Aplicar', icon: 'fi fi-rr-check', variant: 'primary' }
+        : preset === 'search'
+          ? { label: 'Buscar', icon: 'fi fi-rr-search', variant: 'secondary' }
+          : { label: 'Exportar', icon: 'fi fi-rr-download', variant: 'ghost' };
+    return { ...base, disabled: this.accionDisabled() };
+  });
+
+  readonly actionButtonState = computed(() => {
+    if (!this.accionVisible()) return 'oculto';
+    return this.accionDisabled() ? 'visible y deshabilitado' : 'visible y habilitado';
+  });
 
   readonly items = [{ label: 'María Torres' }, { label: 'FAC-1042' }, { label: 'Agenda hoy' }];
 
@@ -318,6 +392,13 @@ export class SearchPaletteDemoPage {
     );
   }
 
+  onActionPressed(ev: SiremPaletteActionEvent): void {
+    this.actionLog.set(
+      `${ev.button.label} · query="${ev.query}" · ${ev.items.length} resultado(s)`,
+    );
+    this.accionAbierta.set(false);
+  }
+
   onReglaSelect(item: SiremPaletteItem): void {
     const keepOpen = !!(item.data as { keepOpen?: boolean } | undefined)?.keepOpen;
     this.reglaLog.set(`${item.label} · ${keepOpen ? 'sigue abierta' : 'cierra'}`);
@@ -362,6 +443,35 @@ export class SearchPaletteDemoPage {
   [closeOnSelect]="reglaCierre"
   (selected)="onSelect($event)"
 />`;
+
+  readonly hActionButton = `<sirem-search-palette
+  [items]="items"
+  [(open)]="accionAbierta"
+  [actionButton]="actionButtonConfig()"
+  (actionPressed)="onActionPressed($event)"
+/>`;
+
+  readonly tActionButton = `import { computed, signal } from '@angular/core';
+import {
+  SiremSearchPalette,
+  type SiremPaletteActionButton,
+  type SiremPaletteActionEvent,
+} from '@deorta-dev/ng-sirem-ui';
+
+readonly accionAbierta = signal(false);
+readonly accionDisabled = signal(false);
+readonly actionButtonConfig = computed<SiremPaletteActionButton | null>(() => ({
+  label: 'Aplicar',
+  icon: 'fi fi-rr-check',
+  variant: 'primary',
+  disabled: this.accionDisabled(),
+}));
+
+onActionPressed(ev: SiremPaletteActionEvent): void {
+  // ev.query y ev.items permiten aplicar filtros, buscar o ejecutar otra acción.
+  console.log(ev.button.label, ev.query, ev.items);
+  this.accionAbierta.set(false);
+}`;
 
   readonly tBadgeActions = `import { SiremSearchPalette, type SiremPaletteBadge } from '@deorta-dev/ng-sirem-ui';
 

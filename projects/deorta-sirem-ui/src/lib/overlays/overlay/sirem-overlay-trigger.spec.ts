@@ -491,4 +491,59 @@ describe('SiremOverlayTrigger · posicion', () => {
     expect(Number(m![2])).toBe(rect.top - 8 - 40);
     expect(Number(m![2]) + 40).toBe(rect.top - 8);
   });
+
+  it('fits and repositions the panel inside the visual viewport when the mobile keyboard opens', () => {
+    const visual = Object.assign(new EventTarget(), {
+      width: 400,
+      height: 768,
+      offsetLeft: 0,
+      offsetTop: 0,
+      scale: 1,
+    });
+    Object.defineProperty(window, 'visualViewport', {
+      configurable: true,
+      value: visual,
+    });
+    try {
+      rect = { top: 360, left: 20, width: 200, height: 40 };
+      const fixture = TestBed.createComponent(PositionHost);
+      fixture.detectChanges();
+      const button = (fixture.nativeElement as HTMLElement).querySelector(
+        'button',
+      ) as HTMLButtonElement;
+      button.click();
+      fixture.detectChanges();
+
+      const panel = document.querySelector('.sirem-overlay-panel') as HTMLElement;
+      Object.defineProperty(panel, 'offsetHeight', { value: 150, configurable: true });
+      Object.defineProperty(panel, 'offsetWidth', { value: 220, configurable: true });
+      const dir = fixture.debugElement
+        .query(By.directive(SiremOverlayTrigger))
+        .injector.get(SiremOverlayTrigger);
+
+      // El teclado reduce el viewport visible y la página se desplaza 60px.
+      visual.height = 380;
+      visual.offsetTop = 60;
+      visual.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+
+      const layer = document.querySelector('.sirem-overlay-layer') as HTMLElement;
+      expect(layer.style.width).toBe('400px');
+      expect(layer.style.height).toBe('380px');
+      expect(layer.style.transform).toBe('translate3d(0px, 60px, 0)');
+
+      // El disparador queda en y=300 dentro del viewport visible: no cabe
+      // debajo (24px) pero sí arriba (284px), así que voltea y se aprovecha.
+      expect(dir.position()?.placement).toBe('top-start');
+      const m = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(panel.style.transform);
+      expect(m).toBeTruthy();
+      const y = Number(m![2]);
+      expect(y).toBe(300 - 8 - 150);
+      expect(panel.style.maxHeight).toBe('284px');
+      expect(y).toBeGreaterThanOrEqual(8);
+      expect(y + 150).toBeLessThanOrEqual(380 - 8);
+    } finally {
+      delete (window as unknown as { visualViewport?: unknown }).visualViewport;
+    }
+  });
 });

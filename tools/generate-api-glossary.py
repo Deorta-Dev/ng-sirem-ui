@@ -416,8 +416,10 @@ def slug_from_selector(selector: str) -> str:
 SLUG_ALIASES: dict[str, list[str]] = {
     # El viewport se explica junto a la directiva, en /demo/overlay.
     "SiremOverlayViewport": ["overlay"],
-    # Unico campo que en el catalogo conserva el sufijo.
+    # Campos que en el catálogo conservan el sufijo `-field` (el pipe
+    # `siremPhone` ya ocupa el slug `phone`).
     "SiremSearchField": ["search-field"],
+    "SiremPhone": ["phone-field"],
 }
 
 

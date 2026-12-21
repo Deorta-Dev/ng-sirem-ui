@@ -32,6 +32,63 @@ describe('SiremSegmented', () => {
     const group = fixture.nativeElement.querySelector('.sirem-seg') as HTMLElement;
     expect(group.className).toContain('sirem-seg--accent');
     expect(group.className).toContain('sirem-seg--stretch');
+    expect((fixture.nativeElement as HTMLElement).classList.contains('sirem-segmented--stretch')).toBe(
+      true,
+    );
+  });
+
+  it('should scroll horizontally with the wheel when options overflow', () => {
+    const fixture = TestBed.createComponent(SiremSegmented);
+    fixture.componentRef.setInput('items', [
+      { value: 'a', label: 'Opción A' },
+      { value: 'b', label: 'Opción B' },
+    ]);
+    fixture.detectChanges();
+
+    const group = fixture.nativeElement.querySelector('.sirem-seg') as HTMLElement;
+    let scrollLeft = 0;
+    Object.defineProperties(group, {
+      clientWidth: { value: 200, configurable: true },
+      scrollWidth: { value: 600, configurable: true },
+      scrollLeft: {
+        get: () => scrollLeft,
+        set: (value: number) => {
+          scrollLeft = value;
+        },
+        configurable: true,
+      },
+    });
+
+    const wheel = new WheelEvent('wheel', {
+      deltaY: 80,
+      bubbles: true,
+      cancelable: true,
+    });
+    group.dispatchEvent(wheel);
+    expect(scrollLeft).toBe(80);
+    expect(wheel.defaultPrevented).toBe(true);
+
+    // En el extremo derecho deja pasar el scroll vertical de la página.
+    scrollLeft = 400;
+    const atEdge = new WheelEvent('wheel', {
+      deltaY: 80,
+      bubbles: true,
+      cancelable: true,
+    });
+    group.dispatchEvent(atEdge);
+    expect(scrollLeft).toBe(400);
+    expect(atEdge.defaultPrevented).toBe(false);
+
+    // Sin desbordamiento no intercepta la rueda.
+    scrollLeft = 0;
+    Object.defineProperty(group, 'scrollWidth', { value: 200, configurable: true });
+    const noOverflow = new WheelEvent('wheel', {
+      deltaY: 80,
+      bubbles: true,
+      cancelable: true,
+    });
+    group.dispatchEvent(noOverflow);
+    expect(noOverflow.defaultPrevented).toBe(false);
   });
 
   it('should fall back to the table/cards preset when no items are given', () => {

@@ -15,13 +15,18 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { siremOverlayLayer } from './sirem-overlay-layer';
+import { siremOverlayLayer, syncSiremOverlayLayerViewport } from './sirem-overlay-layer';
 import { acquireScrollLock } from './sirem-scroll-lock';
 import {
   computeOverlayPosition,
   type SiremOverlayPlacement,
   type SiremOverlayPositionResult,
 } from './sirem-overlay-position';
+import {
+  observeSiremViewport,
+  readSiremVisualViewport,
+  type SiremVisualViewportMetrics,
+} from './sirem-visual-viewport';
 
 /** Clase que se aplica al nodo proyectado para estilarlo como panel. */
 const PANEL_CLASS = 'sirem-overlay-panel';
@@ -87,7 +92,9 @@ export type SiremOverlayTriggerType =
  * `inline-start`, `inline-end` y las variantes `-start`, `-center`, `-end`.
  * El panel **nunca toca los bordes**: se voltea al lado con más hueco, se
  * desplaza en el eje cruzado y, si aun así no cabe, se acota para que el
- * contenido desplace en lugar de salirse.
+ * contenido desplace en lugar de salirse. En móvil se mide contra el viewport
+ * visible (`visualViewport`) y se reposiciona al aparecer el teclado para
+ * aprovechar el mayor hueco disponible y mantener el scroll dentro del panel.
  *
  * @example
  * ```html
@@ -193,6 +200,7 @@ export class SiremOverlayTrigger {
   private releaseScrollLock: (() => void) | null = null;
   private detachTimer: ReturnType<typeof setTimeout> | null = null;
   private detachHandler: (() => void) | null = null;
+  private stopViewportObserver: (() => void) | null = null;
   private pressTimer: ReturnType<typeof setTimeout> | null = null;
   private clickTimer: ReturnType<typeof setTimeout> | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -541,16 +549,28 @@ export class SiremOverlayTrigger {
     const panel = this.panelEl;
     if (!panel) return;
 
+    // En móvil con teclado, el viewport visible puede ser más pequeño y estar
+    // desplazado respecto al de layout. La capa y las coordenadas se calculan
+    // en el espacio del viewport visible para que el panel nunca quede bajo el
+    // teclado y aproveche el mayor hueco disponible.
+    const viewport = readSiremVisualViewport();
+    syncSiremOverlayLayerViewport(viewport);
+
     const pad = this.siremOverlayViewportPadding();
     const hostRect = this.host.nativeElement.getBoundingClientRect();
     // `contextmenu` ancla al punto pulsado (0×0) para que el menú salga bajo
     // el puntero; el resto de eventos se anclan a la caja del disparador.
     const anchor =
       this.siremOverlayTrigger() === 'contextmenu' && this.anchorPoint
-        ? { top: this.anchorPoint.y, left: this.anchorPoint.x, width: 0, height: 0 }
+        ? {
+            top: this.anchorPoint.y - viewport.top,
+            left: this.anchorPoint.x - viewport.left,
+            width: 0,
+            height: 0,
+          }
         : {
-            top: hostRect.top,
-            left: hostRect.left,
+            top: hostRect.top - viewport.top,
+            left: hostRect.left - viewport.left,
             width: hostRect.width,
             height: hostRect.height,
           };
@@ -561,7 +581,7 @@ export class SiremOverlayTrigger {
       {
         trigger: anchor,
         overlay: { width: panel.offsetWidth, height: panel.offsetHeight },
-        viewport: { width: window.innerWidth, height: window.innerHeight },
+        viewport: { width: viewport.width, height: viewport.height },
       },
       {
         placement: this.siremOverlayPlacement(),
@@ -585,7 +605,7 @@ export class SiremOverlayTrigger {
     panel.style.setProperty('--sirem-overlay-origin', enterOrigin(result.placement));
     panel.style.transform = `translate3d(${result.x}px, ${result.y}px, 0)`;
 
-    this.clampIntoViewport(panel, pad, result, anchor);
+    this.clampIntoViewport(panel, pad, result, anchor, viewport);
   }
 
   /**
@@ -598,23 +618,26 @@ export class SiremOverlayTrigger {
     pad: number,
     result: SiremOverlayPositionResult,
     anchor: { top: number; left: number; width: number; height: number },
+    viewport: SiremVisualViewportMetrics,
   ): void {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vw = viewport.width;
+    const vh = viewport.height;
 
     let w = panel.offsetWidth;
     let h = panel.offsetHeight;
+    const viewportW = Math.max(0, vw - pad * 2);
+    const viewportH = Math.max(0, vh - pad * 2);
 
     let x = result.x;
     let y = result.y;
 
     if (!this.siremOverlayPreventOverlap()) {
-      if (h > vh - pad * 2) {
-        panel.style.maxHeight = `${vh - pad * 2}px`;
+      if (h > viewportH) {
+        panel.style.maxHeight = `${viewportH}px`;
         h = panel.offsetHeight;
       }
-      if (w > vw - pad * 2) {
-        panel.style.maxWidth = `${vw - pad * 2}px`;
+      if (w > viewportW) {
+        panel.style.maxWidth = `${viewportW}px`;
         w = panel.offsetWidth;
       }
       const maxX = Math.max(pad, vw - w - pad);
@@ -664,6 +687,19 @@ export class SiremOverlayTrigger {
       }
     }
 
+    // Red de seguridad final: si el disparador quedó fuera del viewport visible
+    // (teclado móvil, scroll, etc.), el panel sigue completamente visible.
+    const finalW = Math.min(panel.offsetWidth, viewportW);
+    const finalH = Math.min(panel.offsetHeight, viewportH);
+    if (finalW > 0) {
+      const maxX = Math.max(pad, vw - finalW - pad);
+      x = Math.min(Math.max(pad, x), maxX);
+    }
+    if (finalH > 0) {
+      const maxY = Math.max(pad, vh - finalH - pad);
+      y = Math.min(Math.max(pad, y), maxY);
+    }
+
     this.position.set({ ...result, x, y });
     panel.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
@@ -703,8 +739,12 @@ export class SiremOverlayTrigger {
   private listen(): void {
     document.addEventListener('pointerdown', this.onDocumentPointerDown, true);
     document.addEventListener('keydown', this.onDocumentKeydown, true);
-    window.addEventListener('resize', this.onViewportChange);
     window.addEventListener('scroll', this.onViewportChange, true);
+    // Cubre resize/orientation y, sobre todo, teclado móvil y scroll/zoom del
+    // viewport visual (visualViewport), que no siempre dispara `resize`.
+    if (!this.stopViewportObserver) {
+      this.stopViewportObserver = observeSiremViewport(this.onViewportChange);
+    }
     // `hover` necesita saber cuándo el puntero entra y sale del panel, que
     // vive en otra capa y no dispara eventos sobre el disparador.
     this.panelEl?.addEventListener('pointerenter', this.onPanelPointerEnter);
@@ -714,8 +754,9 @@ export class SiremOverlayTrigger {
   private unlisten(): void {
     document.removeEventListener('pointerdown', this.onDocumentPointerDown, true);
     document.removeEventListener('keydown', this.onDocumentKeydown, true);
-    window.removeEventListener('resize', this.onViewportChange);
     window.removeEventListener('scroll', this.onViewportChange, true);
+    this.stopViewportObserver?.();
+    this.stopViewportObserver = null;
     this.panelEl?.removeEventListener('pointerenter', this.onPanelPointerEnter);
     this.panelEl?.removeEventListener('pointerleave', this.onPanelPointerLeave);
   }

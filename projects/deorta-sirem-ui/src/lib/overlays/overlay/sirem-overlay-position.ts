@@ -239,7 +239,7 @@ export function computeOverlayPosition(
 
   if (isVertical(resolved)) {
     if (preventOverlap) {
-      let maxW = spaceAvailable[resolved];
+      let maxW = Math.min(spaceAvailable[resolved], availableWidth);
       if (options.maxWidth && options.maxWidth > 0) {
         maxW = Math.min(maxW, options.maxWidth);
       }
@@ -264,7 +264,7 @@ export function computeOverlayPosition(
           : trigger.top + (trigger.height - overlay.height) / 2;
   } else {
     if (preventOverlap) {
-      let maxH = spaceAvailable[resolved];
+      let maxH = Math.min(spaceAvailable[resolved], availableHeight);
       if (options.maxHeight && options.maxHeight > 0) {
         maxH = Math.min(maxH, options.maxHeight);
       }

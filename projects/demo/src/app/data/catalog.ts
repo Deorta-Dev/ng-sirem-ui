@@ -109,7 +109,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Search Palette',
     selector: 'sirem-search-palette',
     category: 'Navegación',
-    description: 'Paleta Ctrl+K con grupos, badges accionables, descripción/mensajes y reglas de cierre por contenido.',
+    description: 'Paleta Ctrl+K con grupos, badges accionables, botón de acción configurable, descripción/mensajes y reglas de cierre por contenido.',
   },
   {
     slug: 'navbar',
@@ -123,7 +123,7 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Segmented',
     selector: 'sirem-segmented',
     category: 'Navegación',
-    description: 'Pastillas; sin items, switch Tabla ⇄ Tarjetas.',
+    description: 'Pastillas con scroll horizontal; sin items, switch Tabla ⇄ Tarjetas.',
   },
   // Datos
   {
@@ -180,7 +180,28 @@ export const CATALOG: CatalogEntry[] = [
     name: 'Timeline',
     selector: 'sirem-timeline',
     category: 'Datos',
-    description: 'Eventos con tonos y hora.',
+    description: 'Línea de tiempo vertical, alterna, horizontal, compacta o en tarjetas, con iconos y badges.',
+  },
+  {
+    slug: 'countdown',
+    name: 'Countdown',
+    selector: 'sirem-countdown',
+    category: 'Datos',
+    description: 'Cuenta regresiva por duración o fecha objetivo con indicador lineal, circular o sin indicador.',
+  },
+  {
+    slug: 'skeleton',
+    name: 'Skeleton',
+    selector: 'sirem-skeleton',
+    category: 'Feedback',
+    description: 'Esqueletos de carga con variantes de texto, título, rectángulo, círculo y tarjeta.',
+  },
+  {
+    slug: 'spinner',
+    name: 'Spinner',
+    selector: 'sirem-spinner',
+    category: 'Feedback',
+    description: 'Indicadores de carga animados: anillo, puntos, barras y pulso, con tamaños y tonos.',
   },
   {
     slug: 'empty-state',
@@ -231,6 +252,13 @@ export const CATALOG: CatalogEntry[] = [
     selector: 'sirem-input-field',
     category: 'Formularios',
     description: 'Texto, contraseña (mostrar/ocultar), iconos, opciones (estrictas o libres) y selección múltiple.',
+  },
+  {
+    slug: 'phone-field',
+    name: 'Phone Field',
+    selector: 'sirem-phone-field',
+    category: 'Formularios',
+    description: 'Teléfono internacional con 245 países e indicativos, búsqueda por país/indicativo, i18n y valor E.164.',
   },
   {
     slug: 'textarea',

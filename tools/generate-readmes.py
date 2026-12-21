@@ -88,22 +88,25 @@ PROSE = {
         ),
         "install": "Instalación",
         "demo_live": "🌐 **Demo en vivo:** https://deorta-dev.github.io/ng-sirem-ui/",
-        "release_title": "Novedades 0.4.0",
+        "release_title": "Novedades 0.5.0",
         "release_body": (
-            "- **Badges accionables en `sirem-search-palette`:** `badges[].actions` admite "
-            "hasta 3 botones por badge (`label`, `icon?`, `data?`, `disabled?`) al lado del "
-            "texto y emite `badgeActionPressed` sin cerrar la paleta.\n"
-            "- **Descripción y mensajes bajo el buscador:** nuevos inputs `description` y "
-            "`messages` (`string | SiremPaletteMessage`) con variantes `info`, `success`, "
-            "`warning`, `danger` y `neutral`, icono opcional y `role=\"alert\"` para peligro.\n"
-            "- **Cierre configurable en clic/Enter:** `closeOnSelect` acepta un booleano o "
-            "una función `(item, subItem?) => boolean` para mantener abierta la paleta o "
-            "decidir si cerrar según el contenido seleccionado.\n"
-            "- **Demo:** nuevas variantes en `/demo/search-palette` para badges con acciones, "
-            "descripción/mensajes y reglas de cierre por contenido.\n"
-            "- Incluye las novedades de `0.3.0`: input con contraseña, calendario de fecha en "
-            "overlay, agenda transparente/sticky configurable, padding de rejilla, sidebar "
-            "móvil con modo mini/normal y más.\n\n"
+            "- **Phone field (`sirem-phone-field`):** campo de teléfono internacional con "
+            "245 países e indicativos, búsqueda por nombre/ISO/indicativo, i18n y valor E.164.\n"
+            "- **Search palette (`sirem-search-palette`):** botón de acción multipropósito "
+            "opcional y deshabilitable (`actionButton` / `actionPressed`) y adaptación al "
+            "viewport móvil con teclado.\n"
+            "- **Overlays y teclado móvil:** `sirem-overlay-*` y los paneles de inputs/menús "
+            "siguen `visualViewport`, se reubican y hacen scroll dentro del área visible.\n"
+            "- **Segmented (`sirem-segmented`):** scroll horizontal cuando las opciones no "
+            "caben, con rueda/trackpad/gesto táctil y `stretch` adaptativo.\n"
+            "- **Countdown (`sirem-countdown`):** cuenta regresiva por duración o fecha "
+            "objetivo con indicador lineal, circular o solo dígitos y estado crítico.\n"
+            "- **Skeleton y Spinner:** `sirem-skeleton` (`text`, `title`, `rect`, `circle`, "
+            "`card`; shimmer/pulse) y `sirem-spinner` (`ring`, `dots`, `bars`, `pulse`).\n"
+            "- **Timeline (`sirem-timeline`):** nuevas variantes `alternating`, `horizontal`, "
+            "`compact` y `cards`, con iconos y badges.\n"
+            "- Incluye las novedades de `0.4.0`: badges accionables, mensajes y cierre "
+            "configurable en la paleta.\n\n"
             "Detalle completo en [CHANGELOG.md](./CHANGELOG.md)."
         ),
         "consume": "Consumir en otro proyecto",
@@ -282,23 +285,25 @@ providers: [
         ),
         "install": "Install",
         "demo_live": "🌐 **Live demo:** https://deorta-dev.github.io/ng-sirem-ui/",
-        "release_title": "What's new in 0.4.0",
+        "release_title": "What's new in 0.5.0",
         "release_body": (
-            "- **Actionable badges in `sirem-search-palette`:** `badges[].actions` accepts up "
-            "to 3 buttons per badge (`label`, `icon?`, `data?`, `disabled?`) beside the label "
-            "and emits `badgeActionPressed` without closing the palette.\n"
-            "- **Description and messages below the search bar:** new `description` and "
-            "`messages` (`string | SiremPaletteMessage`) inputs with `info`, `success`, "
-            "`warning`, `danger` and `neutral` variants, optional icon and `role=\"alert\"` "
-            "for danger.\n"
-            "- **Configurable click/Enter close behavior:** `closeOnSelect` accepts a boolean "
-            "or a function `(item, subItem?) => boolean` to keep the palette open or decide "
-            "whether to close based on the selected content.\n"
-            "- **Demo:** new variants in `/demo/search-palette` for badge actions, "
-            "description/messages and content-based close rules.\n"
-            "- Includes the `0.3.0` highlights: password input, overlay date calendar, "
-            "transparent/configurable sticky agenda, grid padding, mobile sidebar mini/normal "
-            "modes and more.\n\n"
+            "- **Phone field (`sirem-phone-field`):** international phone field with 245 "
+            "countries and dial codes, search by name/ISO/dial code, i18n and E.164 value.\n"
+            "- **Search palette (`sirem-search-palette`):** optional disableable multi-purpose "
+            "action button (`actionButton` / `actionPressed`) and mobile keyboard/visual "
+            "viewport adaptation.\n"
+            "- **Mobile overlays & keyboard:** `sirem-overlay-*` and input option/menu panels "
+            "follow `visualViewport`, reposition and scroll inside the visible area.\n"
+            "- **Segmented (`sirem-segmented`):** horizontal scrolling when options overflow, "
+            "with wheel/trackpad/touch and adaptive `stretch`.\n"
+            "- **Countdown (`sirem-countdown`):** countdown by duration or target date/time "
+            "with linear, circular or digits-only indicator and critical state.\n"
+            "- **Skeleton & Spinner:** `sirem-skeleton` (`text`, `title`, `rect`, `circle`, "
+            "`card`; shimmer/pulse) and `sirem-spinner` (`ring`, `dots`, `bars`, `pulse`).\n"
+            "- **Timeline (`sirem-timeline`):** new `alternating`, `horizontal`, `compact` "
+            "and `cards` variants with icons and badges.\n"
+            "- Includes the `0.4.0` highlights: actionable badges, messages and configurable "
+            "close behavior in the palette.\n\n"
             "Full details in [CHANGELOG.md](./CHANGELOG.md)."
         ),
         "consume": "Using it in another project",

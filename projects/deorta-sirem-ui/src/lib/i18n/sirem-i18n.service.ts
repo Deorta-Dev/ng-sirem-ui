@@ -39,9 +39,17 @@ export class SiremI18nService {
 
   /** Diccionarios registrados por idioma. */
   private readonly dictionaries = signal<Record<string, SiremI18nDictionary>>({
-    es: { ...SIREM_I18N_ES, ...(this.config.dictionaries?.['es'] as SiremI18nDictionary | undefined) },
-    en: { ...SIREM_I18N_EN, ...(this.config.dictionaries?.['en'] as SiremI18nDictionary | undefined) },
+    // Se preservan los diccionarios base al fusionar overrides de es/en y se
+    // mantienen los idiomas personalizados tal cual (con fallback al base).
     ...(this.config.dictionaries as Record<string, SiremI18nDictionary> | undefined),
+    es: {
+      ...SIREM_I18N_ES,
+      ...(this.config.dictionaries?.['es'] as SiremI18nDictionary | undefined),
+    },
+    en: {
+      ...SIREM_I18N_EN,
+      ...(this.config.dictionaries?.['en'] as SiremI18nDictionary | undefined),
+    },
   });
 
   /** Idioma activo actual. */

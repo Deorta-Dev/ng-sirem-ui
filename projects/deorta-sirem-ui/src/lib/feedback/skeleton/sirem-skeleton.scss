@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.sirem-skeleton {
+  --sirem-skel-base: var(--sirem-surface-hover);
+  --sirem-skel-highlight: color-mix(
+    in srgb,
+    var(--sirem-text) 7%,
+    var(--sirem-surface-hover)
+  );
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sirem-skeleton__shape {
+  display: block;
+  flex: none;
+  border-radius: var(--sirem-radius-md, 1rem);
+  background: var(--sirem-skel-base);
+}
+
+/* Animación shimmer compartida por todas las formas del esqueleto. */
+.sirem-skeleton--shimmer .sirem-skeleton__shape {
+  background: linear-gradient(
+    90deg,
+    var(--sirem-skel-base) 20%,
+    var(--sirem-skel-highlight) 40%,
+    var(--sirem-skel-base) 60%
+  );
+  background-size: 200% 100%;
+  animation: sirem-skeleton-shimmer calc(var(--sirem-duration-slow, 320ms) * 4) linear
+    infinite;
+}
+
+.sirem-skeleton--pulse .sirem-skeleton__shape {
+  animation: sirem-skeleton-pulse calc(var(--sirem-duration-slow, 320ms) * 3.5)
+    var(--sirem-ease, ease) infinite;
+}
+
+.sirem-skeleton__lines {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sirem-skeleton__shape--line {
+  width: 100%;
+  height: 0.75rem;
+}
+
+.sirem-skeleton__shape--last {
+  width: 62%;
+}
+
+.sirem-skeleton__lines--title .sirem-skeleton__shape--line {
+  width: 52%;
+  height: 1.125rem;
+}
+
+.sirem-skeleton__lines--title .sirem-skeleton__shape--last {
+  width: 52%;
+}
+
+.sirem-skeleton--rect {
+  max-width: 100%;
+}
+
+.sirem-skeleton__shape--rect {
+  width: 100%;
+  height: 7.5rem;
+}
+
+.sirem-skeleton__shape--circle {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--sirem-radius-pill, 999px);
+}
+
+.sirem-skeleton__card {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 0.875rem;
+  box-sizing: border-box;
+  border: 1px solid var(--sirem-border-soft);
+  border-radius: var(--sirem-radius-lg, 1.5rem);
+  background: var(--sirem-surface);
+  padding: 1rem;
+  box-shadow: var(--sirem-shadow-xs);
+}
+
+.sirem-skeleton__avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+@keyframes sirem-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sirem-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sirem-skeleton--shimmer .sirem-skeleton__shape,
+  .sirem-skeleton--pulse .sirem-skeleton__shape {
+    animation: none;
+  }
+}

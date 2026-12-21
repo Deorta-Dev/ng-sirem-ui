@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   computed,
@@ -13,6 +14,11 @@ import {
 } from '@angular/core';
 import { SiremAutofocusDirective } from '../../directives/autofocus/sirem-autofocus.directive';
 import { SiremI18nService } from '../../i18n/sirem-i18n.service';
+import {
+  observeSiremViewport,
+  readSiremVisualViewport,
+  type SiremVisualViewportMetrics,
+} from '../../overlays/overlay/sirem-visual-viewport';
 
 /** Sub-ítem o acción secundaria dentro de un resultado de la paleta. */
 export interface SiremPaletteSubItem {
@@ -82,6 +88,46 @@ export interface SiremPaletteMessage {
   data?: unknown;
 }
 
+/** Variante visual del botón de acción de la paleta. */
+export type SiremPaletteActionVariant = 'primary' | 'secondary' | 'ghost';
+
+/**
+ * Configuración del botón multipropósito junto al buscador de la paleta.
+ *
+ * Permite mostrarlo u ocultarlo (omitir `actionButton` o pasar `null`), cambiar
+ * su texto, icono, variante y estado deshabilitado. Al pulsarlo se emite
+ * `actionPressed` con el query actual y los resultados filtrados para que el
+ * consumidor decida si aplica filtros, busca, ejecuta una acción u otra.
+ */
+export interface SiremPaletteActionButton {
+  /** Texto visible del botón (y accesible si no se define `ariaLabel`). */
+  label: string;
+  /** Icono opcional (clase de Flaticon UIcons, ej. 'fi fi-rr-search'). */
+  icon?: string;
+  /** Texto accesible/tooltip; si se omite usa `label`. */
+  ariaLabel?: string;
+  /** Muestra solo el icono (si hay icono); el texto sigue disponible vía `label`/`ariaLabel`. */
+  iconOnly?: boolean;
+  /** Variante visual del botón ('secondary' por defecto). */
+  variant?: SiremPaletteActionVariant;
+  /** Deshabilita el botón: no recibe clics ni emite `actionPressed`. */
+  disabled?: boolean;
+  /** Datos adicionales asociados al botón. */
+  data?: unknown;
+}
+
+/** Evento emitido al pulsar el botón de acción de la paleta. */
+export interface SiremPaletteActionEvent {
+  /** Configuración del botón pulsado. */
+  button: SiremPaletteActionButton;
+  /** Texto actual del buscador. */
+  query: string;
+  /** Resultados filtrados visibles en el momento de la pulsación. */
+  items: SiremPaletteItem[];
+  /** Evento de clic original. */
+  event: MouseEvent;
+}
+
 /** Regla de cierre al seleccionar: booleano global o función según el contenido. */
 export type SiremPaletteCloseOnSelect =
   | boolean
@@ -127,12 +173,18 @@ export interface SiremPaletteItem {
  * - En sub-ítems horizontales, navegación gestual con flechas laterales (← y →).
  * - En sub-ítems verticales, navegación continua con flechas ↑ y ↓.
  * - El buscador recibe el foco automáticamente al abrirse la paleta.
+ * - Botón de acción opcional y personalizable junto al buscador (aplicar,
+ *   buscar, exportar…), con icono, variante y estado deshabilitado.
+ * - En móvil sigue el viewport visible (`visualViewport`): se compacta y
+ *   ajusta su altura cuando aparece el teclado, con scroll interno en opciones.
  *
  * Uso:
  * ```html
  * <sirem-search-palette
  *   [(open)]="paleta"
  *   [items]="resultados"
+ *   [actionButton]="{ label: 'Aplicar', icon: 'fi fi-rr-check', variant: 'primary' }"
+ *   (actionPressed)="aplicar($event)"
  *   (selected)="ir($event)"
  *   (subItemSelected)="ejecutarSubAccion($event)"
  * />
@@ -145,7 +197,17 @@ export interface SiremPaletteItem {
   styleUrl: './sirem-search-palette.scss',
   template: `
     @if (open()) {
-      <div class="sirem-palette">
+      <div
+        class="sirem-palette"
+        [class.sirem-palette--compact]="viewport().keyboardOpen"
+        [style.width.px]="viewport().width || null"
+        [style.height.px]="viewport().height || null"
+        [style.transform]="
+          viewport().width
+            ? 'translate3d(' + viewport().left + 'px, ' + viewport().top + 'px, 0)'
+            : null
+        "
+      >
         <div
           class="sirem-palette__backdrop"
           (click)="close()"
@@ -196,6 +258,26 @@ export interface SiremPaletteItem {
               class="sirem-palette__input"
               siremAutofocus
             />
+            @if (actionButton(); as action) {
+              <button
+                type="button"
+                class="sirem-palette__action"
+                [class.sirem-palette__action--primary]="action.variant === 'primary'"
+                [class.sirem-palette__action--ghost]="action.variant === 'ghost'"
+                [class.sirem-palette__action--icon-only]="!!action.icon && !!action.iconOnly"
+                [disabled]="!!action.disabled"
+                [attr.aria-label]="action.ariaLabel || action.label"
+                [attr.title]="action.ariaLabel || action.label"
+                (click)="onActionClick($event)"
+              >
+                @if (action.icon) {
+                  <i [class]="action.icon" aria-hidden="true"></i>
+                }
+                @if (!action.iconOnly || !action.icon) {
+                  <span class="sirem-palette__action-label">{{ action.label }}</span>
+                }
+              </button>
+            }
             <kbd class="sirem-palette__kbd">ESC</kbd>
           </div>
 
@@ -341,6 +423,7 @@ export interface SiremPaletteItem {
 })
 export class SiremSearchPalette {
   private readonly i18n = inject(SiremI18nService, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Entradas buscables (título, sección, icono, ruta, descripción, sub-ítems). */
   readonly items = input<SiremPaletteItem[]>([]);
@@ -364,6 +447,11 @@ export class SiremSearchPalette {
    * `(item, subItem?) => boolean` decide según el contenido seleccionado.
    */
   readonly closeOnSelect = input<SiremPaletteCloseOnSelect>(true);
+  /**
+   * Botón de acción opcional junto al buscador. Si se omite o es `null` no se
+   * muestra. Configura `label`, `icon`, `variant`, `disabled`, etc.
+   */
+  readonly actionButton = input<SiremPaletteActionButton | null>(null);
 
   protected readonly resolvedPlaceholder = computed(() => {
     const custom = this.placeholder();
@@ -393,14 +481,37 @@ export class SiremSearchPalette {
   readonly subItemSelected = output<{ item: SiremPaletteItem; subItem: SiremPaletteSubItem }>();
   /** Se emite al pulsar una acción asociada a un badge. */
   readonly badgeActionPressed = output<SiremPaletteBadgeActionEvent>();
+  /** Se emite al pulsar el botón de acción del buscador. */
+  readonly actionPressed = output<SiremPaletteActionEvent>();
   /** Se emite cada vez que se presiona o suelta una tecla en el buscador, junto con el query actual. */
   readonly keyAction = output<{ action: 'keydown' | 'keyup'; event: KeyboardEvent; query: string }>();
 
   readonly query = signal('');
   readonly active = signal(0);
   readonly activeSub = signal<number | null>(null);
+  /** Geometría del viewport visible; sigue al teclado móvil y al zoom. */
+  readonly viewport = signal<SiremVisualViewportMetrics>(readSiremVisualViewport());
 
   private readonly listRef = viewChild<ElementRef<HTMLElement>>('listContainer');
+
+  constructor() {
+    const sync = () => {
+      const next = readSiremVisualViewport();
+      const prev = this.viewport();
+      if (
+        prev.left === next.left &&
+        prev.top === next.top &&
+        prev.width === next.width &&
+        prev.height === next.height &&
+        prev.keyboardOpen === next.keyboardOpen
+      ) {
+        return;
+      }
+      this.viewport.set(next);
+      if (this.open()) this.scrollActiveIntoView();
+    };
+    this.destroyRef.onDestroy(observeSiremViewport(sync));
+  }
 
   readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -430,6 +541,15 @@ export class SiremSearchPalette {
       return;
     }
     if (!this.open()) return;
+
+    // El botón de acción conserva su comportamiento nativo con Enter/Espacio.
+    if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      event.target instanceof HTMLElement &&
+      event.target.closest('.sirem-palette__action')
+    ) {
+      return;
+    }
 
     const list = this.filtered();
     if (!list.length) return;
@@ -550,6 +670,18 @@ export class SiremSearchPalette {
   /** Acciones visibles de un badge (máximo 3 botones). */
   badgeActions(badge: SiremPaletteBadge): SiremPaletteBadgeAction[] {
     return (badge.actions ?? []).slice(0, 3);
+  }
+
+  /** Gestiona el clic en el botón de acción del buscador y emite el evento. */
+  onActionClick(event: MouseEvent): void {
+    const button = this.actionButton();
+    if (!button || button.disabled) return;
+    this.actionPressed.emit({
+      button,
+      query: this.query(),
+      items: this.filtered(),
+      event,
+    });
   }
 
   /** Gestiona el clic en una acción de badge y emite el evento. */
