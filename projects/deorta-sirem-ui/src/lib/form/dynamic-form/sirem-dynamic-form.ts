@@ -72,6 +72,26 @@ export interface SiremFieldConfig {
   optionsEndpointParams?: Record<string, unknown>;
   /** Convierte cada elemento remoto en `{ value, label }`. */
   optionsMapper?: SiremOptionsMapper;
+  /** Ruta por puntos hasta el array de opciones en la respuesta remota. */
+  optionsResponsePath?: string | null;
+  /** Query param para obtener labels de los valores actuales (defecto `'value'`). */
+  optionsValuesParam?: string | null;
+  /** Endpoint opcional para labels de valores actuales. */
+  optionsValuesEndpoint?: string | null;
+  /** Ruta opcional de respuesta para labels de valores actuales. */
+  optionsValuesResponsePath?: string | null;
+  /** Activa la carga paginada al llegar al final de las opciones. */
+  optionsPaginated?: boolean;
+  /** Query param de página (defecto `$page`). */
+  optionsPageParam?: string;
+  /** Query param de tamaño de página (defecto `$size`). */
+  optionsSizeParam?: string;
+  /** Tamaño de página cuando `optionsPaginated` está activo. */
+  optionsPageSize?: number;
+  /** Primera página (1 por defecto). */
+  optionsPageStart?: number;
+  /** Query param de búsqueda remota (p. ej. `'search'`). */
+  optionsSearchParam?: string | null;
   /** Icono inicial (clase `fi fi-rr-user`). */
   prefixIcon?: string;
   /** Icono final (clase `fi fi-rr-eye`). */
@@ -300,7 +320,17 @@ const COL_TOKEN = /^(sm|md|lg)-([1-9]|1[0-2])$|^([1-9]|1[0-2])$/;
             [options]="f.options ?? []"
             [optionsEndpoint]="endpointOf(f)"
             [optionsParams]="paramsOf(f)"
+            [optionsResponsePath]="f.optionsResponsePath ?? null"
             [optionsMapper]="f.optionsMapper ?? null"
+            [optionsValuesParam]="valuesParamOf(f)"
+            [optionsValuesEndpoint]="f.optionsValuesEndpoint ?? null"
+            [optionsValuesResponsePath]="f.optionsValuesResponsePath ?? null"
+            [optionsPaginated]="!!f.optionsPaginated"
+            [optionsPageParam]="f.optionsPageParam ?? '$page'"
+            [optionsSizeParam]="f.optionsSizeParam ?? '$size'"
+            [optionsPageSize]="f.optionsPageSize ?? 20"
+            [optionsPageStart]="f.optionsPageStart ?? 1"
+            [optionsSearchParam]="f.optionsSearchParam ?? null"
             [strictOptions]="strictOf(f)"
             [multiple]="multipleOf(f)"
             [prefixIcon]="f.prefixIcon ?? ''"
@@ -431,6 +461,10 @@ export class SiremDynamicForm {
 
   paramsOf(f: SiremFieldConfig): Record<string, unknown> {
     return { ...(f.optionsParams ?? {}), ...(f.optionsEndpointParams ?? {}) };
+  }
+
+  valuesParamOf(f: SiremFieldConfig): string | null {
+    return f.optionsValuesParam === undefined ? 'value' : f.optionsValuesParam;
   }
 
   errorOf(f: SiremFieldConfig): string {

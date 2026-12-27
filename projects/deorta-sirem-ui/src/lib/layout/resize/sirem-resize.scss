@@ -1,0 +1,384 @@
+/* Estilos de sirem-resize: contenedor redimensionable y asas por variante. */
+:host {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.sirem-resize-shell {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.sirem-resize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--sirem-radius-lg);
+  color: var(--sirem-text);
+  transition:
+    border-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    box-shadow var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-resize--variant-plain {
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--sirem-radius-md);
+  background: transparent;
+}
+
+.sirem-resize--variant-outlined {
+  padding: 1rem;
+  border: 1px solid var(--sirem-border-strong);
+  background: var(--sirem-surface);
+}
+
+.sirem-resize--variant-card {
+  padding: 1rem;
+  border: 1px solid var(--sirem-border);
+  background: var(--sirem-surface);
+  box-shadow: var(--sirem-shadow-sm);
+}
+
+.sirem-resize--variant-soft {
+  padding: 1rem;
+  border: 1px solid transparent;
+  background: var(--sirem-surface-muted);
+}
+
+.sirem-resize--variant-ghost {
+  padding: 0;
+  border: 0;
+  border-radius: var(--sirem-radius-md);
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+}
+
+.sirem-resize--variant-ghost:hover,
+.sirem-resize--variant-ghost:focus-within,
+.sirem-resize--variant-ghost.sirem-resize--resizing,
+.sirem-resize-shell:hover .sirem-resize--variant-ghost,
+.sirem-resize-shell:focus-within .sirem-resize--variant-ghost,
+.sirem-resize-shell--resizing .sirem-resize--variant-ghost {
+  outline-color: var(--sirem-border-strong);
+}
+
+.sirem-resize--variant-custom {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.sirem-resize__content {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---- Asas (centradas sobre el borde y por encima del anillo) ---- */
+.sirem-resize__handle {
+  position: absolute;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sirem-radius-pill);
+  background: transparent;
+  color: var(--sirem-text-muted);
+  font: inherit;
+  line-height: 1;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  transition:
+    background-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    border-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    box-shadow var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    opacity var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-resize__handle:focus-visible {
+  outline: none;
+}
+
+.sirem-resize__handle:focus-visible .sirem-resize__grip {
+  outline: 2px solid var(--sirem-focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--sirem-radius-pill);
+}
+
+.sirem-resize-shell--handle-custom .sirem-resize__handle:focus-visible {
+  outline: 2px solid var(--sirem-focus-ring);
+  outline-offset: 2px;
+}
+
+.sirem-resize-shell--handle-custom .sirem-resize__handle:focus-visible .sirem-resize__grip {
+  outline: none;
+}
+
+.sirem-resize__handle:hover,
+.sirem-resize__handle--active {
+  color: var(--sirem-primary);
+}
+
+.sirem-resize__handle--e {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.75rem;
+  transform: translateX(50%);
+  cursor: ew-resize;
+}
+
+.sirem-resize__handle--w {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0.75rem;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+}
+
+.sirem-resize__handle--s {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.75rem;
+  transform: translateY(50%);
+  cursor: ns-resize;
+}
+
+.sirem-resize__handle--n {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.75rem;
+  transform: translateY(-50%);
+  cursor: ns-resize;
+}
+
+.sirem-resize__handle--corner {
+  z-index: 7;
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.sirem-resize__handle--se {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+
+.sirem-resize__handle--sw {
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  cursor: nesw-resize;
+}
+
+.sirem-resize__handle--ne {
+  right: 0;
+  top: 0;
+  transform: translate(50%, -50%);
+  cursor: nesw-resize;
+}
+
+.sirem-resize__handle--nw {
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  cursor: nwse-resize;
+}
+
+.sirem-resize__grip {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  color: currentColor;
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.9px);
+  background-size: 0.333rem 0.333rem;
+  background-position: center;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+/* Variante dots: puntos de alto contraste sobre pastilla suave */
+.sirem-resize-shell--handle-dots .sirem-resize__handle--corner {
+  border: 1px solid var(--sirem-border-strong);
+  background: var(--sirem-surface);
+  color: var(--sirem-text-soft);
+  box-shadow: var(--sirem-shadow-sm);
+}
+
+.sirem-resize-shell--handle-dots .sirem-resize__handle--corner:hover,
+.sirem-resize-shell--handle-dots .sirem-resize__handle--corner:focus-visible,
+.sirem-resize-shell--handle-dots .sirem-resize__handle--corner.sirem-resize__handle--active {
+  border-color: var(--sirem-primary);
+  background: var(--sirem-tint-bg);
+  color: var(--sirem-primary);
+  box-shadow: var(--sirem-shadow-md);
+}
+
+.sirem-resize-shell--handle-dots .sirem-resize__handle--vertical .sirem-resize__grip {
+  width: 0.5rem;
+  height: 1.5rem;
+}
+
+.sirem-resize-shell--handle-dots .sirem-resize__handle--horizontal .sirem-resize__grip {
+  width: 1.5rem;
+  height: 0.5rem;
+}
+
+/* Variante line: barras más gruesas y visibles */
+.sirem-resize-shell--handle-line .sirem-resize__handle--vertical .sirem-resize__grip {
+  width: 3px;
+  height: 1.75rem;
+  border-radius: var(--sirem-radius-pill);
+  background-image: none;
+  background-color: var(--sirem-text-muted);
+}
+
+.sirem-resize-shell--handle-line .sirem-resize__handle--horizontal .sirem-resize__grip {
+  width: 1.75rem;
+  height: 3px;
+  border-radius: var(--sirem-radius-pill);
+  background-image: none;
+  background-color: var(--sirem-text-muted);
+}
+
+.sirem-resize-shell--handle-line .sirem-resize__handle--corner .sirem-resize__grip {
+  width: 1.35rem;
+  height: 3px;
+  border-radius: var(--sirem-radius-pill);
+  background-image: none;
+  background-color: var(--sirem-text-muted);
+  transform: rotate(45deg);
+}
+
+.sirem-resize-shell--handle-line .sirem-resize__handle--ne .sirem-resize__grip,
+.sirem-resize-shell--handle-line .sirem-resize__handle--sw .sirem-resize__grip {
+  transform: rotate(-45deg);
+}
+
+.sirem-resize-shell--handle-line .sirem-resize__handle:hover .sirem-resize__grip,
+.sirem-resize-shell--handle-line .sirem-resize__handle--active .sirem-resize__grip {
+  background-color: var(--sirem-primary);
+}
+
+/* Variante pill: pastilla con borde y sombra + barra en bordes */
+.sirem-resize-shell--handle-pill .sirem-resize__handle--corner {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--sirem-border-strong);
+  background: var(--sirem-surface);
+  color: var(--sirem-text);
+  box-shadow: var(--sirem-shadow-sm);
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__handle--corner:hover,
+.sirem-resize-shell--handle-pill .sirem-resize__handle--corner:focus-visible {
+  border-color: var(--sirem-primary);
+  background: var(--sirem-tint-bg);
+  color: var(--sirem-primary);
+  box-shadow: var(--sirem-shadow-md);
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__handle--corner.sirem-resize__handle--active {
+  border-color: var(--sirem-primary);
+  background: var(--sirem-primary);
+  color: var(--sirem-primary-text);
+  box-shadow: var(--sirem-shadow-md);
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__grip {
+  width: 0.625rem;
+  height: 0.625rem;
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.9px);
+  background-size: 0.3125rem 0.3125rem;
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__handle--vertical .sirem-resize__grip {
+  width: 0.375rem;
+  height: 1.75rem;
+  border-radius: var(--sirem-radius-pill);
+  background-image: none;
+  background-color: var(--sirem-text-muted);
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__handle--horizontal .sirem-resize__grip {
+  width: 1.75rem;
+  height: 0.375rem;
+  border-radius: var(--sirem-radius-pill);
+  background-image: none;
+  background-color: var(--sirem-text-muted);
+}
+
+.sirem-resize-shell--handle-pill .sirem-resize__handle--vertical:hover .sirem-resize__grip,
+.sirem-resize-shell--handle-pill .sirem-resize__handle--horizontal:hover .sirem-resize__grip,
+.sirem-resize-shell--handle-pill .sirem-resize__handle--active .sirem-resize__grip {
+  background-color: var(--sirem-primary);
+}
+
+/* Variante custom: sin estilos propios; usa handleTemplate/handleClass/handleStyle */
+.sirem-resize-shell--handle-custom .sirem-resize__handle {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.sirem-resize-shell--handle-custom .sirem-resize__grip {
+  width: 1rem;
+  height: 1rem;
+  color: var(--sirem-text-muted);
+}
+
+/* Activación: controles según modo selected / hover / always */
+.sirem-resize-shell--activation-selected .sirem-resize__handle,
+.sirem-resize-shell--activation-hover .sirem-resize__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sirem-resize-shell--activation-selected.sirem-resize-shell--active .sirem-resize__handle,
+.sirem-resize-shell--activation-selected.sirem-resize-shell--resizing .sirem-resize__handle,
+.sirem-resize-shell--activation-hover:hover .sirem-resize__handle,
+.sirem-resize-shell--activation-hover:focus-within .sirem-resize__handle,
+.sirem-resize-shell--activation-hover.sirem-resize-shell--resizing .sirem-resize__handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sirem-resize__handle:disabled,
+.sirem-resize-shell--disabled .sirem-resize__handle {
+  cursor: default;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.sirem-resize--resizing {
+  user-select: none;
+}

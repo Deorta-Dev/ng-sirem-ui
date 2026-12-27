@@ -245,6 +245,20 @@ export const CATALOG: CatalogEntry[] = [
     category: 'Datos',
     description: 'Chip de día grande para un selector rápido de fechas.',
   },
+  {
+    slug: 'sortable',
+    name: 'Sortable',
+    selector: 'sirem-sortable',
+    category: 'Datos',
+    description: 'Lista, cuadrícula y tablero de elementos ordenables con variantes, estilos y plantillas propias.',
+  },
+  {
+    slug: 'resize',
+    name: 'Resize',
+    selector: 'sirem-resize',
+    category: 'Layout',
+    description: 'Contenedores redimensionables con variantes propias, variantes personalizables, límites y teclado.',
+  },
   // Formularios
   {
     slug: 'input',
@@ -545,6 +559,14 @@ export const CATALOG: CatalogEntry[] = [
     selector: 'page-detalle',
     category: 'Ejemplos',
     description: 'Ficha con KPIs y timeline.',
+    section: 'paginas',
+  },
+  {
+    slug: 'page-sortable-resize',
+    name: 'Sortable + Resize',
+    selector: 'page-sortable-resize',
+    category: 'Ejemplos',
+    description: 'Dashboard de widgets redimensionables y reordenables combinando sortable y resize.',
     section: 'paginas',
   },
   {

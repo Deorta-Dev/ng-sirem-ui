@@ -1,0 +1,390 @@
+/* Estilos de sirem-sortable: listas, cuadrículas y tableros de elementos ordenables. */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sirem-sortable {
+  --sirem-sortable-gap: 0.75rem;
+  --sirem-sortable-min: 12rem;
+  --sirem-sortable-board-min: 17rem;
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.sirem-sortable__board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sirem-sortable-board-min), 1fr));
+  align-items: start;
+  gap: var(--sirem-sortable-gap);
+}
+
+.sirem-sortable__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sirem-sortable-gap);
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.sirem-sortable__list--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sirem-sortable-min), 1fr));
+  align-items: stretch;
+}
+
+/* Modo libre: el consumidor controla todo el grid con los inputs grid o listStyle. */
+.sirem-sortable__list--custom {
+  display: grid;
+  align-items: stretch;
+}
+
+.sirem-sortable__list--custom .sirem-sortable__item {
+  align-items: stretch;
+}
+
+.sirem-sortable__list--custom .sirem-sortable__content {
+  display: flex;
+  align-items: stretch;
+}
+
+/* ---- Elementos ---- */
+.sirem-sortable__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--sirem-radius-md);
+  background: transparent;
+  color: var(--sirem-text);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  cursor: grab;
+  user-select: none;
+  outline: none;
+  transition:
+    transform var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    box-shadow var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    border-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    background-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    opacity var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-sortable__item:focus-visible {
+  outline: 2px solid var(--sirem-focus-ring);
+  outline-offset: 2px;
+}
+
+.sirem-sortable__item:active {
+  cursor: grabbing;
+}
+
+.sirem-sortable--handle-only .sirem-sortable__item {
+  cursor: default;
+}
+
+.sirem-sortable--handle-only .sirem-sortable__item:active {
+  cursor: default;
+}
+
+.sirem-sortable--handle-only .sirem-sortable__handle:active {
+  cursor: grabbing;
+}
+
+.sirem-sortable__item--dragging {
+  display: none;
+}
+
+.sirem-sortable__item--plain {
+  border-color: transparent;
+  background: transparent;
+}
+
+.sirem-sortable__item--plain:hover {
+  background: var(--sirem-surface-muted);
+}
+
+.sirem-sortable__item--outlined {
+  border-color: var(--sirem-border-strong);
+  background: var(--sirem-surface);
+}
+
+.sirem-sortable__item--outlined:hover {
+  background: var(--sirem-surface-alt);
+}
+
+.sirem-sortable__item--card {
+  border-color: var(--sirem-border);
+  background: var(--sirem-surface);
+  box-shadow: var(--sirem-shadow-sm);
+}
+
+.sirem-sortable__item--card:hover {
+  border-color: var(--sirem-border-strong);
+  box-shadow: var(--sirem-shadow-md);
+  transform: translateY(-1px);
+}
+
+.sirem-sortable__item--soft {
+  border-color: transparent;
+  background: var(--sirem-surface-muted);
+}
+
+.sirem-sortable__item--soft:hover {
+  background: var(--sirem-surface-hover);
+}
+
+.sirem-sortable__item--sm {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.sirem-sortable__item--md {
+  padding: 0.75rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+.sirem-sortable__item--lg {
+  padding: 1rem 1.125rem;
+  font-size: 0.9375rem;
+}
+
+.sirem-sortable__handle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--sirem-border-strong);
+  border-radius: var(--sirem-radius-pill);
+  background: var(--sirem-surface);
+  color: var(--sirem-text-soft);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    background-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    border-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    box-shadow var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    opacity var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-sortable__item:hover .sirem-sortable__handle,
+.sirem-sortable__handle:hover {
+  border-color: var(--sirem-primary);
+  background: var(--sirem-tint-bg);
+  color: var(--sirem-primary);
+}
+
+.sirem-sortable__handle i {
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+
+.sirem-sortable__list .sirem-sortable__item > .sirem-sortable__handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  box-shadow: var(--sirem-shadow-sm);
+  transform: translate(50%, -50%);
+}
+
+.sirem-sortable__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sirem-sortable__label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sirem-sortable__placeholder {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  border: 1.5px dashed color-mix(in srgb, var(--sirem-primary) 45%, transparent);
+  border-radius: var(--sirem-radius-md);
+  background: var(--sirem-tint-bg);
+  animation: sirem-sortable-placeholder-in var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-sortable__empty {
+  margin: 0;
+  padding: 1.25rem 0.75rem;
+  border: 1px dashed var(--sirem-border);
+  border-radius: var(--sirem-radius-md);
+  color: var(--sirem-text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* ---- Contenedores ---- */
+.sirem-sortable__container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--sirem-radius-lg);
+  transition:
+    border-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    background-color var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease),
+    box-shadow var(--sirem-duration-fast, 120ms) var(--sirem-ease, ease);
+}
+
+.sirem-sortable__container--plain {
+  border-color: var(--sirem-border-soft);
+  background: transparent;
+}
+
+.sirem-sortable__container--outlined {
+  border-color: var(--sirem-border-strong);
+  border-style: dashed;
+  background: transparent;
+}
+
+.sirem-sortable__container--card {
+  border-color: var(--sirem-border);
+  background: var(--sirem-surface);
+  box-shadow: var(--sirem-shadow-sm);
+}
+
+.sirem-sortable__container--soft {
+  background: var(--sirem-surface-muted);
+}
+
+.sirem-sortable__container--over {
+  border-color: var(--sirem-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sirem-primary) 35%, transparent);
+}
+
+.sirem-sortable__container-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.75rem;
+}
+
+.sirem-sortable__container-titles {
+  min-width: 0;
+}
+
+.sirem-sortable__container-title {
+  margin: 0;
+  color: var(--sirem-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sirem-sortable__container-desc {
+  margin: 0.125rem 0 0;
+  color: var(--sirem-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.sirem-sortable__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.125rem 0.45rem;
+  border: 1px solid var(--sirem-border-soft);
+  border-radius: var(--sirem-radius-pill);
+  background: var(--sirem-surface);
+  color: var(--sirem-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sirem-sortable__container .sirem-sortable__empty {
+  border-color: var(--sirem-border-soft);
+  background: color-mix(in srgb, var(--sirem-surface) 45%, transparent);
+}
+
+/* ---- Fantasma que sigue al puntero ---- */
+.sirem-sortable__ghost {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--sirem-border-strong);
+  background: var(--sirem-surface);
+  box-shadow: var(--sirem-shadow-lg);
+  opacity: 0.96;
+  transform: rotate(1.5deg) scale(1.02);
+}
+
+.sirem-sortable__ghost:hover {
+  transform: rotate(1.5deg) scale(1.02);
+}
+
+/* ---- Selección: controles al hover/foco/seleccionado ---- */
+.sirem-sortable--activation-selected .sirem-sortable__list .sirem-sortable__item > .sirem-sortable__handle,
+.sirem-sortable--activation-hover .sirem-sortable__list .sirem-sortable__item > .sirem-sortable__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sirem-sortable--activation-never .sirem-sortable__list .sirem-sortable__item > .sirem-sortable__handle {
+  display: none;
+}
+
+.sirem-sortable--activation-selected .sirem-sortable__list .sirem-sortable__item--active > .sirem-sortable__handle,
+.sirem-sortable--activation-hover .sirem-sortable__list .sirem-sortable__item:hover > .sirem-sortable__handle,
+.sirem-sortable--activation-hover .sirem-sortable__list .sirem-sortable__item:focus-within > .sirem-sortable__handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- Estados globales ---- */
+.sirem-sortable--dragging {
+  cursor: grabbing;
+}
+
+.sirem-sortable--dragging .sirem-sortable__handle {
+  cursor: grabbing;
+}
+
+.sirem-sortable--disabled .sirem-sortable__item {
+  cursor: default;
+}
+
+.sirem-sortable--disabled .sirem-sortable__handle {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.sirem-sortable__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes sirem-sortable-placeholder-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}

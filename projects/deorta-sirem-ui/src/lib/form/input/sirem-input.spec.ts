@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SiremInput } from './sirem-input';
 
@@ -209,5 +211,193 @@ describe('SiremInput', () => {
     fixture.componentRef.setInput('options', [{ value: 'A', label: 'Opción A' }]);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.sirem-input__toggle')).toBeNull();
+  });
+
+  it('should fetch the label of the current single value from the remote endpoint', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('optionsEndpoint', '/api/choices');
+    fixture.componentRef.setInput('optionsResponsePath', 'result.objects');
+    fixture.componentRef.setInput('value', 'CO');
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const req = http.expectOne(
+      (r) => r.url === '/api/choices' && r.params.get('value') === 'CO',
+    );
+    req.flush({
+      result: { objects: [{ value: 'CO', label: 'Colombia' }] },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.text()).toBe('Colombia');
+    http.verify();
+  });
+
+  it('should fetch labels for multiple selected values using repeated query params', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('optionsEndpoint', '/api/choices');
+    fixture.componentRef.setInput('optionsResponsePath', 'result.objects');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('value', ['CO', 'JP']);
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    const req = http.expectOne((r) => r.url === '/api/choices');
+    expect(req.request.params.getAll('value')).toEqual(['CO', 'JP']);
+    req.flush({
+      result: {
+        objects: [
+          { value: 'CO', label: 'Colombia' },
+          { value: 'JP', label: 'Japón' },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.chips()).toEqual([
+      { value: 'CO', label: 'Colombia' },
+      { value: 'JP', label: 'Japón' },
+    ]);
+    http.verify();
+  });
+
+  it('should load remote options page by page from scrolling until the last page', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('optionsEndpoint', '/api/paged');
+    fixture.componentRef.setInput('optionsResponsePath', 'result.objects');
+    fixture.componentRef.setInput('optionsPaginated', true);
+    fixture.componentRef.setInput('optionsPageSize', 2);
+    fixture.componentRef.setInput('optionsPageStart', 1);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    c.ensureOpen();
+    fixture.detectChanges();
+    const page1 = http.expectOne(
+      (r) =>
+        r.url === '/api/paged' &&
+        r.params.get('$page') === '1' &&
+        r.params.get('$size') === '2',
+    );
+    page1.flush({
+      result: {
+        objects: [
+          { value: '1', label: 'Uno' },
+          { value: '2', label: 'Dos' },
+        ],
+        pagination: { $page: 1, $size: 2 },
+      },
+    });
+    fixture.detectChanges();
+    expect(c.suggestions().map((o) => o.label)).toEqual(['Uno', 'Dos']);
+
+    // Scroll cerca del final solicita la página siguiente.
+    c.onPanelScroll({
+      target: { scrollHeight: 100, scrollTop: 80, clientHeight: 20 },
+    } as unknown as Event);
+    const page2 = http.expectOne(
+      (r) => r.url === '/api/paged' && r.params.get('$page') === '2',
+    );
+    page2.flush({
+      result: {
+        objects: [
+          { value: '3', label: 'Tres' },
+          { value: '4', label: 'Cuatro' },
+        ],
+        pagination: { $page: 2, $size: 2 },
+      },
+    });
+    fixture.detectChanges();
+    expect(c.suggestions().length).toBe(4);
+
+    c.loadMoreRemote();
+    const page3 = http.expectOne(
+      (r) => r.url === '/api/paged' && r.params.get('$page') === '3',
+    );
+    page3.flush({
+      result: {
+        objects: [{ value: '5', label: 'Cinco' }],
+        pagination: { $page: 3, $size: 2 },
+      },
+    });
+    fixture.detectChanges();
+    expect(c.suggestions().length).toBe(5);
+
+    // Página incompleta => ya no hay más peticiones.
+    c.loadMoreRemote();
+    http.expectNone((r) => r.url === '/api/paged');
+    c.close();
+    fixture.detectChanges();
+    fixture.destroy();
+    http.verify();
+  });
+
+  it('should search remotely with debounce and restart pagination', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SiremInput);
+    fixture.componentRef.setInput('optionsEndpoint', '/api/search');
+    fixture.componentRef.setInput('optionsResponsePath', 'result.objects');
+    fixture.componentRef.setInput('optionsPaginated', true);
+    fixture.componentRef.setInput('optionsPageSize', 2);
+    fixture.componentRef.setInput('optionsSearchParam', 'search');
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    c.ensureOpen();
+    fixture.detectChanges();
+    http
+      .expectOne(
+        (r) =>
+          r.url === '/api/search' &&
+          r.params.get('$page') === '1' &&
+          r.params.get('search') === null,
+      )
+      .flush({
+        result: {
+          objects: [
+            { value: '1', label: 'Uno' },
+            { value: '2', label: 'Dos' },
+          ],
+        },
+      });
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = 'col';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    await new Promise((resolve) => setTimeout(resolve, 340));
+    fixture.detectChanges();
+    http
+      .expectOne(
+        (r) =>
+          r.url === '/api/search' &&
+          r.params.get('$page') === '1' &&
+          r.params.get('search') === 'col',
+      )
+      .flush({
+        result: { objects: [{ value: 'CO', label: 'Colombia' }] },
+      });
+    fixture.detectChanges();
+
+    expect(c.suggestions().map((o) => o.label)).toEqual(['Colombia']);
+    c.close();
+    fixture.detectChanges();
+    fixture.destroy();
+    http.verify();
   });
 });

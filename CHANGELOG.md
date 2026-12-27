@@ -2,6 +2,54 @@
 
 Todos los cambios relevantes de `@deorta-dev/ng-sirem-ui`.
 
+## [0.6.0] — 2026-12-27
+
+### Español
+
+- **Sortable (`sirem-sortable`)**
+  - Nuevo componente para ordenar elementos en `list`, `grid`, `custom` (grid libre con `gridTemplateAreas`, `itemStyle`/`itemClass`, `listStyle`/`listClass`) y `containers` (arrastre dentro y entre contenedores).
+  - Plantillas `itemTemplate` y `containerHeaderTemplate`, asas propias con la directiva `siremSortableHandle`, `handleOnly` con cursor de arrastre solo en el asa, `disabled`, teclado y anuncios `aria-live`.
+  - Activación `selected` (defecto), `hover`, `always`, `never` y alias `click`; selección única por `selectionGroup`, limpieza automática si se elimina el elemento activo y deselección al hacer clic fuera.
+  - Eventos `reordered` y `containerMoved`; doble vía en `[(items)]`, `[(containers)]` y `[(activeKey)]`.
+
+- **Resize (`sirem-resize`)**
+  - Nuevo contenedor redimensionable con variantes `plain`, `outlined`, `card`, `soft`, `ghost`, `custom` y asas `dots`, `line`, `pill`, `custom` con `handleTemplate`.
+  - Modos `sizeMode="px"` (`[(width)]`, `[(height)]`) y `sizeMode="grid"` (`[(columnSpan)]`, `[(rowSpan)]` con `grid-column`/`grid-row: span N`), `axis="x|y|both"`, límites min/max, `aspectRatio`, `grid`, teclado y eventos `resizeStart`/`resizeMove`/`resizeEnd`.
+  - Activación `selected`/`hover`/`always`/`never`, selección única con deselección al hacer clic fuera y controles centrados sobre el borde.
+
+- **Demos**
+  - Nuevas páginas `/demo/sortable`, `/demo/resize` (variantes propias, personalizables, grid con animación FLIP y ejes independientes) y `/demo/page-sortable-resize` (dashboard combinado redimensionable y reordenable).
+
+- **Input remoto (`sirem-input-field`)**
+  - **Labels de valores actuales:** `optionsValuesParam` (por defecto `'value'`) consulta al endpoint los labels de los valores seleccionados (único o múltiple) que no estén entre las opciones cargadas. `optionsValuesEndpoint` y `optionsValuesResponsePath` permiten personalizar endpoint/ruta; acepta array de opciones o mapa `{ value: label }`.
+  - **Paginación e scroll infinito:** `optionsPaginated` carga páginas sucesivas al llegar al final del listado (`optionsPageParam`=`$page`, `optionsSizeParam`=`$size`, `optionsPageSize`, `optionsPageStart`), con `loadingMore`, auto-carga si el panel no tiene scroll y detección de fin por página vacía/incompleta, sin nuevos elementos, `total`/`totalPages` o `hasMore`/`hasNext`.
+  - **Búsqueda remota dinámica:** `optionsSearchParam` (p. ej. `'search'`) consulta con antirrebote y reinicia la paginación en cada búsqueda; sin él, el filtrado sigue siendo local.
+  - Propagadas las nuevas opciones y `optionsResponsePath` en `sirem-dynamic-form` (`SiremFieldConfig`).
+  - Nueva clave i18n `form.loadingMoreOptions` (ES/EN) y variantes demo en `/demo/input` con endpoint paginado simulado.
+
+### English
+
+- **Sortable (`sirem-sortable`)**
+  - New component for sorting items in `list`, `grid`, `custom` (free grid with `gridTemplateAreas`, `itemStyle`/`itemClass`, `listStyle`/`listClass`) and `containers` (drag within and between containers).
+  - `itemTemplate` and `containerHeaderTemplate`, custom handles with the `siremSortableHandle` directive, `handleOnly` with grab cursor only on the handle, `disabled`, keyboard support and `aria-live` announcements.
+  - Activation `selected` (default), `hover`, `always`, `never` and `click` alias; single selection per `selectionGroup`, automatic cleanup when the active item is removed and deselection on outside click.
+  - `reordered` and `containerMoved` events; two-way `[(items)]`, `[(containers)]` and `[(activeKey)]`.
+
+- **Resize (`sirem-resize`)**
+  - New resizable container with `plain`, `outlined`, `card`, `soft`, `ghost`, `custom` variants and `dots`, `line`, `pill`, `custom` handles with `handleTemplate`.
+  - `sizeMode="px"` (`[(width)]`, `[(height)]`) and `sizeMode="grid"` (`[(columnSpan)]`, `[(rowSpan)]` with `grid-column`/`grid-row: span N`), `axis="x|y|both"`, min/max limits, `aspectRatio`, `grid`, keyboard support and `resizeStart`/`resizeMove`/`resizeEnd` events.
+  - Activation `selected`/`hover`/`always`/`never`, single selection with outside-click deselection and controls centered on the border.
+
+- **Demos**
+  - New pages `/demo/sortable`, `/demo/resize` (built-in variants, customizable variants, grid with FLIP animation and independent axes) and `/demo/page-sortable-resize` (combined resizable and sortable dashboard).
+
+- **Remote input (`sirem-input-field`)**
+  - **Current value labels:** `optionsValuesParam` (`'value'` by default) queries the endpoint for labels of selected values (single or multiple) missing from loaded options. `optionsValuesEndpoint` and `optionsValuesResponsePath` customize endpoint/path; accepts an options array or a `{ value: label }` map.
+  - **Pagination and infinite scroll:** `optionsPaginated` loads successive pages at the end of the list (`optionsPageParam`=`$page`, `optionsSizeParam`=`$size`, `optionsPageSize`, `optionsPageStart`), with `loadingMore`, auto-load when the panel does not scroll, and end detection by empty/short page, no new items, `total`/`totalPages` or `hasMore`/`hasNext`.
+  - **Dynamic remote search:** `optionsSearchParam` (e.g. `'search'`) queries with debounce and restarts pagination on each search; when omitted, filtering remains local.
+  - New options and `optionsResponsePath` propagated through `sirem-dynamic-form` (`SiremFieldConfig`).
+  - New i18n key `form.loadingMoreOptions` (ES/EN) and demo variants at `/demo/input` with a simulated paginated endpoint.
+
 ## [0.5.0] — 2026-12-21
 
 ### Español

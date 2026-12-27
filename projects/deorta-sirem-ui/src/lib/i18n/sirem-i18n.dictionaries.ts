@@ -21,6 +21,7 @@ export const SIREM_I18N_ES: SiremI18nDictionary = {
 
   // Formularios
   'form.loadingOptions': 'Cargando opciones…',
+  'form.loadingMoreOptions': 'Cargando más opciones…',
   'form.uploadImage': 'Subir imagen',
   'form.submit': 'Guardar',
   'form.cancel': 'Cancelar',
@@ -90,6 +91,7 @@ export const SIREM_I18N_EN: SiremI18nDictionary = {
 
   // Formularios
   'form.loadingOptions': 'Loading options…',
+  'form.loadingMoreOptions': 'Loading more options…',
   'form.uploadImage': 'Upload image',
   'form.submit': 'Submit',
   'form.cancel': 'Cancel',

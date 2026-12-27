@@ -200,6 +200,11 @@
   color: var(--color-red-600, #dc2626);
 }
 
+.sirem-input__state--more {
+  color: var(--sirem-text-faint);
+  font-size: 0.8125rem;
+}
+
 .sirem-input__option-btn {
   display: flex;
   width: 100%;

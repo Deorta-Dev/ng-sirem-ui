@@ -53,6 +53,9 @@ import { CalendarDemoPage } from './pages/calendar-demo/calendar-demo-page';
 import { AgendaDemoPage } from './pages/agenda-demo/agenda-demo-page';
 import { SparklineDemoPage } from './pages/sparkline-demo/sparkline-demo-page';
 import { DateChipDemoPage } from './pages/date-chip-demo/date-chip-demo-page';
+import { SortableDemoPage } from './pages/sortable-demo/sortable-demo-page';
+import { SortableResizeDemoPage } from './pages/sortable-resize-demo/sortable-resize-demo-page';
+import { ResizeDemoPage } from './pages/resize-demo/resize-demo-page';
 import { SegmentedDemoPage } from './pages/segmented-demo/segmented-demo-page';
 import { TooltipDemoPage } from './pages/tooltip-demo/tooltip-demo-page';
 import { StickyDemoPage } from './pages/sticky-demo/sticky-demo-page';
@@ -139,6 +142,9 @@ export const routes: Routes = [
   { path: 'demo/chart', component: ChartDemoPage },
   { path: 'demo/sparkline', component: SparklineDemoPage },
   { path: 'demo/date-chip', component: DateChipDemoPage },
+  { path: 'demo/sortable', component: SortableDemoPage },
+  { path: 'demo/resize', component: ResizeDemoPage },
+  { path: 'demo/page-sortable-resize', component: SortableResizeDemoPage },
   { path: 'demo/segmented', component: SegmentedDemoPage },
   { path: 'demo/input', component: InputDemoPage },
   { path: 'demo/phone-field', component: PhoneFieldDemoPage },

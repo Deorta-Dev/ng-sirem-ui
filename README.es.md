@@ -162,6 +162,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremPhone`](#siremphone)
     - [`SiremPopupCard`](#sirempopupcard)
     - [`SiremRadioGroup`](#siremradiogroup)
+    - [`SiremResize`](#siremresize)
     - [`SiremRichText`](#siremrichtext)
     - [`SiremSearchField`](#siremsearchfield)
     - [`SiremSearchPalette`](#siremsearchpalette)
@@ -170,6 +171,7 @@ Todas las propiedades documentadas de cada artefacto: tipo, valor por defecto, p
     - [`SiremSheet`](#siremsheet)
     - [`SiremSidebar`](#siremsidebar)
     - [`SiremSkeleton`](#siremskeleton)
+    - [`SiremSortable`](#siremsortable)
     - [`SiremSparkline`](#siremsparkline)
     - [`SiremSpinner`](#siremspinner)
     - [`SiremStatCard`](#siremstatcard)
@@ -1675,6 +1677,16 @@ Formulario dinámico dirigido por configuración (equivale a `lo-form-dynamic`, 
         - `optionsParams?` · `Record<string, unknown>` — Query params del endpoint.
         - `optionsEndpointParams?` · `Record<string, unknown>` — Alias Lion: `optionsEndpointParams`.
         - `optionsMapper?` · `SiremOptionsMapper` — Convierte cada elemento remoto en `{ value, label }`.
+        - `optionsResponsePath?` · `string | null` — Ruta por puntos hasta el array de opciones en la respuesta remota.
+        - `optionsValuesParam?` · `string | null` — Query param para obtener labels de los valores actuales (defecto `'value'`).
+        - `optionsValuesEndpoint?` · `string | null` — Endpoint opcional para labels de valores actuales.
+        - `optionsValuesResponsePath?` · `string | null` — Ruta opcional de respuesta para labels de valores actuales.
+        - `optionsPaginated?` · `boolean` — Activa la carga paginada al llegar al final de las opciones.
+        - `optionsPageParam?` · `string` — Query param de página (defecto `$page`).
+        - `optionsSizeParam?` · `string` — Query param de tamaño de página (defecto `$size`).
+        - `optionsPageSize?` · `number` — Tamaño de página cuando `optionsPaginated` está activo.
+        - `optionsPageStart?` · `number` — Primera página (1 por defecto).
+        - `optionsSearchParam?` · `string | null` — Query param de búsqueda remota (p. ej. `'search'`).
         - `prefixIcon?` · `string` — Icono inicial (clase `fi fi-rr-user`).
         - `suffixIcon?` · `string` — Icono final (clase `fi fi-rr-eye`).
         - `rows?` · `number`
@@ -1848,6 +1860,24 @@ Campo de texto con autocompletado integrado (doble vía con `[(value)]`). - Sin 
     Ruta por puntos hasta el array dentro de la respuesta (p. ej. `"items"`, `"result.objects"`, `"data.items"`). Sin definir acepta un array directo o `{ objects: [...] }`.
 - **`optionsMapper`** · `SiremOptionsMapper | null`
     Convierte cada elemento remoto en `{ value, label }`.
+- **`optionsValuesParam`** · `string | null` · _por defecto `'value'`_
+    Query param para consultar labels de los valores seleccionados actuales (único o múltiple). Por defecto `'value'`; `null` desactiva la consulta.
+- **`optionsValuesEndpoint`** · `string | null`
+    URL opcional para obtener los labels de los valores actuales. Si se omite se usa el mismo `optionsEndpoint`.
+- **`optionsValuesResponsePath`** · `string | null`
+    Ruta de respuesta para los labels de valores actuales; si se omite usa `optionsResponsePath` (acepta array o mapa `{ value: label }`).
+- **`optionsPaginated`** · `boolean` · _por defecto `false`_
+    Activa la carga de más páginas al llegar al final del listado.
+- **`optionsPageParam`** · `string` · _por defecto `'$page'`_
+    Query param de página (defecto `$page`).
+- **`optionsSizeParam`** · `string` · _por defecto `'$size'`_
+    Query param de tamaño de página (defecto `$size`).
+- **`optionsPageSize`** · `number` · _por defecto `20`_
+    Tamaño de página solicitado cuando `optionsPaginated` está activo.
+- **`optionsPageStart`** · `number` · _por defecto `1`_
+    Número de la primera página (1 por defecto; usa 0 para APIs base 0).
+- **`optionsSearchParam`** · `string | null`
+    Query param de búsqueda remota (p. ej. `'search'`). Si se define, al escribir se consulta de nuevo el endpoint con antirrebote y se reinicia la paginación. Si se omite, el filtrado es local.
 - **`strictOptions`** · `boolean` · _por defecto `false`_
     Solo admite valores de la lista → se comporta como select.
 - **`isStrict`** · `boolean` · _por defecto `false`_
@@ -2443,6 +2473,196 @@ Grupo de opciones excluyentes (tipo de persona, régimen…).
         - `value` · `string | number`
         - `label` · `string`
 
+### `SiremResize`
+
+Selector: `sirem-resize` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/resize)
+
+Contenedor redimensionable por puntero o teclado, con variantes propias y una variante `custom` totalmente personalizable.
+
+#### Entradas
+
+- **`sizeMode`** · `SiremResizeSizeMode` · _por defecto `'px'`_
+    Modo de medida: `px` (píxeles con `width`/`height`) o `grid` (celdas con `columnSpan`/`rowSpan`).
+    - **Valores:**
+      - `px` — Redimensiona en píxeles usando `width`/`height` y los límites en px. Es el valor por defecto.
+      - `grid` — Redimensiona en celdas de grid usando `columnSpan`/`rowSpan`; el host recibe `grid-column: span N` y `grid-row: span M`.
+- **`axis`** · `SiremResizeAxis` · _por defecto `'both'`_
+    Eje permitido: `both`, `x` (solo ancho/columnas) o `y` (solo alto/filas).
+    - **Valores:**
+      - `both` — Permite cambiar ancho/columnas y alto/filas. Es el valor por defecto.
+      - `x` — Solo horizontal: ancho en modo px o columnas en modo grid.
+      - `y` — Solo vertical: alto en modo px o filas en modo grid.
+- **`width`** · `number | null`
+    Ancho en px; `null` deja que lo determine el contenido/CSS. Admite `[(width)]`. Aplica en `sizeMode="px"`.
+- **`height`** · `number | null`
+    Alto en px; `null` deja que lo determine el contenido/CSS. Admite `[(height)]`. Aplica en `sizeMode="px"`.
+- **`columnSpan`** · `number | null`
+    Columnas de grid que ocupa; aplica en `sizeMode="grid"` y estiliza el host con `grid-column: span N`.
+- **`rowSpan`** · `number | null`
+    Filas de grid que ocupa; aplica en `sizeMode="grid"` y estiliza el host con `grid-row: span M`.
+- **`variant`** · `SiremResizeVariant` · _por defecto `'card'`_
+    Estilo visual del contenedor: `plain`, `outlined`, `card`, `soft`, `ghost` o `custom`.
+    - **Valores:**
+      - `plain` — Sin fondo ni borde; solo relleno interior.
+      - `outlined` — Superficie con borde marcado, sin sombra.
+      - `card` — Tarjeta con superficie, borde suave y sombra. Es el valor por defecto.
+      - `soft` — Fondo gris suave sin borde.
+      - `ghost` — Contenedor casi imperceptible: sin fondo, borde ni relleno; las asas se suavizan y aparece un contorno discontinuo al pasar el cursor o enfocar.
+      - `custom` — Sin estilos propios: el consumidor define `containerClass`/`containerStyle`.
+- **`activation`** · `SiremResizeActivation` · _por defecto `'selected'`_
+    Cuándo mostrar los controles: `always`, `hover`, `selected` (solo seleccionado) o `click` (alias de `selected`).
+    - **Valores:**
+      - `always` — Los controles están siempre visibles.
+      - `hover` — Los controles aparecen al pasar el cursor o enfocar.
+      - `selected` — Los controles aparecen solo mientras el elemento está seleccionado. Es el valor por defecto.
+      - `click` — Alias heredado de `selected`.
+- **`active`** · `boolean` · _por defecto `false`_
+    Estado activo (doble vía). En `activation="selected"`/`"click"`/`"always"` se alterna al pulsar el contenedor.
+- **`selectionGroup`** · `string` · _por defecto `'default'`_
+    Grupo de selección única: al activar otra instancia del mismo grupo se desactiva la anterior.
+- **`handleVariant`** · `SiremResizeHandleVariant` · _por defecto `'pill'`_
+    Estilo visual del asa: `dots`, `line`, `pill` o `custom`.
+    - **Valores:**
+      - `dots` — Puntos discretos sobre el borde o la esquina.
+      - `line` — Barra fina (o diagonal en esquinas) para un acabado minimalista.
+      - `pill` — Pastilla con fondo y borde en las esquinas y barra en los bordes. Es el valor por defecto.
+      - `custom` — Asa personalizable con `handleTemplate`, `handleClass` o `handleStyle`.
+- **`handles`** · `SiremResizeEdge[]` · _por defecto `['se']`_
+    Bordes o esquinas que muestran asa (p. ej. `['se']` o `['e', 's', 'se']`).
+- **`gridColumnWidth`** · `number` · _por defecto `220`_
+    Ancho de una columna de grid en px para convertir el arrastre en columnas (`sizeMode="grid"`).
+- **`gridRowHeight`** · `number` · _por defecto `140`_
+    Alto de una fila de grid en px para convertir el arrastre en filas (`sizeMode="grid"`).
+- **`gridGap`** · `number` · _por defecto `0`_
+    Separación entre celdas del grid en px (`sizeMode="grid"`).
+- **`minColumns`** · `number` · _por defecto `1`_
+    Mínimo de columnas de grid que puede ocupar (`sizeMode="grid"`).
+- **`maxColumns`** · `number | null`
+    Máximo de columnas de grid que puede ocupar; `null` = sin máximo (`sizeMode="grid"`).
+- **`minRows`** · `number` · _por defecto `1`_
+    Mínimo de filas de grid que puede ocupar (`sizeMode="grid"`).
+- **`maxRows`** · `number | null`
+    Máximo de filas de grid que puede ocupar; `null` = sin máximo (`sizeMode="grid"`).
+- **`minWidth`** · `number` · _por defecto `120`_
+    Ancho mínimo en px (`sizeMode="px"`).
+- **`minHeight`** · `number` · _por defecto `80`_
+    Alto mínimo en px (`sizeMode="px"`).
+- **`maxWidth`** · `number | null`
+    Ancho máximo en px; `null` = sin máximo (`sizeMode="px"`).
+- **`maxHeight`** · `number | null`
+    Alto máximo en px; `null` = sin máximo (`sizeMode="px"`).
+- **`aspectRatio`** · `number | null`
+    Relación de aspecto width/height a mantener en `sizeMode="px"` (p. ej. `16 / 9`).
+- **`grid`** · `number | null`
+    Paso de ajuste a cuadrícula en px (`sizeMode="px"`); `null` = movimiento libre.
+- **`step`** · `number` · _por defecto `8`_
+    Incremento en px (o en celdas) al redimensionar con las flechas del teclado.
+- **`disabled`** · `boolean` · _por defecto `false`_
+    Desactiva el redimensionado.
+- **`containerClass`** · `string` · _por defecto `''`_
+    Clases CSS extra para el contenedor (útil con `variant="custom"`).
+- **`containerStyle`** · `SiremResizeStyle | null`
+    Estilos CSS extra para el contenedor (útil con `variant="custom"`).
+- **`handleClass`** · `string` · _por defecto `''`_
+    Clases CSS extra para cada asa (útil con `handleVariant="custom"`).
+- **`handleStyle`** · `SiremResizeStyle | null`
+    Estilos CSS extra para cada asa (útil con `handleVariant="custom"`).
+- **`handleTemplate`** · `TemplateRef<SiremResizeHandleContext> | null`
+    Plantilla personalizada para el contenido de cada asa.
+
+#### Salidas
+
+- **`resizeStart`** · `SiremResizeInfo`
+    Se emite al empezar a redimensionar.
+    - **Devuelve:**
+      - `width` · `number | null` — Ancho actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `height` · `number | null` — Alto actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Columnas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `rowSpan` · `number | null` — Filas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `edge` · `SiremResizeEdge` — Borde o esquina que se está arrastrando.
+- **`resizeMove`** · `SiremResizeInfo`
+    Se emite en cada cambio de tamaño.
+    - **Devuelve:**
+      - `width` · `number | null` — Ancho actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `height` · `number | null` — Alto actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Columnas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `rowSpan` · `number | null` — Filas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `edge` · `SiremResizeEdge` — Borde o esquina que se está arrastrando.
+- **`resizeEnd`** · `SiremResizeInfo`
+    Se emite al terminar el redimensionado.
+    - **Devuelve:**
+      - `width` · `number | null` — Ancho actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `height` · `number | null` — Alto actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Columnas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `rowSpan` · `number | null` — Filas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+      - `edge` · `SiremResizeEdge` — Borde o esquina que se está arrastrando.
+
+#### Tipos y esquemas
+
+- **`SiremResizeSizeMode`** · _unión_
+    Modo de medición del redimensionado: píxeles libres o celdas de grid (columnas/filas).
+    - **Definición:** `'px' | 'grid'`
+    - `px` — Redimensiona en píxeles usando `width`/`height` y los límites en px. Es el valor por defecto.
+    - `grid` — Redimensiona en celdas de grid usando `columnSpan`/`rowSpan`; el host recibe `grid-column: span N` y `grid-row: span M`.
+- **`SiremResizeAxis`** · _unión_
+    Eje permitido al redimensionar: ambos, solo horizontal (ancho/columnas) o solo vertical (alto/filas).
+    - **Definición:** `'both' | 'x' | 'y'`
+    - `both` — Permite cambiar ancho/columnas y alto/filas. Es el valor por defecto.
+    - `x` — Solo horizontal: ancho en modo px o columnas en modo grid.
+    - `y` — Solo vertical: alto en modo px o filas en modo grid.
+- **`SiremResizeVariant`** · _unión_
+    Estilo visual del contenedor redimensionable.
+    - **Definición:** `'plain' | 'outlined' | 'card' | 'soft' | 'ghost' | 'custom'`
+    - `plain` — Sin fondo ni borde; solo relleno interior.
+    - `outlined` — Superficie con borde marcado, sin sombra.
+    - `card` — Tarjeta con superficie, borde suave y sombra. Es el valor por defecto.
+    - `soft` — Fondo gris suave sin borde.
+    - `ghost` — Contenedor casi imperceptible: sin fondo, borde ni relleno; las asas se suavizan y aparece un contorno discontinuo al pasar el cursor o enfocar.
+    - `custom` — Sin estilos propios: el consumidor define `containerClass`/`containerStyle`.
+- **`SiremResizeActivation`** · _unión_
+    Cuándo mostrar los controles de redimensionado.
+    - **Definición:** `'always' | 'hover' | 'selected' | 'click'`
+    - `always` — Los controles están siempre visibles.
+    - `hover` — Los controles aparecen al pasar el cursor o enfocar.
+    - `selected` — Los controles aparecen solo mientras el elemento está seleccionado. Es el valor por defecto.
+    - `click` — Alias heredado de `selected`.
+- **`SiremResizeHandleVariant`** · _unión_
+    Estilo visual del asa de redimensionado.
+    - **Definición:** `'dots' | 'line' | 'pill' | 'custom'`
+    - `dots` — Puntos discretos sobre el borde o la esquina.
+    - `line` — Barra fina (o diagonal en esquinas) para un acabado minimalista.
+    - `pill` — Pastilla con fondo y borde en las esquinas y barra en los bordes. Es el valor por defecto.
+    - `custom` — Asa personalizable con `handleTemplate`, `handleClass` o `handleStyle`.
+- **`SiremResizeEdge`** · _unión_
+    Borde o esquina desde la que se puede redimensionar.
+    - **Definición:** `'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'`
+    - `n` — Borde superior.
+    - `s` — Borde inferior.
+    - `e` — Borde derecho.
+    - `w` — Borde izquierdo.
+    - `ne` — Esquina superior derecha.
+    - `nw` — Esquina superior izquierda.
+    - `se` — Esquina inferior derecha. Es la opción por defecto.
+    - `sw` — Esquina inferior izquierda.
+- **`SiremResizeStyle`** · _alias_
+    Mapa de propiedades CSS para `containerStyle`/`handleStyle` (nombres kebab-case o camelCase).
+    - **Definición:** `Record<string, string | number | null | undefined>`
+- **`SiremResizeHandleContext`** · _interfaz_
+    Contexto que recibe `handleTemplate` en cada asa. Se usa `let-edge` (equivale a `$implicit`) y opcionalmente `let-width`/`let-height`/`let-resizing`.
+    - **Campos:**
+        - `edge` · `SiremResizeEdge` — Borde o esquina del asa actual, alias explícito.
+        - `width` · `number | null` — Ancho actual en px o `null`.
+        - `height` · `number | null` — Alto actual en px o `null`.
+        - `resizing` · `boolean` — `true` mientras esta asa se está arrastrando.
+- **`SiremResizeInfo`** · _interfaz_
+    Datos que acompañan a los eventos de redimensionado.
+    - **Campos:**
+        - `width` · `number | null` — Ancho actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+        - `height` · `number | null` — Alto actual en px, o `null` si sigue siendo automático (o si `sizeMode="grid"`).
+        - `columnSpan` · `number | null` — Columnas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+        - `rowSpan` · `number | null` — Filas de grid ocupadas en `sizeMode="grid"`, o `null` en modo píxeles.
+        - `edge` · `SiremResizeEdge` — Borde o esquina que se está arrastrando.
+
 ### `SiremRichText`
 
 Selector: `sirem-rich-text` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/rich-text)
@@ -2932,6 +3152,200 @@ Esqueleto de carga (`sirem-skeleton`) para sustituir contenido mientras llega de
     - `shimmer`
     - `pulse`
     - `none`
+
+### `SiremSortable`
+
+Selector: `sirem-sortable` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/sortable)
+
+Lista, cuadrícula o tablero de elementos ordenables por arrastre o teclado.
+
+#### Entradas
+
+- **`layout`** · `SiremSortableLayout` · _por defecto `'list'`_
+    Disposición: `list` (lista vertical), `grid` (cuadrícula), `custom` (grid libre + estilos por elemento) o `containers` (tablero con contenedores).
+    - **Valores:**
+      - `list` — Lista vertical de elementos.
+      - `grid` — Cuadrícula configurable con `columns`, `gridTemplateColumns` o ancho mínimo automático.
+      - `custom` — Grid y estilos totalmente libres: `gridTemplateRows`, `gridTemplateAreas`, `listStyle`, `itemClass` e `itemStyle`.
+      - `containers` — Tablero con varios contenedores; admite arrastrar dentro y entre ellos.
+- **`items`** · `T[]` · _por defecto `[]`_
+    Elementos de la lista o cuadrícula; admite doble vía `[(items)]`.
+- **`containers`** · `SiremSortableContainer<T>[]` · _por defecto `[]`_
+    Contenedores del modo tablero (`layout="containers"`); admite doble vía `[(containers)]`.
+- **`variant`** · `SiremSortableVariant` · _por defecto `'card'`_
+    Estilo visual de cada elemento.
+    - **Valores:**
+      - `plain` — Sin fondo ni borde; solo un cambio de fondo al pasar el cursor.
+      - `outlined` — Superficie con borde marcado, sin sombra.
+      - `card` — Tarjeta con superficie, borde suave y sombra. Es el valor por defecto.
+      - `soft` — Fondo gris suave sin borde. Es el valor por defecto de los contenedores.
+- **`size`** · `SiremSortableSize` · _por defecto `'md'`_
+    Tamaño de cada elemento: `sm`, `md` o `lg`.
+    - **Valores:**
+      - `sm` — Compacto, ideal para listas densas.
+      - `md` — Tamaño base. Es el valor por defecto.
+      - `lg` — Amplio, con más aire y texto más grande.
+- **`containerVariant`** · `SiremSortableVariant` · _por defecto `'soft'`_
+    Estilo visual de cada contenedor en modo `containers`.
+    - **Valores:**
+      - `plain` — Sin fondo ni borde; solo un cambio de fondo al pasar el cursor.
+      - `outlined` — Superficie con borde marcado, sin sombra.
+      - `card` — Tarjeta con superficie, borde suave y sombra. Es el valor por defecto.
+      - `soft` — Fondo gris suave sin borde. Es el valor por defecto de los contenedores.
+- **`containerItemLayout`** · `'list' | 'grid'` · _por defecto `'list'`_
+    Disposición interna de los elementos de cada contenedor: `list` o `grid`.
+    - **Valores:**
+      - `list` — Los elementos del contenedor se apilan en vertical.
+      - `grid` — Los elementos del contenedor se reparten en cuadrícula.
+- **`columns`** · `number | null`
+    Número fijo de columnas para la cuadrícula (lista/cuadrícula y contenedores).
+- **`gridTemplateColumns`** · `string | null`
+    `grid-template-columns` CSS propio para la cuadrícula de elementos (tiene prioridad sobre `columns`).
+- **`gridTemplateRows`** · `string | null`
+    `grid-template-rows` CSS propio (aplica en `layout="grid"` y `layout="custom"`).
+- **`gridTemplateAreas`** · `string | null`
+    `grid-template-areas` CSS propio: define zonas con nombre para organizar el grid a medida.
+- **`gridAutoFlow`** · `string | null`
+    `grid-auto-flow` CSS (`row`, `column`, `dense`, `row dense`, `column dense`…).
+- **`gridAutoRows`** · `string | null`
+    `grid-auto-rows` CSS para las filas generadas automáticamente.
+- **`minItemWidth`** · `string` · _por defecto `'12rem'`_
+    Ancho mínimo de cada elemento cuando se usa la cuadrícula automática.
+- **`listClass`** · `string` · _por defecto `''`_
+    Clases CSS extra para el contenedor de la lista/cuadrícula (`layout` distinto de `containers`).
+- **`listStyle`** · `SiremSortableStyle | null`
+    Estilos CSS extra para el contenedor de la lista/cuadrícula; permite cualquier layout (grid, flex, columnas…).
+- **`itemClass`** · `SiremSortableItemClassFn<T>` · _por defecto `() => ''`_
+    Función que devuelve clases CSS extra por elemento: `(item, index) => 'mi-clase'`.
+- **`itemStyle`** · `SiremSortableItemStyleFn<T>` · _por defecto `() => null`_
+    Función que devuelve estilos CSS extra por elemento: `(item, index) => ({ 'grid-area': 'hero' })`.
+- **`containerColumns`** · `number | null`
+    Columnas del tablero en modo `containers`.
+- **`containerGridTemplateColumns`** · `string | null`
+    `grid-template-columns` CSS propio para el tablero de contenedores.
+- **`containerMinWidth`** · `string` · _por defecto `'17rem'`_
+    Ancho mínimo de cada contenedor en modo `containers`.
+- **`gap`** · `string` · _por defecto `'0.75rem'`_
+    Separación entre elementos y contenedores (cualquier longitud CSS).
+- **`showHandle`** · `boolean` · _por defecto `true`_
+    Muestra el asa de arrastre integrada; si se oculta, usa toda la tarjeta o una asa propia con `siremSortableHandle`.
+- **`handleOnly`** · `boolean` · _por defecto `false`_
+    Permite iniciar el arrastre solo desde un asa (`siremSortableHandle`/`data-sirem-sortable-handle`).
+- **`activation`** · `SiremSortableActivation` · _por defecto `'selected'`_
+    Cuándo mostrar los controles: `always`, `hover`, `selected` (seleccionado), `click` (alias de `selected`) o `never` (nunca).
+    - **Valores:**
+      - `always` — Los controles están siempre visibles.
+      - `hover` — Los controles aparecen al pasar el cursor o enfocar.
+      - `selected` — Los controles aparecen solo mientras el elemento está seleccionado. Es el valor por defecto.
+      - `click` — Alias heredado de `selected`.
+      - `never` — Los controles nunca se muestran; se puede arrastrar toda la tarjeta o usar el teclado.
+- **`activeKey`** · `unknown | null`
+    Elemento seleccionado (clave de `trackBy` o índice); `null` = ninguno.
+- **`selectionGroup`** · `string` · _por defecto `'default'`_
+    Grupo de selección única: al activar otro elemento o componente del mismo grupo se desactiva el anterior.
+- **`keyboard`** · `boolean` · _por defecto `true`_
+    Habilita mover elementos con las flechas del teclado cuando tienen el foco.
+- **`disabled`** · `boolean` · _por defecto `false`_
+    Desactiva la reordenación (visual y por teclado).
+- **`labelKey`** · `string | null`
+    Clave del objeto que se usa como etiqueta por defecto cuando no se da `itemTemplate`.
+- **`trackBy`** · `SiremSortableTrackFn<T>` · _por defecto `defaultTrack`_
+    Función de seguimiento para `@for`; por defecto usa `item.id` o el índice.
+- **`itemTemplate`** · `TemplateRef<SiremSortableItemContext<T>> | null`
+    Plantilla personalizada para cada elemento; recibe `let-item`, `let-index` y `let-containerId`.
+- **`containerHeaderTemplate`** · `TemplateRef<SiremSortableContainerHeaderContext<T>> | null`
+    Plantilla personalizada para la cabecera de cada contenedor; recibe `let-container`, `let-index` y `let-count`.
+- **`ariaLabel`** · `string` · _por defecto `'Elementos ordenables'`_
+    Texto accesible del grupo o lista.
+- **`emptyText`** · `string` · _por defecto `'Sin elementos.'`_
+    Texto cuando la lista está vacía.
+- **`containerEmptyText`** · `string` · _por defecto `'Arrastra elementos aquí.'`_
+    Texto cuando un contenedor está vacío.
+
+#### Salidas
+
+- **`reordered`** · `SiremSortableMoveEvent<T>`
+    Se emite después de reordenar en modo `list`, `grid` o `custom`.
+- **`containerMoved`** · `SiremSortableContainerMoveEvent<T>`
+    Se emite después de mover un elemento dentro o entre contenedores.
+
+#### Tipos y esquemas
+
+- **`SiremSortableLayout`** · _unión_
+    Disposición del componente `sirem-sortable`.
+    - **Definición:** `'list' | 'grid' | 'custom' | 'containers'`
+    - `list` — Lista vertical de elementos.
+    - `grid` — Cuadrícula configurable con `columns`, `gridTemplateColumns` o ancho mínimo automático.
+    - `custom` — Grid y estilos totalmente libres: `gridTemplateRows`, `gridTemplateAreas`, `listStyle`, `itemClass` e `itemStyle`.
+    - `containers` — Tablero con varios contenedores; admite arrastrar dentro y entre ellos.
+- **`SiremSortableContainer`** · _interfaz_
+    Contenedor de elementos para el modo `containers` (p. ej. una columna de tablero).
+    - **Campos:**
+        - `id` · `string` — Identificador único del contenedor.
+        - `title?` · `string` — Título visible en la cabecera por defecto.
+        - `description?` · `string` — Descripción corta opcional en la cabecera por defecto.
+        - `items` · `T[]` — Elementos que contiene el contenedor.
+- **`SiremSortableVariant`** · _unión_
+    Estilo visual de cada elemento o contenedor ordenable.
+    - **Definición:** `'plain' | 'outlined' | 'card' | 'soft'`
+    - `plain` — Sin fondo ni borde; solo un cambio de fondo al pasar el cursor.
+    - `outlined` — Superficie con borde marcado, sin sombra.
+    - `card` — Tarjeta con superficie, borde suave y sombra. Es el valor por defecto.
+    - `soft` — Fondo gris suave sin borde. Es el valor por defecto de los contenedores.
+- **`SiremSortableSize`** · _unión_
+    Tamaño (relleno y tipografía) de los elementos ordenables.
+    - **Definición:** `'sm' | 'md' | 'lg'`
+    - `sm` — Compacto, ideal para listas densas.
+    - `md` — Tamaño base. Es el valor por defecto.
+    - `lg` — Amplio, con más aire y texto más grande.
+- **`SiremSortableStyle`** · _alias_
+    Mapa de propiedades CSS para `listStyle`/`itemStyle` (nombres kebab-case o camelCase).
+    - **Definición:** `Record<string, string | number | null | undefined>`
+- **`SiremSortableItemClassFn`** · _alias_
+    Devuelve clases CSS extra para un elemento según sus datos y posición.
+    - **Definición:** `(item: T, index: number) => string`
+- **`SiremSortableItemStyleFn`** · _alias_
+    Devuelve estilos CSS extra para un elemento según sus datos y posición. En `layout="custom"` permite asignar `grid-area`, `grid-column`, `grid-row`, etc.
+    - **Definición:** `( item: T, index: number, ) => SiremSortableStyle | null`
+- **`SiremSortableActivation`** · _unión_
+    Cuándo mostrar los controles de ordenación.
+    - **Definición:** `'always' | 'hover' | 'selected' | 'click' | 'never'`
+    - `always` — Los controles están siempre visibles.
+    - `hover` — Los controles aparecen al pasar el cursor o enfocar.
+    - `selected` — Los controles aparecen solo mientras el elemento está seleccionado. Es el valor por defecto.
+    - `click` — Alias heredado de `selected`.
+    - `never` — Los controles nunca se muestran; se puede arrastrar toda la tarjeta o usar el teclado.
+- **`SiremSortableTrackFn`** · _alias_
+    Función de seguimiento para `@for`; por defecto usa `item.id` o el índice.
+    - **Definición:** `(item: T, index: number) => unknown`
+- **`SiremSortableItemContext`** · _interfaz_
+    Contexto que recibe `itemTemplate` en cada elemento. Se usa `let-item` (equivale a `$implicit`) y opcionalmente `let-index`/`let-containerId`.
+    - **Campos:**
+        - `item` · `T` — El elemento actual, alias explícito.
+        - `index` · `number` — Posición actual dentro de su lista o contenedor (base 0).
+        - `containerId` · `string | null` — Id del contenedor en modo `containers`; `null` en una lista única.
+- **`SiremSortableContainerHeaderContext`** · _interfaz_
+    Contexto que recibe `containerHeaderTemplate` en modo `containers`. Se usa `let-container` (equivale a `$implicit`) y opcionalmente `let-index`/`let-count`.
+    - **Campos:**
+        - `container` · `SiremSortableContainer<T>` — El contenedor actual, alias explícito.
+        - `index` · `number` — Posición del contenedor dentro del tablero (base 0).
+        - `count` · `number` — Cantidad de elementos que contiene en este momento.
+- **`SiremSortableMoveEvent`** · _interfaz_
+    Evento `reordered` al soltar o mover un elemento con el teclado en modo lista/cuadrícula.
+    - **Campos:**
+        - `item` · `T` — Elemento que se movió.
+        - `fromIndex` · `number` — Posición anterior (base 0).
+        - `toIndex` · `number` — Posición nueva (base 0).
+        - `items` · `T[]` — Arreglo completo ya ordenado.
+- **`SiremSortableContainerMoveEvent`** · _interfaz_
+    Evento `containerMoved` al mover un elemento dentro o entre contenedores.
+    - **Campos:**
+        - `item` · `T` — Elemento que se movió.
+        - `fromContainerId` · `string` — Id del contenedor de origen.
+        - `fromIndex` · `number` — Posición anterior dentro del contenedor de origen (base 0).
+        - `toContainerId` · `string` — Id del contenedor de destino.
+        - `toIndex` · `number` — Posición nueva dentro del contenedor de destino (base 0).
+        - `containers` · `SiremSortableContainer<T>[]` — Estructura completa de contenedores ya actualizada.
 
 ### `SiremSparkline`
 

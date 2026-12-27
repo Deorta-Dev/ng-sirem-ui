@@ -67,7 +67,54 @@ import { DemoPageLayout } from '../../shared/demo-page-layout/demo-page-layout';
       <app-demo-variant-card title="Remota con envoltura" description="optionsResponsePath=result.objects + items { nombre, valor } sin mapper." [htmlCode]="h6" [tsCode]="t3">
         <sirem-input-field label="EPS (remota)" optionsEndpoint="/api-demo/eps"
           optionsResponsePath="result.objects" [strictOptions]="true" [(value)]="epsRemota" />
-        <span class="text-sm text-slate-600 w-full">Valor: {{ epsRemota() || '—' }}</span>
+        <span class="text-sm text-slate-600 w-full">Valor: {{ epsRemota() || '-' }}</span>
+      </app-demo-variant-card>
+      <app-demo-variant-card
+        title="Remota paginada con scroll infinito y búsqueda"
+        description="optionsPaginated carga la siguiente página ($page/$size) al llegar al final del listado; optionsSearchParam='search' consulta el backend con antirrebote y reinicia la paginación."
+        [htmlCode]="hPaged"
+        [tsCode]="tPaged"
+      >
+        <div class="flex w-full max-w-sm flex-col gap-2">
+          <sirem-input-field
+            label="País (remoto paginado)"
+            placeholder="Buscar país…"
+            optionsEndpoint="/api-demo/paises-choice"
+            optionsResponsePath="result.objects"
+            [optionsPaginated]="true"
+            [optionsPageSize]="8"
+            optionsSearchParam="search"
+            [strictOptions]="true"
+            [(value)]="paisPaginado"
+          />
+          <span class="text-sm text-slate-600 dark:text-zinc-400">
+            Valor: {{ paisPaginado() || '—' }}
+          </span>
+        </div>
+      </app-demo-variant-card>
+      <app-demo-variant-card
+        title="Labels de valores actuales (single y múltiple)"
+        description="optionsValuesParam (por defecto 'value') consulta los labels de los valores actuales que no están en las opciones cargadas, con valor único o múltiples query params repetidos."
+        [htmlCode]="hLabels"
+        [tsCode]="tLabels"
+      >
+        <div class="flex w-full max-w-md flex-col gap-3">
+          <sirem-input-field
+            label="País (valor único JP)"
+            optionsEndpoint="/api-demo/paises-choice"
+            optionsResponsePath="result.objects"
+            [strictOptions]="true"
+            [(value)]="paisLabelSingle"
+          />
+          <sirem-input-field
+            label="Países (múltiple)"
+            optionsEndpoint="/api-demo/paises-choice"
+            optionsResponsePath="result.objects"
+            [strictOptions]="true"
+            multiple
+            [(value)]="paisesLabelMulti"
+          />
+        </div>
       </app-demo-variant-card>
     </app-demo-page-layout>
   `,
@@ -159,6 +206,13 @@ readonly dx = [
     { value: 'sanitas', label: 'Sanitas' },
   ];`;
   readonly epsRemota = signal('');
+  readonly paisPaginado = signal<string | number | (string | number)[] | null>(null);
+  readonly paisLabelSingle = signal<string | number | (string | number)[] | null>('JP');
+  readonly paisesLabelMulti = signal<string | number | (string | number)[] | null>([
+    'CO',
+    'JP',
+    'AR',
+  ]);
   readonly h6 = '<sirem-input-field label="EPS (remota)" optionsEndpoint="/api-demo/eps"\n  optionsResponsePath="result.objects" [strictOptions]="true" [(value)]="epsRemota" />\n<span class="text-sm text-slate-600 w-full">Valor: {{ epsRemota() || \'—\' }}</span>';
   readonly t3 = `import { signal } from '@angular/core';
 import { HttpInterceptorFn, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -189,6 +243,41 @@ import { SiremInput } from '@deorta-dev/ng-sirem-ui';
 // multiple → el value es un array con las opciones seleccionadas (chips)
 readonly dxMulti = signal<(string | number)[]>(['H52.1', 'H52.0']);
 readonly epsMulti = signal<(string | number)[]>(['sura']);`;
+  readonly hPaged = `<sirem-input-field
+  label="País (remoto paginado)"
+  optionsEndpoint="/api-demo/paises-choice"
+  optionsResponsePath="result.objects"
+  [optionsPaginated]="true"
+  [optionsPageSize]="8"
+  optionsSearchParam="search"
+  [strictOptions]="true"
+  [(value)]="paisPaginado"
+/>`;
+  readonly tPaged = `readonly paisPaginado = signal<string | number | (string | number)[] | null>(null);
+// paginación: optionsPageParam='$page', optionsSizeParam='$size', optionsPageSize=8, optionsPageStart=1
+// búsqueda remota: optionsSearchParam='search' (debounce 300 ms, reinicia la página)
+// sin optionsSearchParam el filtrado es local sobre las páginas cargadas`;
+  readonly hLabels = `<sirem-input-field
+  label="País (valor único JP)"
+  optionsEndpoint="/api-demo/paises-choice"
+  optionsResponsePath="result.objects"
+  [strictOptions]="true"
+  [(value)]="paisLabelSingle"
+/>
+<sirem-input-field
+  label="Países (múltiple)"
+  optionsEndpoint="/api-demo/paises-choice"
+  optionsResponsePath="result.objects"
+  [strictOptions]="true"
+  multiple
+  [(value)]="paisesLabelMulti"
+/>`;
+  readonly tLabels = `readonly paisLabelSingle = signal<string | number | (string | number)[] | null>('JP');
+readonly paisesLabelMulti = signal<string | number | (string | number)[] | null>(['CO', 'JP', 'AR']);
+// optionsValuesParam='value' por defecto: consulta labels con ?value=JP
+// múltiple: consulta con ?value=CO&value=JP&value=AR
+// optionsValuesEndpoint / optionsValuesResponsePath permiten otro endpoint o ruta
+// null en optionsValuesParam desactiva la consulta de labels`;
   readonly hMuchas = `<sirem-input-field
   label="País de residencia"
   [options]="paises"

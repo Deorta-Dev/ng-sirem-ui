@@ -24,6 +24,7 @@ export interface SiremI18nDictionary {
 
   // Formularios
   'form.loadingOptions': string;
+  'form.loadingMoreOptions': string;
   'form.uploadImage': string;
   'form.submit': string;
   'form.cancel': string;

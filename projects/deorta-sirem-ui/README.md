@@ -218,6 +218,7 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremPhone`](https://deorta-dev.github.io/ng-sirem-ui/demo/phone-field) | `sirem-phone-field` | Campo de teléfono internacional con selector de país e indicativo… |
 | [`SiremPopupCard`](https://deorta-dev.github.io/ng-sirem-ui/demo/popup-card) | `sirem-popup-card` | Tarjeta flotante ligera para ventanas emergentes de mapa (telemetría GPS: velocidad, batería, última posición…)… |
 | [`SiremRadioGroup`](https://deorta-dev.github.io/ng-sirem-ui/demo/radio-group) | `sirem-radio-group-field` | Grupo de opciones excluyentes (tipo de persona, régimen…) |
+| [`SiremResize`](https://deorta-dev.github.io/ng-sirem-ui/demo/resize) | `sirem-resize` | Contenedor redimensionable por puntero o teclado, con variantes propias y una variante `custom` totalmente personalizable |
 | [`SiremRichText`](https://deorta-dev.github.io/ng-sirem-ui/demo/rich-text) | `sirem-rich-text` | Editor de texto enriquecido liviano (contenteditable + barra de formato). Devuelve HTML en doble vía; sin dependencias externas… |
 | [`SiremSearchField`](https://deorta-dev.github.io/ng-sirem-ui/demo/search-field) | `sirem-search-field` | Campo de búsqueda con lupa y botón limpiar (filtros de listados) |
 | [`SiremSearchPalette`](https://deorta-dev.github.io/ng-sirem-ui/demo/search-palette) | `sirem-search-palette` | Buscador global estilo paleta de comandos (`sirem-search-palette`). Se abre con `Ctrl+K` / `Cmd+K` desde cualquier vista. Admite… |
@@ -226,6 +227,7 @@ SIREM UI es software libre e independiente. Si te ayuda a construir más rápido
 | [`SiremSheet`](https://deorta-dev.github.io/ng-sirem-ui/demo/sheet) | `sirem-sheet` | Hoja inferior (bottom sheet) redimensionable con presets y pantalla completa |
 | [`SiremSidebar`](https://deorta-dev.github.io/ng-sirem-ui/demo/sidebar) | `sirem-sidebar` | Menú lateral jerárquico, colapsable y responsivo… |
 | [`SiremSkeleton`](https://deorta-dev.github.io/ng-sirem-ui/demo/skeleton) | `sirem-skeleton` | Esqueleto de carga (`sirem-skeleton`) para sustituir contenido mientras llega de forma asíncrona… |
+| [`SiremSortable`](https://deorta-dev.github.io/ng-sirem-ui/demo/sortable) | `sirem-sortable` | Lista, cuadrícula o tablero de elementos ordenables por arrastre o teclado |
 | [`SiremSparkline`](https://deorta-dev.github.io/ng-sirem-ui/demo/sparkline) | `sirem-sparkline` | Minigráfico sin ejes (sparkline) para KPIs dentro de una tarjeta… |
 | [`SiremSpinner`](https://deorta-dev.github.io/ng-sirem-ui/demo/spinner) | `sirem-spinner` | Indicador de carga (`sirem-spinner`) con variantes visuales y etiqueta opcional… |
 | [`SiremStatCard`](https://deorta-dev.github.io/ng-sirem-ui/demo/stat-card) | `sirem-stat-card` | Tarjeta KPI (total pacientes, facturado del mes, cartera vencida…)… |
@@ -296,6 +298,7 @@ Composiciones completas del catálogo (solo con componentes SIREM); puedes abrir
 | [Punto de Venta (POS)](https://deorta-dev.github.io/ng-sirem-ui/demo/pos) | Facturación en mostrador con carrito, código de barras y caja |
 | [Remisiones](https://deorta-dev.github.io/ng-sirem-ui/demo/remisiones) | Albaranes de entrega que descuentan inventario sin obligación contable |
 | [Reportes Financieros](https://deorta-dev.github.io/ng-sirem-ui/demo/reportes-financieros) | Estado de resultados, balance, libro mayor, balances y auxiliares |
+| [Sortable + Resize](https://deorta-dev.github.io/ng-sirem-ui/demo/page-sortable-resize) | Dashboard de widgets redimensionables y reordenables combinando sortable y resize |
 | [Transferencias de Fondos](https://deorta-dev.github.io/ng-sirem-ui/demo/transferencias-fondos) | Movimientos internos entre cajas y bancos de la misma empresa |
 | [Órdenes de Compra](https://deorta-dev.github.io/ng-sirem-ui/demo/ordenes-compra) | Solicitudes formales a proveedor convertibles en factura de compra |
 <!-- galeria:end -->

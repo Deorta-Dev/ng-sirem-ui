@@ -9,6 +9,7 @@ import {
   booleanAttribute,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -47,6 +48,16 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
  * - Sin `optionsMapper`, el mapeo por defecto entiende
  *   `label/name/nombre/code/value/id` como etiqueta y
  *   `value/valor/id/code` como valor (p. ej. `{ nombre, valor }` directo).
+ * - Con `optionsValuesParam` (por defecto `'value'`) consulta al endpoint los
+ *   labels de los valores actuales (único o múltiple) que no estén entre las
+ *   opciones cargadas. `optionsValuesEndpoint` y `optionsValuesResponsePath`
+ *   permiten usar otro endpoint o ruta para esa consulta.
+ * - Con `optionsPaginated` carga más páginas al llegar al final del listado
+ *   (`optionsPageParam`=`$page`, `optionsSizeParam`=`$size`, `optionsPageSize`,
+ *   `optionsPageStart`) y se detiene con página vacía/incompleta, sin
+ *   resultados nuevos o cuando `total`/`hasMore` indican el final.
+ * - Con `optionsSearchParam` (p. ej. `'search'`) hace búsqueda remota con
+ *   antirrebote y reinicia la paginación; sin él, filtra localmente.
  *
  * Uso:
  * ```html
@@ -264,15 +275,17 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
     -->
     <ng-template #panelTpl>
       <ul
+        #panelList
         role="listbox"
         [id]="listId()"
         [attr.aria-label]="label() || 'Opciones'"
         class="sirem-input__panel"
+        (scroll)="onPanelScroll($event)"
       >
 
           @if (loading()) {
             <li class="sirem-input__state" aria-disabled="true">{{ loadingText() }}</li>
-          } @else if (remoteError()) {
+          } @else if (remoteError() && !allOptions().length) {
             <li class="sirem-input__state sirem-input__state--error" aria-disabled="true">
               {{ remoteError() }}
             </li>
@@ -296,12 +309,23 @@ export type SiremOptionsMapper = (item: unknown) => SiremSelectOption;
                 </button>
               </li>
             } @empty {
-              <li class="sirem-input__state" aria-disabled="true">
-                @if (strictEffective()) {
-                  Sin coincidencias.
-                } @else {
-                  Pulsa Enter para usar “{{ text() }}”.
-                }
+              @if (!loadingMore() && !remoteError()) {
+                <li class="sirem-input__state" aria-disabled="true">
+                  @if (strictEffective()) {
+                    Sin coincidencias.
+                  } @else {
+                    Pulsa Enter para usar “{{ text() }}”.
+                  }
+                </li>
+              }
+            }
+            @if (loadingMore()) {
+              <li class="sirem-input__state sirem-input__state--more" aria-disabled="true">
+                {{ loadingMoreText() }}
+              </li>
+            } @else if (remoteError()) {
+              <li class="sirem-input__state sirem-input__state--error" aria-disabled="true">
+                {{ remoteError() }}
               </li>
             }
           }
@@ -315,6 +339,10 @@ export class SiremInput {
 
   protected readonly loadingText = computed(() => {
     return this.i18n ? this.i18n.t('form.loadingOptions') : 'Cargando opciones…';
+  });
+
+  protected readonly loadingMoreText = computed(() => {
+    return this.i18n ? this.i18n.t('form.loadingMoreOptions') : 'Cargando más opciones…';
   });
 
   /** Valor del campo (texto, número o array en multiselección), con enlace de dos vías. */
@@ -360,6 +388,37 @@ export class SiremInput {
   readonly optionsResponsePath = input<string | null>(null);
   /** Convierte cada elemento remoto en `{ value, label }`. */
   readonly optionsMapper = input<SiremOptionsMapper | null>(null);
+  /**
+   * Query param para consultar labels de los valores seleccionados actuales
+   * (único o múltiple). Por defecto `'value'`; `null` desactiva la consulta.
+   */
+  readonly optionsValuesParam = input<string | null>('value');
+  /**
+   * URL opcional para obtener los labels de los valores actuales. Si se omite
+   * se usa el mismo `optionsEndpoint`.
+   */
+  readonly optionsValuesEndpoint = input<string | null>(null);
+  /**
+   * Ruta de respuesta para los labels de valores actuales; si se omite usa
+   * `optionsResponsePath` (acepta array o mapa `{ value: label }`).
+   */
+  readonly optionsValuesResponsePath = input<string | null>(null);
+  /** Activa la carga de más páginas al llegar al final del listado. */
+  readonly optionsPaginated = input(false, { transform: booleanAttribute });
+  /** Query param de página (defecto `$page`). */
+  readonly optionsPageParam = input('$page');
+  /** Query param de tamaño de página (defecto `$size`). */
+  readonly optionsSizeParam = input('$size');
+  /** Tamaño de página solicitado cuando `optionsPaginated` está activo. */
+  readonly optionsPageSize = input(20);
+  /** Número de la primera página (1 por defecto; usa 0 para APIs base 0). */
+  readonly optionsPageStart = input(1);
+  /**
+   * Query param de búsqueda remota (p. ej. `'search'`). Si se define, al
+   * escribir se consulta de nuevo el endpoint con antirrebote y se reinicia
+   * la paginación. Si se omite, el filtrado es local.
+   */
+  readonly optionsSearchParam = input<string | null>(null);
   /** Solo admite valores de la lista → se comporta como select. */
   readonly strictOptions = input(false, { transform: booleanAttribute });
   /** Alias de `strictOptions`. */
@@ -374,7 +433,9 @@ export class SiremInput {
   readonly suffixIcon = input('');
 
   private readonly http = inject(HttpClient, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly filterBox = viewChild<ElementRef<HTMLInputElement>>('filterInput');
+  private readonly panelList = viewChild<ElementRef<HTMLElement>>('panelList');
   private readonly overlayTrigger = viewChild(SiremOverlayTrigger);
 
   readonly open = signal(false);
@@ -385,10 +446,21 @@ export class SiremInput {
   readonly passwordVisible = signal(false);
   readonly active = signal(0);
   readonly loading = signal(false);
+  /** Carga de una página adicional al final del listado. */
+  readonly loadingMore = signal(false);
   readonly remoteError = signal('');
   readonly strictError = signal('');
   private readonly remote = signal<SiremSelectOption[]>([]);
+  private readonly valueLabels = signal<SiremSelectOption[]>([]);
   private loadedKey: string | null = null;
+  private activeRemoteKey: string | null = null;
+  private remoteSeq = 0;
+  private remotePage = 0;
+  private remoteHasMore = false;
+  private labelsRequestKey = '';
+  private labelsConfigSig = '';
+  private remoteConfigSig = '';
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly strictEffective = computed(() => this.strictOptions() || this.isStrict());
   readonly multipleEffective = computed(() => this.multiple() || this.isMultiple());
@@ -410,32 +482,49 @@ export class SiremInput {
     ...(this.optionsEndpointParams() ?? {}),
   }));
   /** Ruta normalizada (`"result.objects"` → `["result", "objects"]`). */
-  readonly pathEffective = computed(() =>
-    (this.optionsResponsePath() ?? '')
-      .split('.')
-      .map((p) => p.trim())
-      .filter(Boolean),
+  readonly pathEffective = computed(() => parseDottedPath(this.optionsResponsePath()));
+  /** Endpoint efectivo para labels de valores actuales. */
+  readonly valuesEndpointEffective = computed(
+    () => this.optionsValuesEndpoint() ?? this.endpointEffective(),
+  );
+  /** Ruta efectiva para labels de valores actuales. */
+  readonly valuesPathEffective = computed(() =>
+    parseDottedPath(this.optionsValuesResponsePath() ?? this.optionsResponsePath()),
   );
 
   readonly hasList = computed(
     () => this.options().length > 0 || !!this.endpointEffective(),
   );
 
-  private readonly allOptions = computed(() => [
-    ...this.options(),
-    ...this.remote().filter(
-      (r) => !this.options().some((o) => String(o.value) === String(r.value)),
-    ),
-  ]);
+  protected readonly allOptions = computed(() => {
+    const merged: SiremSelectOption[] = [];
+    const seen = new Set<string>();
+    for (const source of [this.options(), this.remote(), this.valueLabels()]) {
+      for (const option of source) {
+        const key = String(option.value);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(option);
+      }
+    }
+    return merged;
+  });
 
   readonly suggestions = computed(() => {
-    // Si hay un valor seleccionado y el usuario no está modificando activamente el texto
-    // (solo hizo foco o clic para abrir el menú), muestra todas las opciones disponibles.
+    const all = this.allOptions();
+    const remote = !!this.endpointEffective();
+    // Si hay un valor seleccionado y el usuario no está modificando activamente el
+    // texto (solo hizo foco o clic para abrir el menú), muestra todas las disponibles.
     if (!this.userIsFiltering() && this.value() !== null && !this.multipleEffective()) {
-      return this.allOptions().slice(0, 50);
+      return remote ? all : all.slice(0, 50);
+    }
+    // Con búsqueda remota activa el backend ya filtró: no se recorta localmente.
+    if (remote && this.optionsSearchParam() && this.userIsFiltering()) {
+      return all;
     }
     const q = this.text().trim().toLowerCase();
-    return this.allOptions().filter((o) => !q || o.label.toLowerCase().includes(q)).slice(0, 50);
+    const filtered = all.filter((o) => !q || o.label.toLowerCase().includes(q));
+    return remote ? filtered : filtered.slice(0, 50);
   });
 
   /** Texto del input simple (sin lista). */
@@ -464,25 +553,124 @@ export class SiremInput {
     });
 
     /*
+     * Reinicia la lista remota y la paginación cuando cambia la configuración
+     * del endpoint (URL, params, ruta, paginación o búsqueda remota).
+     */
+    effect(() => {
+      const signature = JSON.stringify({
+        endpoint: this.endpointEffective(),
+        params: this.paramsEffective(),
+        path: this.pathEffective(),
+        paginated: this.optionsPaginated(),
+        pageParam: this.optionsPageParam(),
+        sizeParam: this.optionsSizeParam(),
+        pageSize: this.optionsPageSize(),
+        pageStart: this.optionsPageStart(),
+        searchParam: this.optionsSearchParam(),
+      });
+      if (signature === this.remoteConfigSig) return;
+      const initial = this.remoteConfigSig === '';
+      this.remoteConfigSig = signature;
+      untracked(() => {
+        if (!initial) this.resetRemoteState();
+        if (!initial && this.open() && this.endpointEffective()) this.loadRemote();
+      });
+    });
+
+    /* Reinicia los labels de valores cuando cambia su endpoint/params/ruta. */
+    effect(() => {
+      const signature = JSON.stringify({
+        endpoint: this.valuesEndpointEffective(),
+        params: this.paramsEffective(),
+        path: this.valuesPathEffective(),
+        param: this.optionsValuesParam(),
+        paginated: this.optionsPaginated(),
+        pageParam: this.optionsPageParam(),
+        sizeParam: this.optionsSizeParam(),
+        pageSize: this.optionsPageSize(),
+        pageStart: this.optionsPageStart(),
+      });
+      if (signature === this.labelsConfigSig) return;
+      const initial = this.labelsConfigSig === '';
+      this.labelsConfigSig = signature;
+      if (!initial) {
+        this.valueLabels.set([]);
+        this.labelsRequestKey = '';
+      }
+    });
+
+    /*
      * Sincroniza el texto visible cuando el valor llega desde fuera (carga
      * inicial, formulario restaurado o etiqueta de una opción remota). No
      * interfiere al escribir: mientras se teclea cambia `text`, no `value`.
      */
     let prevVal: string | number | null = null;
+    let prevLabel: string | null = null;
     effect(() => {
       const value = this.value();
       if (Array.isArray(value) || value === null || value === undefined || value === '') {
         prevVal = null;
+        prevLabel = null;
         return;
       }
+      const all = this.allOptions();
+      const filtering = this.userIsFiltering();
+      const option = all.find((o) => String(o.value) === String(value));
+      const label = option ? option.label : String(value);
       if (value !== prevVal) {
         prevVal = value;
-        const option = this.allOptions().find((o) => String(o.value) === String(value));
-        const label = option ? option.label : String(value);
+        prevLabel = label;
         untracked(() => {
           if (this.text() !== label) this.text.set(label);
         });
+        return;
       }
+      if (label !== prevLabel && !filtering) {
+        const previous = prevLabel;
+        prevLabel = label;
+        untracked(() => {
+          const current = this.text();
+          if (current === String(value) || current === (previous ?? '') || current === '') {
+            this.text.set(label);
+          }
+        });
+      }
+    });
+
+    /*
+     * Obtiene del endpoint los labels de los valores actuales (único o
+     * múltiple) que todavía no estén entre las opciones cargadas.
+     */
+    effect(() => {
+      const value = this.value();
+      const endpoint = this.valuesEndpointEffective();
+      const param = this.optionsValuesParam();
+      const path = this.valuesPathEffective();
+      const params = this.paramsEffective();
+      const paginated = this.optionsPaginated();
+      const pageParam = this.optionsPageParam();
+      const sizeParam = this.optionsSizeParam();
+      const pageSize = normalizePageSize(this.optionsPageSize());
+      const pageStart = this.optionsPageStart();
+      const values = extractSelectedValues(value);
+      if (!endpoint || !param || !values.length) return;
+      const all = this.allOptions();
+      const missing = values.filter((v) => !all.some((o) => String(o.value) === v));
+      if (!missing.length) return;
+      untracked(() =>
+        this.loadValueLabels(endpoint, param, missing, path, params, {
+          paginated,
+          pageParam,
+          sizeParam,
+          pageSize,
+          pageStart,
+        }),
+      );
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.searchTimer) clearTimeout(this.searchTimer);
+      this.remoteSeq++;
     });
 
     /*
@@ -607,9 +795,19 @@ export class SiremInput {
     this.text.set((event.target as HTMLInputElement).value);
     this.strictError.set('');
     if (this.disabled() || this.readonly()) return;
-    this.loadRemote();
+    if (this.optionsSearchParam()) this.scheduleRemoteSearch();
+    else this.loadRemote();
     this.open.set(true);
     this.active.set(0);
+  }
+
+  /** Al hacer scroll al final del listado solicita la siguiente página remota. */
+  onPanelScroll(event: Event): void {
+    const panel = event.target as HTMLElement | null;
+    if (!panel) return;
+    if (panel.scrollHeight - panel.scrollTop - panel.clientHeight <= 32) {
+      this.loadMoreRemote();
+    }
   }
 
   onKeydown(event: KeyboardEvent): void {
@@ -622,7 +820,9 @@ export class SiremInput {
       this.close();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.active.update((i) => Math.min(i + 1, this.suggestions().length - 1));
+      const list = this.suggestions();
+      if (list.length && this.active() >= list.length - 1) this.loadMoreRemote();
+      this.active.update((i) => Math.min(i + 1, Math.max(0, list.length - 1)));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.active.update((i) => Math.max(i - 1, 0));
@@ -717,52 +917,440 @@ export class SiremInput {
     }
   }
 
+  /** Carga la primera página (o la única página) de opciones remotas. */
   private loadRemote(): void {
     const url = this.endpointEffective();
-    if (!url || this.loading()) return;
-    const key = url + JSON.stringify(this.paramsEffective());
+    if (!url) return;
+    const key = this.remoteKey();
     if (this.loadedKey === key) return;
+    if (this.loading() && this.activeRemoteKey === key) return;
     if (!this.http) {
       this.remoteError.set('HttpClient no disponible: agrega provideHttpClient().');
       return;
     }
+    this.remoteSeq++;
+    const seq = this.remoteSeq;
+    this.activeRemoteKey = key;
     this.loading.set(true);
+    this.loadingMore.set(false);
     this.remoteError.set('');
-    let params = new HttpParams();
-    for (const [k, v] of Object.entries(this.paramsEffective())) {
-      if (v !== null && v !== undefined) params = params.set(k, String(v));
+    this.remote.set([]);
+    this.remotePage = 0;
+    this.remoteHasMore = false;
+    const page = this.normalizedPageStart();
+    this.fetchRemotePage(url, key, page, seq, false);
+  }
+
+  /** Carga la página siguiente; se invoca al llegar al final del listado. */
+  loadMoreRemote(): void {
+    const url = this.endpointEffective();
+    if (
+      !url ||
+      !this.optionsPaginated() ||
+      !this.remoteHasMore ||
+      this.loading() ||
+      this.loadingMore()
+    ) {
+      return;
     }
-    this.http.get<unknown>(url, { params }).subscribe({
+    if (!this.http) return;
+    const key = this.remoteKey();
+    if (this.loadedKey !== key) {
+      this.loadRemote();
+      return;
+    }
+    const seq = this.remoteSeq;
+    const page = this.remotePage + 1;
+    this.loadingMore.set(true);
+    this.remoteError.set('');
+    this.fetchRemotePage(url, key, page, seq, true);
+  }
+
+  private fetchRemotePage(
+    url: string,
+    key: string,
+    page: number,
+    seq: number,
+    isMore: boolean,
+  ): void {
+    const params = this.buildRemoteHttpParams({
+      page,
+      search: this.activeRemoteSearch(),
+    });
+    this.http!.get<unknown>(url, { params }).subscribe({
       next: (res) => {
-        this.loading.set(false);
-        this.loadedKey = key;
+        if (seq !== this.remoteSeq) return;
+        if (isMore) this.loadingMore.set(false);
+        else this.loading.set(false);
         const list = resolveResponseList(res, this.pathEffective());
         if (!Array.isArray(list)) {
           this.remoteError.set('El endpoint debe devolver { objects: [...] }.');
+          if (!isMore) {
+            this.loadedKey = null;
+            this.remoteHasMore = false;
+          }
           return;
         }
-        const map = this.optionsMapper() ?? defaultMapper;
-        const mapped = list.map((item) => {
-          try {
-            return map(item);
-          } catch {
-            return { value: String(item), label: String(item) };
-          }
-        });
-        this.remote.set(mapped);
-        // Si ya había un valor remoto seleccionado, muestra su etiqueta.
-        if (!this.multipleEffective()) {
-          const v = this.value();
-          const found = mapped.find((o) => String(o.value) === String(v));
-          if (found && this.text() === String(v ?? '')) this.text.set(found.label);
+        const mapped = mapOptions(list, this.optionsMapper() ?? defaultMapper);
+        if (!isMore) {
+          const unique = mergeUniqueOptions([], mapped);
+          this.remote.set(unique);
+          this.loadedKey = key;
+          this.remotePage = page;
+          this.remoteHasMore = this.computeHasMore(
+            res,
+            list,
+            page,
+            unique.length,
+            unique.length,
+          );
+        } else {
+          const before = this.remote();
+          const merged = mergeUniqueOptions(before, mapped);
+          const added = merged.length - before.length;
+          this.remote.set(merged);
+          this.remotePage = page;
+          this.remoteHasMore = this.computeHasMore(
+            res,
+            list,
+            page,
+            added,
+            merged.length,
+          );
         }
+        this.maybeAutoLoadMore();
       },
       error: () => {
-        this.loading.set(false);
-        this.remoteError.set('No se pudieron cargar las opciones.');
+        if (seq !== this.remoteSeq) return;
+        if (isMore) {
+          this.loadingMore.set(false);
+          this.remoteError.set('No se pudieron cargar más opciones.');
+          this.remoteHasMore = false;
+        } else {
+          this.loading.set(false);
+          this.remoteError.set('No se pudieron cargar las opciones.');
+          this.loadedKey = null;
+          this.remoteHasMore = false;
+        }
       },
     });
   }
+
+  private computeHasMore(
+    res: unknown,
+    rawList: unknown[],
+    page: number,
+    addedCount: number,
+    loadedCount: number,
+  ): boolean {
+    if (!this.optionsPaginated()) return false;
+    if (!rawList.length) return false;
+    if (addedCount <= 0) return false;
+    const pageSize = normalizePageSize(this.optionsPageSize());
+    if (rawList.length < pageSize) return false;
+    const hasMore = resolveHasMoreFlag(res);
+    if (hasMore === false) return false;
+    const total = resolveTotalCount(res);
+    if (total !== null && loadedCount >= total) return false;
+    const totalPages = resolveTotalPages(res);
+    if (totalPages !== null) {
+      const currentIndex = page - this.normalizedPageStart() + 1;
+      if (currentIndex >= totalPages) return false;
+    }
+    return true;
+  }
+
+  private maybeAutoLoadMore(): void {
+    if (!this.remoteHasMore || this.loading() || this.loadingMore()) return;
+    setTimeout(() => {
+      if (!this.open() || !this.remoteHasMore || this.loadingMore() || this.loading()) return;
+      const panel = this.panelList()?.nativeElement;
+      if (panel && panel.scrollHeight <= panel.clientHeight + 2) this.loadMoreRemote();
+    }, 0);
+  }
+
+  private remoteKey(): string {
+    return JSON.stringify({
+      endpoint: this.endpointEffective() ?? '',
+      params: this.paramsEffective(),
+      path: this.optionsResponsePath() ?? '',
+      paginated: this.optionsPaginated(),
+      pageParam: this.optionsPageParam(),
+      sizeParam: this.optionsSizeParam(),
+      pageSize: normalizePageSize(this.optionsPageSize()),
+      pageStart: this.normalizedPageStart(),
+      searchParam: this.optionsSearchParam() ?? '',
+      search: this.activeRemoteSearch(),
+    });
+  }
+
+  private activeRemoteSearch(): string {
+    if (!this.optionsSearchParam() || !this.userIsFiltering()) return '';
+    return this.text().trim();
+  }
+
+  private normalizedPageStart(): number {
+    const raw = Number(this.optionsPageStart());
+    return Number.isFinite(raw) ? Math.trunc(raw) : 1;
+  }
+
+  private buildRemoteHttpParams(options: {
+    page?: number;
+    search?: string;
+    values?: string[];
+  }): HttpParams {
+    const base = this.paramsEffective();
+    const baseKeys = new Set(Object.keys(base));
+    const sizeKey = this.optionsSizeParam();
+    const sizeParamPresent =
+      this.optionsPaginated() || (!!sizeKey && baseKeys.has(sizeKey));
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(base)) {
+      params = appendHttpParam(params, key, value);
+    }
+    if (options.page !== undefined && this.optionsPaginated()) {
+      if (this.optionsPageParam()) {
+        params = params.set(this.optionsPageParam(), String(options.page));
+      }
+      if (sizeKey) {
+        params = params.set(sizeKey, String(normalizePageSize(this.optionsPageSize())));
+      }
+    }
+    const searchParamName = this.optionsSearchParam();
+    if (options.search && searchParamName) {
+      params = params.set(searchParamName, options.search);
+    }
+    if (options.values && options.values.length) {
+      const valueParam = this.optionsValuesParam();
+      if (valueParam) {
+        for (const value of options.values) params = params.append(valueParam, value);
+      }
+      if (sizeKey && sizeParamPresent) {
+        const requested = Number(params.get(sizeKey));
+        const current =
+          Number.isFinite(requested) && requested > 0
+            ? requested
+            : normalizePageSize(this.optionsPageSize());
+        if (options.values.length > current) {
+          params = params.set(sizeKey, String(options.values.length));
+        }
+      }
+    }
+    return params;
+  }
+
+  private scheduleRemoteSearch(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.searchTimer = null;
+      if (!this.open()) return;
+      this.loadRemote();
+    }, 300);
+  }
+
+  private resetRemoteState(): void {
+    this.remoteSeq++;
+    this.remote.set([]);
+    this.loadedKey = null;
+    this.activeRemoteKey = null;
+    this.remotePage = 0;
+    this.remoteHasMore = false;
+    this.loading.set(false);
+    this.loadingMore.set(false);
+    this.remoteError.set('');
+  }
+
+  /**
+   * Consulta al endpoint (o `optionsValuesEndpoint`) los labels de los valores
+   * seleccionados actualmente, tanto para un valor único como para múltiples.
+   */
+  private loadValueLabels(
+    endpoint: string,
+    param: string,
+    missing: string[],
+    path: string[],
+    baseParams: Record<string, unknown>,
+    pageOptions: {
+      paginated: boolean;
+      pageParam: string;
+      sizeParam: string;
+      pageSize: number;
+      pageStart: number;
+    },
+  ): void {
+    if (!this.http) return;
+    const key = JSON.stringify({
+      endpoint,
+      param,
+      path,
+      baseParams,
+      missing,
+      pageOptions,
+    });
+    if (this.labelsRequestKey === key) return;
+    this.labelsRequestKey = key;
+    const params = this.buildRemoteHttpParams({
+      page: pageOptions.paginated ? pageOptions.pageStart : undefined,
+      values: missing,
+    });
+    this.http.get<unknown>(endpoint, { params }).subscribe({
+      next: (res) => {
+        const entries = resolveValueEntries(res, path);
+        if (!Array.isArray(entries)) return;
+        const mapped = mapOptions(entries, this.optionsMapper() ?? defaultMapper);
+        if (!mapped.length) return;
+        this.valueLabels.update((current) => mergeUniqueOptions(current, mapped));
+      },
+      error: () => {
+        if (this.labelsRequestKey === key) this.labelsRequestKey = '';
+      },
+    });
+  }
+}
+
+function parseDottedPath(path: string | null | undefined): string[] {
+  return (path ?? '')
+    .split('.')
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function normalizePageSize(value: number): number {
+  const n = Math.trunc(Number(value));
+  return Number.isFinite(n) && n > 0 ? n : 20;
+}
+
+function extractSelectedValues(value: unknown): string[] {
+  const raw = Array.isArray(value)
+    ? value
+    : value === null || value === undefined || value === ''
+      ? []
+      : [value];
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (item === null || item === undefined) continue;
+    const text = String(item);
+    if (!text.trim() || seen.has(text)) continue;
+    seen.add(text);
+    result.push(text);
+  }
+  return result;
+}
+
+function appendHttpParam(params: HttpParams, key: string, value: unknown): HttpParams {
+  if (value === null || value === undefined) return params;
+  if (Array.isArray(value)) {
+    let next = params;
+    for (const item of value) {
+      if (item === null || item === undefined) continue;
+      next = next.append(key, String(item));
+    }
+    return next;
+  }
+  return params.set(key, String(value));
+}
+
+function mapOptions(
+  list: unknown[],
+  mapper: SiremOptionsMapper,
+): SiremSelectOption[] {
+  return list.map((item) => {
+    try {
+      return mapper(item);
+    } catch {
+      return { value: String(item), label: String(item) };
+    }
+  });
+}
+
+function mergeUniqueOptions(
+  base: SiremSelectOption[],
+  incoming: SiremSelectOption[],
+): SiremSelectOption[] {
+  const result = [...base];
+  const indexByValue = new Map<string, number>();
+  result.forEach((option, index) => indexByValue.set(String(option.value), index));
+  for (const option of incoming) {
+    const key = String(option.value);
+    const existingIndex = indexByValue.get(key);
+    if (existingIndex === undefined) {
+      indexByValue.set(key, result.length);
+      result.push(option);
+    } else {
+      const current = result[existingIndex];
+      if (
+        (!current.label || current.label === String(current.value)) &&
+        option.label &&
+        option.label !== String(option.value)
+      ) {
+        result[existingIndex] = option;
+      }
+    }
+  }
+  return result;
+}
+
+function readPathValue(res: unknown, path: string[]): unknown {
+  let node: unknown = res;
+  for (const key of path) {
+    if (!node || typeof node !== 'object') return undefined;
+    node = (node as Record<string, unknown>)[key];
+  }
+  return node;
+}
+
+function resolveTotalCount(res: unknown): number | null {
+  const candidates: string[][] = [
+    ['total'],
+    ['totalCount'],
+    ['totalItems'],
+    ['pagination', 'total'],
+    ['pagination', 'totalCount'],
+    ['pagination', 'count'],
+    ['meta', 'total'],
+    ['meta', 'totalCount'],
+  ];
+  for (const path of candidates) {
+    const raw = readPathValue(res, path);
+    if (raw === undefined || raw === null || raw === '') continue;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value >= 0) return value;
+  }
+  return null;
+}
+
+function resolveTotalPages(res: unknown): number | null {
+  const candidates: string[][] = [
+    ['totalPages'],
+    ['pages'],
+    ['pagination', 'totalPages'],
+    ['pagination', 'pages'],
+    ['meta', 'totalPages'],
+  ];
+  for (const path of candidates) {
+    const raw = readPathValue(res, path);
+    if (raw === undefined || raw === null || raw === '') continue;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0) return Math.trunc(value);
+  }
+  return null;
+}
+
+function resolveHasMoreFlag(res: unknown): boolean | null {
+  const candidates: string[][] = [
+    ['hasMore'],
+    ['hasNext'],
+    ['pagination', 'hasMore'],
+    ['pagination', 'hasNext'],
+    ['meta', 'hasMore'],
+    ['meta', 'hasNext'],
+  ];
+  for (const path of candidates) {
+    const value = readPathValue(res, path);
+    if (typeof value === 'boolean') return value;
+  }
+  return null;
 }
 
 function defaultMapper(item: unknown): SiremSelectOption {
@@ -792,4 +1380,46 @@ function resolveResponseList(res: unknown, path: string[]): unknown {
     node = (node as Record<string, unknown>)[key];
   }
   return Array.isArray(node) ? node : null;
+}
+
+/**
+ * Extrae los labels de valores actuales: acepta un array de opciones en la
+ * ruta indicada o un mapa `{ valor: label }` (también anidado en `result.labels`).
+ */
+function resolveValueEntries(res: unknown, path: string[]): unknown[] | null {
+  let node: unknown = res;
+  if (path.length) {
+    for (const key of path) {
+      if (!node || typeof node !== 'object') return null;
+      node = (node as Record<string, unknown>)[key];
+    }
+    if (Array.isArray(node)) return node;
+  } else {
+    if (Array.isArray(res)) return res;
+    const obj = res && typeof res === 'object' ? (res as Record<string, unknown>) : null;
+    if (obj && Array.isArray(obj['objects'])) return obj['objects'] as unknown[];
+    if (obj && Array.isArray(obj['items'])) return obj['items'] as unknown[];
+    if (obj && Array.isArray(obj['data'])) return obj['data'] as unknown[];
+    if (obj) {
+      const entries = Object.entries(obj);
+      if (
+        entries.length &&
+        entries.every(
+          ([, value]) => typeof value === 'string' || typeof value === 'number',
+        )
+      ) {
+        return entries.map(([value, label]) => ({ value, label }));
+      }
+    }
+    return null;
+  }
+  if (node && typeof node === 'object') {
+    return Object.entries(node as Record<string, unknown>).map(([value, label]) => {
+      if (label && typeof label === 'object' && !Array.isArray(label)) {
+        return { value, ...(label as Record<string, unknown>) };
+      }
+      return { value, label };
+    });
+  }
+  return null;
 }

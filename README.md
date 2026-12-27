@@ -162,6 +162,7 @@ Every documented member of every artifact: type, default value, what it is for, 
     - [`SiremPhone`](#siremphone)
     - [`SiremPopupCard`](#sirempopupcard)
     - [`SiremRadioGroup`](#siremradiogroup)
+    - [`SiremResize`](#siremresize)
     - [`SiremRichText`](#siremrichtext)
     - [`SiremSearchField`](#siremsearchfield)
     - [`SiremSearchPalette`](#siremsearchpalette)
@@ -170,6 +171,7 @@ Every documented member of every artifact: type, default value, what it is for, 
     - [`SiremSheet`](#siremsheet)
     - [`SiremSidebar`](#siremsidebar)
     - [`SiremSkeleton`](#siremskeleton)
+    - [`SiremSortable`](#siremsortable)
     - [`SiremSparkline`](#siremsparkline)
     - [`SiremSpinner`](#siremspinner)
     - [`SiremStatCard`](#siremstatcard)
@@ -1675,6 +1677,16 @@ Configuration-driven dynamic form (equivalent to `lo-form-dynamic`, compatible w
         - `optionsParams?` · `Record<string, unknown>` — Query params of the endpoint.
         - `optionsEndpointParams?` · `Record<string, unknown>` — Lion alias: `optionsEndpointParams`.
         - `optionsMapper?` · `SiremOptionsMapper` — Converts each remote element into `{ value, label }`.
+        - `optionsResponsePath?` · `string | null` — Dot path to the options array in the remote response.
+        - `optionsValuesParam?` · `string | null` — Query param to fetch current value labels (`'value'` by default).
+        - `optionsValuesEndpoint?` · `string | null` — Optional endpoint for current value labels.
+        - `optionsValuesResponsePath?` · `string | null` — Optional response path for current value labels.
+        - `optionsPaginated?` · `boolean` — Enables paginated loading when reaching the end of the options.
+        - `optionsPageParam?` · `string` — Page query param (`$page` by default).
+        - `optionsSizeParam?` · `string` — Page size query param (`$size` by default).
+        - `optionsPageSize?` · `number` — Page size when `optionsPaginated` is enabled.
+        - `optionsPageStart?` · `number` — First page (1 by default).
+        - `optionsSearchParam?` · `string | null` — Remote search query param (e.g. `'search'`).
         - `prefixIcon?` · `string` — Leading icon (class `fi fi-rr-user`).
         - `suffixIcon?` · `string` — Trailing icon (class `fi fi-rr-eye`).
         - `rows?` · `number`
@@ -1848,6 +1860,24 @@ Text field with built-in autocomplete (two-way with `[(value)]`). - Without `opt
     Dot path to the array inside the response (e.g. `"items"`, `"result.objects"`, `"data.items"`). Undefined accepts a direct array or `{ objects: [...] }`.
 - **`optionsMapper`** · `SiremOptionsMapper | null`
     Converts each remote element into `{ value, label }`.
+- **`optionsValuesParam`** · `string | null` · _default `'value'`_
+    Query param to fetch labels for the current selected values (single or multiple). `'value'` by default; `null` disables the lookup.
+- **`optionsValuesEndpoint`** · `string | null`
+    Optional URL to fetch current value labels. When omitted, the same `optionsEndpoint` is used.
+- **`optionsValuesResponsePath`** · `string | null`
+    Response path for current value labels; defaults to `optionsResponsePath` (accepts an array or a `{ value: label }` map).
+- **`optionsPaginated`** · `boolean` · _default `false`_
+    Enables loading more pages when reaching the end of the list.
+- **`optionsPageParam`** · `string` · _default `'$page'`_
+    Page query param (`$page` by default).
+- **`optionsSizeParam`** · `string` · _default `'$size'`_
+    Page size query param (`$size` by default).
+- **`optionsPageSize`** · `number` · _default `20`_
+    Requested page size when `optionsPaginated` is enabled.
+- **`optionsPageStart`** · `number` · _default `1`_
+    First page number (1 by default; use 0 for 0-based APIs).
+- **`optionsSearchParam`** · `string | null`
+    Remote search query param (e.g. `'search'`). When set, typing queries the endpoint again with debounce and restarts pagination. When omitted, filtering is local.
 - **`strictOptions`** · `boolean` · _default `false`_
     Only accepts values from the list → it behaves as a select.
 - **`isStrict`** · `boolean` · _default `false`_
@@ -2443,6 +2473,196 @@ Group of mutually exclusive options (person type, regime…).
         - `value` · `string | number`
         - `label` · `string`
 
+### `SiremResize`
+
+Selector: `sirem-resize` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/resize)
+
+Resizable container driven by pointer or keyboard, with built-in variants and a fully customizable `custom` variant.
+
+#### Inputs
+
+- **`sizeMode`** · `SiremResizeSizeMode` · _default `'px'`_
+    Measurement mode: `px` (pixels using `width`/`height`) or `grid` (cells using `columnSpan`/`rowSpan`).
+    - **Values:**
+      - `px` — Resizes in pixels using `width`/`height` and pixel limits. It is the default value.
+      - `grid` — Resizes in grid cells using `columnSpan`/`rowSpan`; the host receives `grid-column: span N` and `grid-row: span M`.
+- **`axis`** · `SiremResizeAxis` · _default `'both'`_
+    Allowed axis: `both`, `x` (width/columns only) or `y` (height/rows only).
+    - **Values:**
+      - `both` — Allows changing width/columns and height/rows. It is the default value.
+      - `x` — Horizontal only: width in px mode or columns in grid mode.
+      - `y` — Vertical only: height in px mode or rows in grid mode.
+- **`width`** · `number | null`
+    Width in px; `null` lets the content/CSS determine it. Supports `[(width)]`. Applies in `sizeMode="px"`.
+- **`height`** · `number | null`
+    Height in px; `null` lets the content/CSS determine it. Supports `[(height)]`. Applies in `sizeMode="px"`.
+- **`columnSpan`** · `number | null`
+    Grid columns it occupies; applies in `sizeMode="grid"` and styles the host with `grid-column: span N`.
+- **`rowSpan`** · `number | null`
+    Grid rows it occupies; applies in `sizeMode="grid"` and styles the host with `grid-row: span M`.
+- **`variant`** · `SiremResizeVariant` · _default `'card'`_
+    Container visual style: `plain`, `outlined`, `card`, `soft`, `ghost` or `custom`.
+    - **Values:**
+      - `plain` — No background or border; padding only.
+      - `outlined` — Surface with a strong border and no shadow.
+      - `card` — Card with surface, soft border and shadow. It is the default value.
+      - `soft` — Soft gray background with no border.
+      - `ghost` — Almost invisible container: no background, border or padding; handles stay subtle and a dashed outline appears on hover or focus.
+      - `custom` — No built-in styles: the consumer defines `containerClass`/`containerStyle`.
+- **`activation`** · `SiremResizeActivation` · _default `'selected'`_
+    When to show the controls: `always`, `hover`, `selected` (only while selected) or `click` (alias of `selected`).
+    - **Values:**
+      - `always` — Controls are always visible.
+      - `hover` — Controls appear on hover or focus.
+      - `selected` — Controls appear only while the item is selected. It is the default value.
+      - `click` — Legacy alias of `selected`.
+- **`active`** · `boolean` · _default `false`_
+    Active state (two-way). In `activation="selected"`/`"click"`/`"always"` it toggles when clicking the container.
+- **`selectionGroup`** · `string` · _default `'default'`_
+    Single-selection group: activating another instance in the same group deactivates the previous one.
+- **`handleVariant`** · `SiremResizeHandleVariant` · _default `'pill'`_
+    Handle visual style: `dots`, `line`, `pill` or `custom`.
+    - **Values:**
+      - `dots` — Subtle dots on the edge or corner.
+      - `line` — Thin bar (or diagonal on corners) for a minimalist look.
+      - `pill` — Pill with background and border on corners and a bar on edges. It is the default value.
+      - `custom` — Customizable handle using `handleTemplate`, `handleClass` or `handleStyle`.
+- **`handles`** · `SiremResizeEdge[]` · _default `['se']`_
+    Edges or corners showing a handle (e.g. `['se']` or `['e', 's', 'se']`).
+- **`gridColumnWidth`** · `number` · _default `220`_
+    Width of one grid column in px to convert dragging into columns (`sizeMode="grid"`).
+- **`gridRowHeight`** · `number` · _default `140`_
+    Height of one grid row in px to convert dragging into rows (`sizeMode="grid"`).
+- **`gridGap`** · `number` · _default `0`_
+    Gap between grid cells in px (`sizeMode="grid"`).
+- **`minColumns`** · `number` · _default `1`_
+    Minimum grid columns it can occupy (`sizeMode="grid"`).
+- **`maxColumns`** · `number | null`
+    Maximum grid columns it can occupy; `null` = no maximum (`sizeMode="grid"`).
+- **`minRows`** · `number` · _default `1`_
+    Minimum grid rows it can occupy (`sizeMode="grid"`).
+- **`maxRows`** · `number | null`
+    Maximum grid rows it can occupy; `null` = no maximum (`sizeMode="grid"`).
+- **`minWidth`** · `number` · _default `120`_
+    Minimum width in px (`sizeMode="px"`).
+- **`minHeight`** · `number` · _default `80`_
+    Minimum height in px (`sizeMode="px"`).
+- **`maxWidth`** · `number | null`
+    Maximum width in px; `null` = no maximum (`sizeMode="px"`).
+- **`maxHeight`** · `number | null`
+    Maximum height in px; `null` = no maximum (`sizeMode="px"`).
+- **`aspectRatio`** · `number | null`
+    Aspect ratio width/height to keep in `sizeMode="px"` (e.g. `16 / 9`).
+- **`grid`** · `number | null`
+    Grid snap step in px (`sizeMode="px"`); `null` = free movement.
+- **`step`** · `number` · _default `8`_
+    Increment in px (or cells) when resizing with the arrow keys.
+- **`disabled`** · `boolean` · _default `false`_
+    Disables resizing.
+- **`containerClass`** · `string` · _default `''`_
+    Extra CSS classes for the container (useful with `variant="custom"`).
+- **`containerStyle`** · `SiremResizeStyle | null`
+    Extra CSS styles for the container (useful with `variant="custom"`).
+- **`handleClass`** · `string` · _default `''`_
+    Extra CSS classes for each handle (useful with `handleVariant="custom"`).
+- **`handleStyle`** · `SiremResizeStyle | null`
+    Extra CSS styles for each handle (useful with `handleVariant="custom"`).
+- **`handleTemplate`** · `TemplateRef<SiremResizeHandleContext> | null`
+    Custom template for each handle content.
+
+#### Outputs
+
+- **`resizeStart`** · `SiremResizeInfo`
+    Emitted when resizing starts.
+    - **Returns:**
+      - `width` · `number | null` — Current width in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `height` · `number | null` — Current height in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Grid columns occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `rowSpan` · `number | null` — Grid rows occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `edge` · `SiremResizeEdge` — Edge or corner being dragged.
+- **`resizeMove`** · `SiremResizeInfo`
+    Emitted on every size change.
+    - **Returns:**
+      - `width` · `number | null` — Current width in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `height` · `number | null` — Current height in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Grid columns occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `rowSpan` · `number | null` — Grid rows occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `edge` · `SiremResizeEdge` — Edge or corner being dragged.
+- **`resizeEnd`** · `SiremResizeInfo`
+    Emitted when resizing ends.
+    - **Returns:**
+      - `width` · `number | null` — Current width in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `height` · `number | null` — Current height in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+      - `columnSpan` · `number | null` — Grid columns occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `rowSpan` · `number | null` — Grid rows occupied in `sizeMode="grid"`, or `null` in pixel mode.
+      - `edge` · `SiremResizeEdge` — Edge or corner being dragged.
+
+#### Types & schemas
+
+- **`SiremResizeSizeMode`** · _union_
+    Resize measurement mode: free pixels or grid cells (columns/rows).
+    - **Definition:** `'px' | 'grid'`
+    - `px` — Resizes in pixels using `width`/`height` and pixel limits. It is the default value.
+    - `grid` — Resizes in grid cells using `columnSpan`/`rowSpan`; the host receives `grid-column: span N` and `grid-row: span M`.
+- **`SiremResizeAxis`** · _union_
+    Allowed resize axis: both, horizontal only (width/columns) or vertical only (height/rows).
+    - **Definition:** `'both' | 'x' | 'y'`
+    - `both` — Allows changing width/columns and height/rows. It is the default value.
+    - `x` — Horizontal only: width in px mode or columns in grid mode.
+    - `y` — Vertical only: height in px mode or rows in grid mode.
+- **`SiremResizeVariant`** · _union_
+    Visual style of the resizable container.
+    - **Definition:** `'plain' | 'outlined' | 'card' | 'soft' | 'ghost' | 'custom'`
+    - `plain` — No background or border; padding only.
+    - `outlined` — Surface with a strong border and no shadow.
+    - `card` — Card with surface, soft border and shadow. It is the default value.
+    - `soft` — Soft gray background with no border.
+    - `ghost` — Almost invisible container: no background, border or padding; handles stay subtle and a dashed outline appears on hover or focus.
+    - `custom` — No built-in styles: the consumer defines `containerClass`/`containerStyle`.
+- **`SiremResizeActivation`** · _union_
+    When to show the resize controls.
+    - **Definition:** `'always' | 'hover' | 'selected' | 'click'`
+    - `always` — Controls are always visible.
+    - `hover` — Controls appear on hover or focus.
+    - `selected` — Controls appear only while the item is selected. It is the default value.
+    - `click` — Legacy alias of `selected`.
+- **`SiremResizeHandleVariant`** · _union_
+    Visual style of the resize handle.
+    - **Definition:** `'dots' | 'line' | 'pill' | 'custom'`
+    - `dots` — Subtle dots on the edge or corner.
+    - `line` — Thin bar (or diagonal on corners) for a minimalist look.
+    - `pill` — Pill with background and border on corners and a bar on edges. It is the default value.
+    - `custom` — Customizable handle using `handleTemplate`, `handleClass` or `handleStyle`.
+- **`SiremResizeEdge`** · _union_
+    Edge or corner from which the container can be resized.
+    - **Definition:** `'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'`
+    - `n` — Top edge.
+    - `s` — Bottom edge.
+    - `e` — Right edge.
+    - `w` — Left edge.
+    - `ne` — Top-right corner.
+    - `nw` — Top-left corner.
+    - `se` — Bottom-right corner. It is the default option.
+    - `sw` — Bottom-left corner.
+- **`SiremResizeStyle`** · _alias_
+    CSS property map for `containerStyle`/`handleStyle` (kebab-case or camelCase names).
+    - **Definition:** `Record<string, string | number | null | undefined>`
+- **`SiremResizeHandleContext`** · _interface_
+    Context received by `handleTemplate` on each handle. Use `let-edge` (equivalent to `$implicit`) and optionally `let-width`/`let-height`/`let-resizing`.
+    - **Fields:**
+        - `edge` · `SiremResizeEdge` — Edge or corner of the current handle, explicit alias.
+        - `width` · `number | null` — Current width in px or `null`.
+        - `height` · `number | null` — Current height in px or `null`.
+        - `resizing` · `boolean` — `true` while this handle is being dragged.
+- **`SiremResizeInfo`** · _interface_
+    Payload carried by resize events.
+    - **Fields:**
+        - `width` · `number | null` — Current width in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+        - `height` · `number | null` — Current height in px, or `null` if it is still automatic (or if `sizeMode="grid"`).
+        - `columnSpan` · `number | null` — Grid columns occupied in `sizeMode="grid"`, or `null` in pixel mode.
+        - `rowSpan` · `number | null` — Grid rows occupied in `sizeMode="grid"`, or `null` in pixel mode.
+        - `edge` · `SiremResizeEdge` — Edge or corner being dragged.
+
 ### `SiremRichText`
 
 Selector: `sirem-rich-text` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/rich-text)
@@ -2932,6 +3152,200 @@ Loading skeleton (`sirem-skeleton`) to replace content while it arrives asynchro
     - `shimmer`
     - `pulse`
     - `none`
+
+### `SiremSortable`
+
+Selector: `sirem-sortable` · [Demo](https://deorta-dev.github.io/ng-sirem-ui/demo/sortable)
+
+List, grid or board of items sortable by drag or keyboard.
+
+#### Inputs
+
+- **`layout`** · `SiremSortableLayout` · _default `'list'`_
+    Layout: `list` (vertical list), `grid` (grid), `custom` (free grid + per-item styles) or `containers` (board with containers).
+    - **Values:**
+      - `list` — Vertical list of items.
+      - `grid` — Configurable grid using `columns`, `gridTemplateColumns` or automatic minimum width.
+      - `custom` — Fully free grid and styles: `gridTemplateRows`, `gridTemplateAreas`, `listStyle`, `itemClass` and `itemStyle`.
+      - `containers` — Board with multiple containers; supports dragging within and between them.
+- **`items`** · `T[]` · _default `[]`_
+    Items of the list or grid; supports two-way `[(items)]`.
+- **`containers`** · `SiremSortableContainer<T>[]` · _default `[]`_
+    Containers for board mode (`layout="containers"`); supports two-way `[(containers)]`.
+- **`variant`** · `SiremSortableVariant` · _default `'card'`_
+    Visual style of each item.
+    - **Values:**
+      - `plain` — No background or border; only a background change on hover.
+      - `outlined` — Surface with a strong border and no shadow.
+      - `card` — Card with surface, soft border and shadow. It is the default value.
+      - `soft` — Soft gray background with no border. It is the default value for containers.
+- **`size`** · `SiremSortableSize` · _default `'md'`_
+    Size of each item: `sm`, `md` or `lg`.
+    - **Values:**
+      - `sm` — Compact, ideal for dense lists.
+      - `md` — Base size. It is the default value.
+      - `lg` — Large, with more breathing room and larger text.
+- **`containerVariant`** · `SiremSortableVariant` · _default `'soft'`_
+    Visual style of each container in `containers` mode.
+    - **Values:**
+      - `plain` — No background or border; only a background change on hover.
+      - `outlined` — Surface with a strong border and no shadow.
+      - `card` — Card with surface, soft border and shadow. It is the default value.
+      - `soft` — Soft gray background with no border. It is the default value for containers.
+- **`containerItemLayout`** · `'list' | 'grid'` · _default `'list'`_
+    Internal layout of items inside each container: `list` or `grid`.
+    - **Values:**
+      - `list` — Container items are stacked vertically.
+      - `grid` — Container items are arranged in a grid.
+- **`columns`** · `number | null`
+    Fixed number of grid columns (single list/grid and containers).
+- **`gridTemplateColumns`** · `string | null`
+    Custom CSS `grid-template-columns` for the item grid (takes precedence over `columns`).
+- **`gridTemplateRows`** · `string | null`
+    Custom CSS `grid-template-rows` (applies in `layout="grid"` and `layout="custom"`).
+- **`gridTemplateAreas`** · `string | null`
+    Custom CSS `grid-template-areas`: defines named zones to arrange the grid as needed.
+- **`gridAutoFlow`** · `string | null`
+    CSS `grid-auto-flow` (`row`, `column`, `dense`, `row dense`, `column dense`…).
+- **`gridAutoRows`** · `string | null`
+    CSS `grid-auto-rows` for automatically generated rows.
+- **`minItemWidth`** · `string` · _default `'12rem'`_
+    Minimum width of each item when using the automatic grid.
+- **`listClass`** · `string` · _default `''`_
+    Extra CSS classes for the list/grid container (`layout` other than `containers`).
+- **`listStyle`** · `SiremSortableStyle | null`
+    Extra CSS styles for the list/grid container; supports any layout (grid, flex, columns…).
+- **`itemClass`** · `SiremSortableItemClassFn<T>` · _default `() => ''`_
+    Function returning extra CSS classes per item: `(item, index) => 'my-class'`.
+- **`itemStyle`** · `SiremSortableItemStyleFn<T>` · _default `() => null`_
+    Function returning extra CSS styles per item: `(item, index) => ({ 'grid-area': 'hero' })`.
+- **`containerColumns`** · `number | null`
+    Board columns in `containers` mode.
+- **`containerGridTemplateColumns`** · `string | null`
+    Custom CSS `grid-template-columns` for the container board.
+- **`containerMinWidth`** · `string` · _default `'17rem'`_
+    Minimum width of each container in `containers` mode.
+- **`gap`** · `string` · _default `'0.75rem'`_
+    Gap between items and containers (any CSS length).
+- **`showHandle`** · `boolean` · _default `true`_
+    Shows the built-in drag handle; when hidden, use the whole card or a custom handle with `siremSortableHandle`.
+- **`handleOnly`** · `boolean` · _default `false`_
+    Allows starting the drag only from a handle (`siremSortableHandle`/`data-sirem-sortable-handle`).
+- **`activation`** · `SiremSortableActivation` · _default `'selected'`_
+    When to show the controls: `always`, `hover`, `selected` (when selected), `click` (alias of `selected`) or `never`.
+    - **Values:**
+      - `always` — Controls are always visible.
+      - `hover` — Controls appear on hover or focus.
+      - `selected` — Controls appear only while the item is selected. It is the default value.
+      - `click` — Legacy alias of `selected`.
+      - `never` — Controls are never shown; the whole card can still be dragged or the keyboard used.
+- **`activeKey`** · `unknown | null`
+    Selected item (key from `trackBy` or index); `null` = none.
+- **`selectionGroup`** · `string` · _default `'default'`_
+    Single-selection group: activating another item or component in the same group deactivates the previous one.
+- **`keyboard`** · `boolean` · _default `true`_
+    Enables moving items with the arrow keys when focused.
+- **`disabled`** · `boolean` · _default `false`_
+    Disables reordering (both visual and keyboard).
+- **`labelKey`** · `string | null`
+    Object key used as the default label when `itemTemplate` is not provided.
+- **`trackBy`** · `SiremSortableTrackFn<T>` · _default `defaultTrack`_
+    Tracking function for `@for`; defaults to `item.id` or the index.
+- **`itemTemplate`** · `TemplateRef<SiremSortableItemContext<T>> | null`
+    Custom template for each item; receives `let-item`, `let-index` and `let-containerId`.
+- **`containerHeaderTemplate`** · `TemplateRef<SiremSortableContainerHeaderContext<T>> | null`
+    Custom template for each container header; receives `let-container`, `let-index` and `let-count`.
+- **`ariaLabel`** · `string` · _default `'Elementos ordenables'`_
+    Accessible label for the group or list.
+- **`emptyText`** · `string` · _default `'Sin elementos.'`_
+    Text shown when the list is empty.
+- **`containerEmptyText`** · `string` · _default `'Arrastra elementos aquí.'`_
+    Text shown when a container is empty.
+
+#### Outputs
+
+- **`reordered`** · `SiremSortableMoveEvent<T>`
+    Emitted after reordering in `list`, `grid` or `custom` mode.
+- **`containerMoved`** · `SiremSortableContainerMoveEvent<T>`
+    Emitted after moving an item within or between containers.
+
+#### Types & schemas
+
+- **`SiremSortableLayout`** · _union_
+    Layout of the `sirem-sortable` component.
+    - **Definition:** `'list' | 'grid' | 'custom' | 'containers'`
+    - `list` — Vertical list of items.
+    - `grid` — Configurable grid using `columns`, `gridTemplateColumns` or automatic minimum width.
+    - `custom` — Fully free grid and styles: `gridTemplateRows`, `gridTemplateAreas`, `listStyle`, `itemClass` and `itemStyle`.
+    - `containers` — Board with multiple containers; supports dragging within and between them.
+- **`SiremSortableContainer`** · _interface_
+    Item container for `containers` mode (e.g. a board column).
+    - **Fields:**
+        - `id` · `string` — Unique identifier of the container.
+        - `title?` · `string` — Title shown in the default header.
+        - `description?` · `string` — Optional short description in the default header.
+        - `items` · `T[]` — Items contained in the container.
+- **`SiremSortableVariant`** · _union_
+    Visual style of each sortable item or container.
+    - **Definition:** `'plain' | 'outlined' | 'card' | 'soft'`
+    - `plain` — No background or border; only a background change on hover.
+    - `outlined` — Surface with a strong border and no shadow.
+    - `card` — Card with surface, soft border and shadow. It is the default value.
+    - `soft` — Soft gray background with no border. It is the default value for containers.
+- **`SiremSortableSize`** · _union_
+    Size (padding and typography) of sortable items.
+    - **Definition:** `'sm' | 'md' | 'lg'`
+    - `sm` — Compact, ideal for dense lists.
+    - `md` — Base size. It is the default value.
+    - `lg` — Large, with more breathing room and larger text.
+- **`SiremSortableStyle`** · _alias_
+    CSS property map for `listStyle`/`itemStyle` (kebab-case or camelCase names).
+    - **Definition:** `Record<string, string | number | null | undefined>`
+- **`SiremSortableItemClassFn`** · _alias_
+    Returns extra CSS classes for an item based on its data and position.
+    - **Definition:** `(item: T, index: number) => string`
+- **`SiremSortableItemStyleFn`** · _alias_
+    Returns extra CSS styles for an item based on its data and position. In `layout="custom"` it can assign `grid-area`, `grid-column`, `grid-row`, etc.
+    - **Definition:** `( item: T, index: number, ) => SiremSortableStyle | null`
+- **`SiremSortableActivation`** · _union_
+    When to show the sorting controls.
+    - **Definition:** `'always' | 'hover' | 'selected' | 'click' | 'never'`
+    - `always` — Controls are always visible.
+    - `hover` — Controls appear on hover or focus.
+    - `selected` — Controls appear only while the item is selected. It is the default value.
+    - `click` — Legacy alias of `selected`.
+    - `never` — Controls are never shown; the whole card can still be dragged or the keyboard used.
+- **`SiremSortableTrackFn`** · _alias_
+    Tracking function for `@for`; defaults to `item.id` or the index.
+    - **Definition:** `(item: T, index: number) => unknown`
+- **`SiremSortableItemContext`** · _interface_
+    Context received by `itemTemplate` for each item. Use `let-item` (equivalent to `$implicit`) and optionally `let-index`/`let-containerId`.
+    - **Fields:**
+        - `item` · `T` — The current item, explicit alias.
+        - `index` · `number` — Current position inside its list or container (0-based).
+        - `containerId` · `string | null` — Container id in `containers` mode; `null` in a single list.
+- **`SiremSortableContainerHeaderContext`** · _interface_
+    Context received by `containerHeaderTemplate` in `containers` mode. Use `let-container` (equivalent to `$implicit`) and optionally `let-index`/`let-count`.
+    - **Fields:**
+        - `container` · `SiremSortableContainer<T>` — The current container, explicit alias.
+        - `index` · `number` — Container position inside the board (0-based).
+        - `count` · `number` — Number of items it currently contains.
+- **`SiremSortableMoveEvent`** · _interface_
+    `reordered` event when dropping or moving an item with the keyboard in list/grid mode.
+    - **Fields:**
+        - `item` · `T` — Item that was moved.
+        - `fromIndex` · `number` — Previous position (0-based).
+        - `toIndex` · `number` — New position (0-based).
+        - `items` · `T[]` — Full reordered array.
+- **`SiremSortableContainerMoveEvent`** · _interface_
+    `containerMoved` event when moving an item within or between containers.
+    - **Fields:**
+        - `item` · `T` — Item that was moved.
+        - `fromContainerId` · `string` — Source container id.
+        - `fromIndex` · `number` — Previous position inside the source container (0-based).
+        - `toContainerId` · `string` — Target container id.
+        - `toIndex` · `number` — New position inside the target container (0-based).
+        - `containers` · `SiremSortableContainer<T>[]` — Full updated containers structure.
 
 ### `SiremSparkline`
 

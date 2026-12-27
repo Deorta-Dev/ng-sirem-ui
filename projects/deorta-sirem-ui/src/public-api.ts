@@ -19,6 +19,8 @@ export * from './lib/layout/sidebar/sirem-sidebar';
 export * from './lib/layout/topbar/sirem-topbar';
 export * from './lib/layout/sticky/sirem-sticky';
 export * from './lib/layout/breadcrumbs/sirem-breadcrumbs';
+export * from './lib/layout/resize/sirem-resize';
+export * from './lib/layout/resize/sirem-resize.types';
 export * from './lib/layout/collapsible/sirem-collapsible';
 export * from './lib/layout/collapsible/sirem-collapsible-group';
 
@@ -43,6 +45,9 @@ export * from './lib/data-display/list/sirem-list';
 export * from './lib/data-display/card-list/sirem-card-list';
 export * from './lib/data-display/sparkline/sirem-sparkline';
 export * from './lib/data-display/date-chip/sirem-date-chip';
+export * from './lib/data-display/sortable/sirem-sortable';
+export * from './lib/data-display/sortable/sirem-sortable-handle';
+export * from './lib/data-display/sortable/sirem-sortable.types';
 
 // Feedback de carga (esqueletos e indicadores)
 export * from './lib/feedback/skeleton/sirem-skeleton';
